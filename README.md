@@ -2,10 +2,11 @@
 
 Records what your EcoFlow STREAM battery is doing and shows it on a dashboard, on your own computer. See when it runs out, where your electricity comes from and what it costs.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-dark.png">
-  <img src="docs/dashboard.png" alt="The dashboard: how full the battery is and when it runs out, what powers the home right now, and where the electricity of the day came from. The readings are made up.">
-</picture>
+<img src="docs/dashboard-dark.png" alt="The dashboard: how full the battery is and when it runs out, what powers the home right now, and where the electricity of the day came from. The readings are made up.">
+
+And where it all went, over a day, a week or longer:
+
+<img src="docs/flow-dark.png" alt="A week as a flow: from the grid at the cheap and the higher rate, through the battery or straight to the home, with what the battery lost on the way. The readings are made up.">
 
 - **Local.** It talks to the battery over your home network. It needs no EcoFlow account, API key or cloud. Backups in your own Google Drive are optional.
 - **Read-only.** It only ever sends Modbus "read" requests, so it cannot change your battery's settings.
@@ -70,6 +71,7 @@ Run `./uninstall.sh` in the same folder. Without that folder, `~/.ecoflow-insigh
 The top shows how full the battery is, when it will run out or be full, and whether you are buying from the grid right now. The rest shows:
 
 - **Where your electricity came from**: battery, solar and grid, for one day, 7, 30 or 90 days, or since you started recording. Choose a day to open it.
+- **Where it went**, with the second of the three small buttons: how much went through the battery, what was lost on the way and what is kept for later. The third shows everything as a table.
 - **What it cost**, in the same place, if you have entered your prices: the button with your currency shows money instead of energy, with the standing charge in the total.
 - **Battery charge**, continued to the time it is expected to run out.
 
