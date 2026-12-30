@@ -1,0 +1,632 @@
+== status
+Recording
+== problem
+
+== right now
+Battery
+i
+66%
+About 3.3 of 5.0 kWh
+00
+06
+12
+18
+Full around
+11:55
+Going by the last 30 minutes
+Charging
+1 h 50 min
+until 11:55
+Cheap rate
+8 h
+22:00–06:00
+Charging the battery from solar
+i
+1.30 kW
+Home and battery
+Home use
+300 W
+Solar
+2.86 kW
+Into the battery
+1.00 kW
+To the grid
+1.56 kW
+You get €0.08 per kWh
+== colours
+Charging: var(--charging-area)
+Cheap rate: var(--cheap-area)
+Solar: var(--solar)
+Into the battery: var(--battery-area)
+To the grid: var(--ink-2)
+== clock
+M -4.33 -7.89 L 29.82 54.36
+var(--charging-area) M 33.67 61.37 A 70 70 0 0 1 1.53 69.98
+var(--cheap-area) M -35.00 -60.62 A 70 70 0 0 1 70.00 -0.00
+== today, energy, charts
+‹
+Today
+›
+Day
+7 days
+30 days
+90 days
+All
+€
+i
+Bought from the grid
+0.00 kWh
+0.00 kWh for your home
+0.00 kWh home, cheap rate
+0.00 kWh for the battery
+Home used
+3.03 kWh
+Put into the battery
+3.08 kWh
+Supplied by the battery
+1.86 kWh
+Solar produced
+6.26 kWh
+Sent to the grid
+2.02 kWh
+Where your electricity came from
+Solar
+Battery
+Grid to your home
+Grid to your home, cheap rate
+Grid into the battery
+Battery charge
+Expected
+Recorded 100% of today so far.
+0.00 kWh for your home: var(--mains)
+0.00 kWh home, cheap rate: var(--cheap-area)
+0.00 kWh for the battery: var(--charging-area)
+Put into the battery: var(--charging-area)
+Supplied by the battery: var(--battery-area)
+Solar produced: var(--solar)
+Solar: var(--solar)
+Battery: var(--battery-area)
+Grid to your home: var(--mains)
+Grid to your home, cheap rate: var(--cheap-area)
+Grid into the battery: var(--charging-area)
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 1300
+sources: line 122 values, 14301; line 122 values, 22299; line 122 values, 0; line 122 values, 0; line 122 values, 0
+soc: line 122 values, 4028.4; line 22 values, 1833
+sources: 10:05–10:10, 300 W home use, 300 W solar, 0 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 10:00–10:05, 300 W home use, 300 W solar, 0 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 09:55–10:00, 300 W home use, 300 W solar, 0 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 09:50–09:55, 300 W home use, 300 W solar, 0 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 09:45–09:50, 300 W home use, 300 W solar, 0 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power
+soc: 11:50–11:55, 100% expected / 11:45–11:50, 98% expected / 11:40–11:45, 97% expected / 11:35–11:40, 95% expected / 11:30–11:35, 94% expected
+== today, energy, flow
+Where your electricity came from and went
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 1300
+flow: sankey 7 values, 9.3364
+flow: Your home: 3.03 kWh, 1.86 kWh from: Battery (61%), 1.17 kWh from: Solar (39%) / Sent to the grid: 2.02 kWh, 2.02 kWh from: Solar (100%) / Kept for later: 0.55 kWh, 0.55 kWh from: Battery (100%) / Running the battery: about 0.3 kWh, about 0.3 kWh from: Battery (100%) / Charging and conversion: about 0.4 kWh, about 0.4 kWh from: Battery (100%)
+== today, energy, table
+Hourly average	Home use	Solar to home	Battery to home	Grid to home, other	Grid to home, cheap	Grid to battery	Charge
+00:00	300 W	0 W	300 W	0 W	0 W	0 W	51%
+01:00	300 W	0 W	300 W	0 W	0 W	0 W	44%
+02:00	300 W	0 W	300 W	0 W	0 W	0 W	37%
+03:00	300 W	0 W	300 W	0 W	0 W	0 W	30%
+04:00	300 W	0 W	300 W	0 W	0 W	0 W	23%
+05:00	300 W	0 W	300 W	0 W	0 W	0 W	16%
+06:00	300 W	242 W	58 W	0 W	0 W	0 W	11%
+07:00	300 W	300 W	0 W	0 W	0 W	0 W	20%
+08:00	300 W	300 W	0 W	0 W	0 W	0 W	38%
+09:00	300 W	300 W	0 W	0 W	0 W	0 W	56%
+10:00	300 W	300 W	0 W	0 W	0 W	0 W	66%
+== today, money, charts
+‹
+Today
+›
+Day
+7 days
+30 days
+90 days
+All
+€
+i
+Cost so far
+€0.31
+€0.31 standing charge
+€0.00 for your home
+€0.00 home, cheap rate
+€0.00 for the battery
+What you were paying per hour
+Grid to your home
+Grid to your home, cheap rate
+Grid into the battery
+Battery charge
+Expected
+Recorded 100% of today so far.
+€0.31 standing charge: var(--fixed)
+€0.00 for your home: var(--mains)
+€0.00 home, cheap rate: var(--cheap-area)
+€0.00 for the battery: var(--charging-area)
+Grid to your home: var(--mains)
+Grid to your home, cheap rate: var(--cheap-area)
+Grid into the battery: var(--charging-area)
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 1300
+sources: line 122 values, 0; line 122 values, 0; line 122 values, 0
+soc: line 122 values, 4028.4; line 22 values, 1833
+sources: 10:05–10:10, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 10:00–10:05, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 09:55–10:00, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 09:50–09:55, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 09:45–09:50, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W
+soc: 11:50–11:55, 100% expected / 11:45–11:50, 98% expected / 11:40–11:45, 97% expected / 11:35–11:40, 95% expected / 11:30–11:35, 94% expected
+== today, money, flow
+What the cost is made of
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 1300
+flow: sankey 1 values, 0.31
+flow: Standing charge: €0.31, €0.31 from: Total (100%) / Total: €0.31, €0.31 to: Standing charge (100%)
+== today, money, table
+Hour	Total	Grid to home, other	Grid to home, cheap	Grid to battery	Charge
+00:00	€0.00	€0.00	€0.00	€0.00	51%
+01:00	€0.00	€0.00	€0.00	€0.00	44%
+02:00	€0.00	€0.00	€0.00	€0.00	37%
+03:00	€0.00	€0.00	€0.00	€0.00	30%
+04:00	€0.00	€0.00	€0.00	€0.00	23%
+05:00	€0.00	€0.00	€0.00	€0.00	16%
+06:00	€0.00	€0.00	€0.00	€0.00	11%
+07:00	€0.00	€0.00	€0.00	€0.00	20%
+08:00	€0.00	€0.00	€0.00	€0.00	38%
+09:00	€0.00	€0.00	€0.00	€0.00	56%
+10:00	€0.00	€0.00	€0.00	€0.00	66%
+== the day before, energy, charts
+‹
+Yesterday
+›
+Day
+7 days
+30 days
+90 days
+All
+Today
+€
+i
+Bought from the grid
+0.14 kWh
+0.14 kWh for your home
+0.00 kWh home, cheap rate
+0.00 kWh for the battery
+Home used
+8.34 kWh
+Put into the battery
+4.40 kWh
+Supplied by the battery
+3.54 kWh
+Solar produced
+32.1 kWh
+Sent to the grid
+23.0 kWh
+Where your electricity came from
+Solar
+Battery
+Grid to your home
+Grid to your home, cheap rate
+Grid into the battery
+Battery charge
+Recorded 100% of this day.
+0.14 kWh for your home: var(--mains)
+0.00 kWh home, cheap rate: var(--cheap-area)
+0.00 kWh for the battery: var(--charging-area)
+Put into the battery: var(--charging-area)
+Supplied by the battery: var(--battery-area)
+Solar produced: var(--solar)
+Solar: var(--solar)
+Battery: var(--battery-area)
+Grid to your home: var(--mains)
+Grid to your home, cheap rate: var(--cheap-area)
+Grid into the battery: var(--charging-area)
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 1300
+sources: line 288 values, 55966; line 288 values, 42451; line 288 values, 1663.6; line 288 values, 0; line 288 values, 0
+soc: line 288 values, 19697; line 0 values, 0
+sources: 23:55–00:00, 260 W home use, 0 W solar, 260 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 23:50–23:55, 260 W home use, 0 W solar, 260 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 23:45–23:50, 260 W home use, 0 W solar, 260 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 23:40–23:45, 260 W home use, 0 W solar, 260 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 23:35–23:40, 260 W home use, 0 W solar, 260 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power
+soc: 23:55–00:00, 55% charge / 23:50–23:55, 56% charge / 23:45–23:50, 56% charge / 23:40–23:45, 57% charge / 23:35–23:40, 57% charge
+== the day before, energy, flow
+Where your electricity came from and went
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 1300
+flow: sankey 8 values, 37.021
+flow: Your home: 8.34 kWh, 3.54 kWh from: Battery (42%), 4.66 kWh from: Solar (56%), 0.14 kWh from: Grid, higher rate (2%) / Sent to the grid: 23.0 kWh, 23.0 kWh from: Solar (100%) / Running the battery: about 0.5 kWh, about 0.5 kWh from: Battery (100%) / Charging and conversion: about 0.5 kWh, about 0.5 kWh from: Battery (100%) / Battery: 4.60 kWh, 0.20 kWh from: Used from earlier (4%), 4.40 kWh from: Solar (96%), about 0.5 kWh to: Charging and conversion (11%), about 0.5 kWh to: Running the battery (12%), 3.54 kWh to: Your home (77%)
+== the day before, energy, table
+Hourly average	Home use	Solar to home	Battery to home	Grid to home, other	Grid to home, cheap	Grid to battery	Charge
+00:00	260 W	0 W	260 W	0 W	0 W	0 W	56%
+01:00	260 W	0 W	260 W	0 W	0 W	0 W	50%
+02:00	260 W	0 W	260 W	0 W	0 W	0 W	44%
+03:00	260 W	0 W	260 W	0 W	0 W	0 W	37%
+04:00	260 W	0 W	260 W	0 W	0 W	0 W	31%
+05:00	260 W	0 W	260 W	0 W	0 W	0 W	25%
+06:00	260 W	216 W	44 W	0 W	0 W	0 W	21%
+07:00	260 W	260 W	0 W	0 W	0 W	0 W	31%
+08:00	260 W	260 W	0 W	0 W	0 W	0 W	48%
+09:00	260 W	260 W	0 W	0 W	0 W	0 W	67%
+10:00	260 W	260 W	0 W	0 W	0 W	0 W	85%
+11:00	260 W	260 W	0 W	0 W	0 W	0 W	99%
+12:00	260 W	260 W	0 W	0 W	0 W	0 W	100%
+13:00	260 W	260 W	0 W	0 W	0 W	0 W	100%
+14:00	260 W	260 W	0 W	0 W	0 W	0 W	100%
+15:00	260 W	260 W	0 W	0 W	0 W	0 W	100%
+16:00	260 W	260 W	0 W	0 W	0 W	0 W	100%
+17:00	260 W	260 W	0 W	0 W	0 W	0 W	100%
+18:00	1.66 kW	1.19 kW	464 W	3 W	0 W	0 W	96%
+19:00	960 W	395 W	430 W	135 W	0 W	0 W	83%
+20:00	260 W	0 W	260 W	0 W	0 W	0 W	77%
+21:00	260 W	0 W	260 W	0 W	0 W	0 W	71%
+22:00	260 W	0 W	260 W	0 W	0 W	0 W	64%
+23:00	260 W	0 W	260 W	0 W	0 W	0 W	58%
+== the day before, money, charts
+‹
+Yesterday
+›
+Day
+7 days
+30 days
+90 days
+All
+Today
+€
+i
+Cost
+€0.37
+€0.31 standing charge
+€0.06 for your home
+€0.00 home, cheap rate
+€0.00 for the battery
+Average per kWh
+€0.42
+What you were paying per hour
+Grid to your home
+Grid to your home, cheap rate
+Grid into the battery
+Battery charge
+Recorded 100% of this day.
+€0.31 standing charge: var(--fixed)
+€0.06 for your home: var(--mains)
+€0.00 home, cheap rate: var(--cheap-area)
+€0.00 for the battery: var(--charging-area)
+Grid to your home: var(--mains)
+Grid to your home, cheap rate: var(--cheap-area)
+Grid into the battery: var(--charging-area)
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 1300
+sources: line 288 values, 0.69871; line 288 values, 0; line 288 values, 0
+soc: line 288 values, 19697; line 0 values, 0
+sources: 23:55–00:00, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 23:50–23:55, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 23:45–23:50, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 23:40–23:45, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 23:35–23:40, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W
+soc: 23:55–00:00, 55% charge / 23:50–23:55, 56% charge / 23:45–23:50, 56% charge / 23:40–23:45, 57% charge / 23:35–23:40, 57% charge
+== the day before, money, flow
+What the cost is made of
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 1300
+flow: sankey 3 values, 0.42645
+flow: Standing charge: €0.31, €0.31 from: Total (100%) / Used by your home: €0.06, €0.06 from: Higher rate (100%) / Higher rate: €0.06, €0.06 from: Total (100%), €0.06 to: Used by your home (100%) / Total: €0.37, €0.06 to: Higher rate (16%), €0.31 to: Standing charge (84%)
+== the day before, money, table
+Hour	Total	Grid to home, other	Grid to home, cheap	Grid to battery	Charge
+00:00	€0.00	€0.00	€0.00	€0.00	56%
+01:00	€0.00	€0.00	€0.00	€0.00	50%
+02:00	€0.00	€0.00	€0.00	€0.00	44%
+03:00	€0.00	€0.00	€0.00	€0.00	37%
+04:00	€0.00	€0.00	€0.00	€0.00	31%
+05:00	€0.00	€0.00	€0.00	€0.00	25%
+06:00	€0.00	€0.00	€0.00	€0.00	21%
+07:00	€0.00	€0.00	€0.00	€0.00	31%
+08:00	€0.00	€0.00	€0.00	€0.00	48%
+09:00	€0.00	€0.00	€0.00	€0.00	67%
+10:00	€0.00	€0.00	€0.00	€0.00	85%
+11:00	€0.00	€0.00	€0.00	€0.00	99%
+12:00	€0.00	€0.00	€0.00	€0.00	100%
+13:00	€0.00	€0.00	€0.00	€0.00	100%
+14:00	€0.00	€0.00	€0.00	€0.00	100%
+15:00	€0.00	€0.00	€0.00	€0.00	100%
+16:00	€0.00	€0.00	€0.00	€0.00	100%
+17:00	€0.00	€0.00	€0.00	€0.00	100%
+18:00	€0.00	€0.00	€0.00	€0.00	96%
+19:00	€0.06	€0.06	€0.00	€0.00	83%
+20:00	€0.00	€0.00	€0.00	€0.00	77%
+21:00	€0.00	€0.00	€0.00	€0.00	71%
+22:00	€0.00	€0.00	€0.00	€0.00	64%
+23:00	€0.00	€0.00	€0.00	€0.00	58%
+== 7 days, energy, charts
+‹
+10 – 16 Jun
+›
+Day
+7 days
+30 days
+90 days
+All
+Today
+€
+i
+Bought from the grid
+0.42 kWh
+0.42 kWh for your home
+0.00 kWh home, cheap rate
+0.00 kWh for the battery
+Home used
+23.1 kWh
+Put into the battery
+12.9 kWh
+Supplied by the battery
+8.76 kWh
+Solar produced
+90.2 kWh
+Sent to the grid
+63.5 kWh
+What powered your home
+Solar
+Battery
+Grid to your home
+Grid to your home, cheap rate
+Battery charge, lowest to highest
+Recorded 86.1% of this time, counting from 14 Jun. These totals leave out the missing time.
+0.42 kWh for your home: var(--mains)
+0.00 kWh home, cheap rate: var(--cheap-area)
+0.00 kWh for the battery: var(--charging-area)
+Put into the battery: var(--charging-area)
+Supplied by the battery: var(--battery-area)
+Solar produced: var(--solar)
+Solar: var(--solar)
+Battery: var(--battery-area)
+Grid to your home: var(--mains)
+Grid to your home, cheap rate: var(--cheap-area)
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 1300
+sources-days: bar 7 values, 13.896; bar 7 values, 8.7564; bar 7 values, 0.41793; bar 7 values, 0; bar 7 values, 0
+soc-days: bar 3 values, 67; bar 3 values, 233
+sources-days: Tuesday 16 June, 8.34 kWh home use, 4.66 kWh solar, 3.54 kWh battery, 0.14 kWh grid to your home, 0.00 kWh grid to your home, cheap rate, €0.37 cost / Monday 15 June, 8.43 kWh home use, 5.24 kWh solar, 3.08 kWh battery, 0.12 kWh grid to your home, 0.00 kWh grid to your home, cheap rate, €0.36 cost / Sunday 14 June, 6.30 kWh home use, 3.99 kWh solar, 2.14 kWh battery, 0.16 kWh grid to your home, 0.00 kWh grid to your home, cheap rate, €0.36 cost, Only 58.3% was recorded / Saturday 13 June, Before recording started / Friday 12 June, Before recording started
+soc-days: Tuesday 16 June, 100% highest, 20% lowest / Monday 15 June, 100% highest, 17% lowest / Sunday 14 June, 100% highest, 30% lowest, Only 58.3% was recorded / Saturday 13 June, Before recording started / Friday 12 June, Before recording started
+== 7 days, energy, flow
+Where your electricity came from and went
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 1300
+flow: sankey 8 values, 103.53
+flow: Your home: 23.1 kWh, 8.76 kWh from: Battery (38%), 13.9 kWh from: Solar (60%), 0.42 kWh from: Grid, higher rate (2%) / Sent to the grid: 63.5 kWh, 63.5 kWh from: Solar (100%) / Kept for later: 1.25 kWh, 1.25 kWh from: Battery (100%) / Running the battery: about 1.3 kWh, about 1.3 kWh from: Battery (100%) / Lost or not recorded: about 1.5 kWh, about 1.5 kWh from: Battery (100%)
+== 7 days, energy, table
+Day	Home use	Solar to home	Battery to home	Grid to home, other	Grid to home, cheap	Into battery	Out of battery	Lowest charge	Highest charge	Recorded
+Tue 16 Jun	8.34 kWh	4.66 kWh	3.54 kWh	0.14 kWh	0.00 kWh	4.40 kWh	3.54 kWh	20%	100%	100%
+Mon 15 Jun	8.43 kWh	5.24 kWh	3.08 kWh	0.12 kWh	0.00 kWh	4.61 kWh	3.08 kWh	17%	100%	100%
+Sun 14 Jun	6.30 kWh	3.99 kWh	2.14 kWh	0.16 kWh	0.00 kWh	3.86 kWh	2.14 kWh	30%	100%	58.3%
+== 7 days, money, charts
+‹
+10 – 16 Jun
+›
+Day
+7 days
+30 days
+90 days
+All
+Today
+€
+i
+Cost
+€1.09
+€0.93 standing charge
+€0.16 for your home
+€0.00 home, cheap rate
+€0.00 for the battery
+Average per kWh
+€0.377
+Average day
+€0.36
+What electricity cost
+Standing charge
+Grid to your home
+Grid to your home, cheap rate
+Grid into the battery
+Battery charge, lowest to highest
+Recorded 86.1% of this time, counting from 14 Jun. These totals leave out the missing time.
+€0.93 standing charge: var(--fixed)
+€0.16 for your home: var(--mains)
+€0.00 home, cheap rate: var(--cheap-area)
+€0.00 for the battery: var(--charging-area)
+Standing charge: var(--fixed)
+Grid to your home: var(--mains)
+Grid to your home, cheap rate: var(--cheap-area)
+Grid into the battery: var(--charging-area)
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 1300
+sources-days: bar 7 values, 0.93; bar 7 values, 0.15757; bar 7 values, 0; bar 7 values, 0; bar 7 values, 0
+soc-days: bar 3 values, 67; bar 3 values, 233
+sources-days: Tuesday 16 June, €0.37 in total, €0.31 standing charge, €0.06 grid to your home, 0.14 kWh, €0.00 grid to your home, cheap rate, 0.00 kWh, €0.00 grid into the battery, 0.00 kWh / Monday 15 June, €0.36 in total, €0.31 standing charge, €0.05 grid to your home, 0.12 kWh, €0.00 grid to your home, cheap rate, 0.00 kWh, €0.00 grid into the battery, 0.00 kWh / Sunday 14 June, €0.36 in total, €0.31 standing charge, €0.05 grid to your home, 0.16 kWh, €0.00 grid to your home, cheap rate, 0.00 kWh, €0.00 grid into the battery, 0.00 kWh, Only 58.3% was recorded / Saturday 13 June, Before recording started / Friday 12 June, Before recording started
+soc-days: Tuesday 16 June, 100% highest, 20% lowest / Monday 15 June, 100% highest, 17% lowest / Sunday 14 June, 100% highest, 30% lowest, Only 58.3% was recorded / Saturday 13 June, Before recording started / Friday 12 June, Before recording started
+== 7 days, money, flow
+What the cost is made of
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 1300
+flow: sankey 3 values, 1.2451
+flow: Standing charge: €0.93, €0.93 from: Total (100%) / Used by your home: €0.16, €0.16 from: Higher rate (100%) / Higher rate: €0.16, €0.16 from: Total (100%), €0.16 to: Used by your home (100%) / Total: €1.09, €0.16 to: Higher rate (14%), €0.93 to: Standing charge (86%)
+== 7 days, money, table
+Day	Total	Standing charge	Grid to home, other	Grid to home, cheap	Grid to battery	Bought	Recorded
+Tue 16 Jun	€0.37	€0.31	€0.06	€0.00	€0.00	0.14 kWh	100%
+Mon 15 Jun	€0.36	€0.31	€0.05	€0.00	€0.00	0.12 kWh	100%
+Sun 14 Jun	€0.36	€0.31	€0.05	€0.00	€0.00	0.16 kWh	58.3%
+== all, energy, charts
+‹
+Since 14 Jun
+›
+Day
+7 days
+30 days
+90 days
+All
+€
+i
+Bought from the grid
+0.42 kWh
+0.42 kWh for your home
+0.00 kWh home, cheap rate
+0.00 kWh for the battery
+Home used
+26.1 kWh
+Put into the battery
+15.9 kWh
+Supplied by the battery
+10.6 kWh
+Solar produced
+96.5 kWh
+Sent to the grid
+65.5 kWh
+What powered your home
+Solar
+Battery
+Grid to your home
+Grid to your home, cheap rate
+Battery charge, lowest to highest
+Recorded 87.8% of this time. These totals leave out the missing time.
+0.42 kWh for your home: var(--mains)
+0.00 kWh home, cheap rate: var(--cheap-area)
+0.00 kWh for the battery: var(--charging-area)
+Put into the battery: var(--charging-area)
+Supplied by the battery: var(--battery-area)
+Solar produced: var(--solar)
+Solar: var(--solar)
+Battery: var(--battery-area)
+Grid to your home: var(--mains)
+Grid to your home, cheap rate: var(--cheap-area)
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 1300
+sources-days: bar 4 values, 15.063; bar 4 values, 10.615; bar 4 values, 0.41793; bar 4 values, 0; bar 4 values, 0
+soc-days: bar 4 values, 77; bar 4 values, 289
+sources-days: Today so far, 3.03 kWh home use, 1.17 kWh solar, 1.86 kWh battery, 0.00 kWh grid to your home, 0.00 kWh grid to your home, cheap rate, €0.31 cost / Tuesday 16 June, 8.34 kWh home use, 4.66 kWh solar, 3.54 kWh battery, 0.14 kWh grid to your home, 0.00 kWh grid to your home, cheap rate, €0.37 cost / Monday 15 June, 8.43 kWh home use, 5.24 kWh solar, 3.08 kWh battery, 0.12 kWh grid to your home, 0.00 kWh grid to your home, cheap rate, €0.36 cost / Sunday 14 June, 6.30 kWh home use, 3.99 kWh solar, 2.14 kWh battery, 0.16 kWh grid to your home, 0.00 kWh grid to your home, cheap rate, €0.36 cost, Only 58.3% was recorded
+soc-days: Today so far, 66% highest, 10% lowest / Tuesday 16 June, 100% highest, 20% lowest / Monday 15 June, 100% highest, 17% lowest / Sunday 14 June, 100% highest, 30% lowest, Only 58.3% was recorded
+== all, energy, flow
+Where your electricity came from and went
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 1300
+flow: sankey 8 values, 112.86
+flow: Your home: 26.1 kWh, 10.6 kWh from: Battery (41%), 15.1 kWh from: Solar (58%), 0.42 kWh from: Grid, higher rate (2%) / Sent to the grid: 65.5 kWh, 65.5 kWh from: Solar (100%) / Kept for later: 1.80 kWh, 1.80 kWh from: Battery (100%) / Running the battery: about 1.6 kWh, about 1.6 kWh from: Battery (100%) / Lost or not recorded: about 1.9 kWh, about 1.9 kWh from: Battery (100%)
+== all, energy, table
+Day	Home use	Solar to home	Battery to home	Grid to home, other	Grid to home, cheap	Into battery	Out of battery	Lowest charge	Highest charge	Recorded
+Today so far	3.03 kWh	1.17 kWh	1.86 kWh	0.00 kWh	0.00 kWh	3.08 kWh	1.86 kWh	10%	66%	100%
+Tue 16 Jun	8.34 kWh	4.66 kWh	3.54 kWh	0.14 kWh	0.00 kWh	4.40 kWh	3.54 kWh	20%	100%	100%
+Mon 15 Jun	8.43 kWh	5.24 kWh	3.08 kWh	0.12 kWh	0.00 kWh	4.61 kWh	3.08 kWh	17%	100%	100%
+Sun 14 Jun	6.30 kWh	3.99 kWh	2.14 kWh	0.16 kWh	0.00 kWh	3.86 kWh	2.14 kWh	30%	100%	58.3%
+== all, money, charts
+‹
+Since 14 Jun
+›
+Day
+7 days
+30 days
+90 days
+All
+€
+i
+Cost so far
+€1.40
+€1.24 standing charge
+€0.16 for your home
+€0.00 home, cheap rate
+€0.00 for the battery
+Average per kWh
+€0.377
+Average day
+€0.36
+What electricity cost
+Standing charge
+Grid to your home
+Grid to your home, cheap rate
+Grid into the battery
+Battery charge, lowest to highest
+Recorded 87.8% of this time. These totals leave out the missing time.
+€1.24 standing charge: var(--fixed)
+€0.16 for your home: var(--mains)
+€0.00 home, cheap rate: var(--cheap-area)
+€0.00 for the battery: var(--charging-area)
+Standing charge: var(--fixed)
+Grid to your home: var(--mains)
+Grid to your home, cheap rate: var(--cheap-area)
+Grid into the battery: var(--charging-area)
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 1300
+sources-days: bar 4 values, 1.24; bar 4 values, 0.15757; bar 4 values, 0; bar 4 values, 0; bar 4 values, 0
+soc-days: bar 4 values, 77; bar 4 values, 289
+sources-days: Today so far, €0.31 in total, €0.31 standing charge, €0.00 grid to your home, 0.00 kWh, €0.00 grid to your home, cheap rate, 0.00 kWh, €0.00 grid into the battery, 0.00 kWh / Tuesday 16 June, €0.37 in total, €0.31 standing charge, €0.06 grid to your home, 0.14 kWh, €0.00 grid to your home, cheap rate, 0.00 kWh, €0.00 grid into the battery, 0.00 kWh / Monday 15 June, €0.36 in total, €0.31 standing charge, €0.05 grid to your home, 0.12 kWh, €0.00 grid to your home, cheap rate, 0.00 kWh, €0.00 grid into the battery, 0.00 kWh / Sunday 14 June, €0.36 in total, €0.31 standing charge, €0.05 grid to your home, 0.16 kWh, €0.00 grid to your home, cheap rate, 0.00 kWh, €0.00 grid into the battery, 0.00 kWh, Only 58.3% was recorded
+soc-days: Today so far, 66% highest, 10% lowest / Tuesday 16 June, 100% highest, 20% lowest / Monday 15 June, 100% highest, 17% lowest / Sunday 14 June, 100% highest, 30% lowest, Only 58.3% was recorded
+== all, money, flow
+What the cost is made of
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 1300
+flow: sankey 3 values, 1.5551
+flow: Standing charge: €1.24, €1.24 from: Total (100%) / Used by your home: €0.16, €0.16 from: Higher rate (100%) / Higher rate: €0.16, €0.16 from: Total (100%), €0.16 to: Used by your home (100%) / Total: €1.40, €0.16 to: Higher rate (11%), €1.24 to: Standing charge (89%)
+== all, money, table
+Day	Total	Standing charge	Grid to home, other	Grid to home, cheap	Grid to battery	Bought	Recorded
+Today so far	€0.31	€0.31	€0.00	€0.00	€0.00	0.00 kWh	100%
+Tue 16 Jun	€0.37	€0.31	€0.06	€0.00	€0.00	0.14 kWh	100%
+Mon 15 Jun	€0.36	€0.31	€0.05	€0.00	€0.00	0.12 kWh	100%
+Sun 14 Jun	€0.36	€0.31	€0.05	€0.00	€0.00	0.16 kWh	58.3%
+== prices
+Basics
+Currency: EUR
+Timezone: Europe/Berlin
+What you pay
+€ per kWh
+ct per kWh
+My prices have changed
+Started on: 2026-01-01
+Standing charge per day: 0.31
+Tariff name (optional):
+Name: Peak
+From: 17:00
+Until: 20:00
+Price: 0.42
+Remove these hours
+Mon: true
+Tue: true
+Wed: true
+Thu: true
+Fri: true
+Sat: false
+Sun: false
+Only part of the year: false
+Name: Night
+From: 22:00
+Until: 06:00
+Price: 0.19
+Remove these hours
+Mon: true
+Tue: true
+Wed: true
+Thu: true
+Fri: true
+Sat: true
+Sun: true
+Only part of the year: false
+Add cheap or peak hours
+Price at all other times: 0.31
+00:00 to 06:00, €0.19; 06:00 to 17:00, €0.31; 17:00 to 20:00, €0.42; 20:00 to 22:00, €0.31; 22:00 to 00:00, €0.19
+00:00 to 06:00, €0.19; 06:00 to 22:00, €0.31; 22:00 to 00:00, €0.19
+Selling to the grid
+I am paid for electricity I send to the grid: true
+Started on: 2026-01-01
+Tariff name (optional):
+Add cheap or peak hours
+Price at all other times: 0.08
+00:00 to 00:00, €0.08
+Delete these prices
+Undo changes
+Save
+== backups
+Google Drive
+Not connected
+Your recording is only on this computer, and lost readings cannot be recorded again. A copy in your own Google Drive keeps them safe.
+This app only gets to see the files it makes there itself.
+Connect Google Drive
+How many to keep
+i
+Days
+Weeks
+Months
+Years
+After a year
+Maximum
+Every year
+–
+Balanced
+Every year
+–
+Minimal space
+–
+–
+Every dot is a backup that is kept. A new one is made each day, and those you no longer need are then removed.
+Chosen: balanced

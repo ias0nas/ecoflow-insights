@@ -1,0 +1,182 @@
+"""The web pages: their logic with Node.js, and everything together in a real browser.
+
+Skipped where those are missing, except on GitHub, where nobody would notice.
+"""
+import asyncio
+import difflib
+import os
+import re
+import shutil
+import subprocess
+import threading
+import time
+from contextlib import contextmanager
+from datetime import date, datetime
+from pathlib import Path
+from types import SimpleNamespace
+from zoneinfo import ZoneInfo
+
+import fake_google
+import pytest
+import situations
+import uvicorn
+
+from ecoflow_insights import backup, db, drive, history, household, logger, web
+
+PAGE = Path(__file__).parent / "page"
+CHROMES = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser",
+           "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+
+
+def newest_node():
+    """Node.js, if it can read the page's files without being told that they are modules."""
+    node = shutil.which("node")
+    said = node and subprocess.run([node, "--version"], capture_output=True, text=True).stdout
+    found = re.match(r"v(\d+)", said or "")
+    return node if found and int(found[1]) >= 22 else None
+
+
+NODE = newest_node()
+CHROME = os.environ.get("CHROME") or next((found for name in CHROMES if (found := shutil.which(name))), None)
+CI = bool(os.environ.get("CI"))
+needs_node = pytest.mark.skipif(not NODE and not CI, reason="needs Node.js 22 or newer")
+needs_chrome = pytest.mark.skipif(not (NODE and CHROME) and not CI, reason="needs Node.js 22 or newer, and Chrome")
+
+
+@needs_node
+@pytest.mark.parametrize("file", sorted(PAGE.glob("*.test.mjs")), ids=lambda file: file.name.split(".")[0])
+def test_logic(file):
+    done = subprocess.run([NODE, "--test", str(file)], capture_output=True, text=True)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+def record_two_days(conn, now):
+    """A cheap night, a quiet day and a busy evening, up to this moment."""
+    device = logger.register_device(conn, "ES21TEST00000001", "STREAM 5000", "127.0.0.1", 502, now)
+    rows, charge = [], 50.0
+    for ts in range(now - 2 * 86400, now + 1, 30):
+        hour = ts % 86400 / 3600
+        home = 1500 if 17 <= hour < 19 else 300
+        battery = 1200 if hour < 5.5 and charge < 100 else -min(home, 780) if hour >= 5.5 and charge > 5 else 0
+        charge = min(100, max(1, charge + battery * 30 / 3600 / 5000 * 100))
+        rows.append((device, ts, home, home + battery, 0, battery, round(charge)))
+    with conn:
+        conn.executemany("INSERT INTO system_sample (device_id, ts, home_w, grid_w, solar_w, battery_w, soc_pct) "
+                         "VALUES (?, ?, ?, ?, ?, ?, ?)", rows)
+    return device
+
+
+@contextmanager
+def served(app):
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=0, log_level="error"))
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    deadline = time.monotonic() + 10
+    while not server.started:
+        assert time.monotonic() < deadline
+        time.sleep(0.05)
+    try:
+        yield f"http://localhost:{server.servers[0].sockets[0].getsockname()[1]}"
+    finally:
+        server.should_exit = True
+        thread.join(10)
+
+
+def in_chrome(script, *args):
+    return subprocess.run([NODE, str(PAGE / script), CHROME, *map(str, args)], capture_output=True, text=True, encoding="utf-8", timeout=240)
+
+
+@needs_chrome
+@pytest.mark.parametrize("name", situations.ALL)
+def test_what_the_pages_say(name, tmp_path, monkeypatch, request):
+    """Every text and figure, compared with tests/page/said. After a change that was meant: pytest --save-pages, and read the difference."""
+    path = tmp_path / "x.db"
+    conn = db.connect(path)
+    app = web.create_app(path)
+    now = situations.ALL[name](conn, app.state.backups)
+    conn.close()
+
+    class Today(date):
+        @classmethod
+        def today(cls):
+            return datetime.fromtimestamp(now, ZoneInfo("Europe/London")).date()
+
+    frozen = SimpleNamespace(**{key: getattr(time, key) for key in dir(time) if not key.startswith("_")} | {"time": lambda: now})
+    monkeypatch.setenv("TZ", "Europe/London")
+    time.tzset()
+    try:
+        monkeypatch.setattr(web, "time", frozen)
+        monkeypatch.setattr(backup, "time", frozen)
+        monkeypatch.setattr(backup, "date", Today)
+        monkeypatch.setattr(history, "today", lambda zone: datetime.fromtimestamp(now, ZoneInfo(zone or "Europe/London")).date())
+        with served(app) as url:
+            done = in_chrome("texts.mjs", url, now)
+    finally:
+        monkeypatch.delenv("TZ")
+        time.tzset()
+    assert done.returncode == 0 and "COMPLAINT" not in done.stdout, done.stdout[:2000] + done.stderr
+    saved = PAGE / "said" / f"{name}.txt"
+    if request.config.getoption("--save-pages"):
+        saved.parent.mkdir(exist_ok=True)
+        saved.write_text(done.stdout, "utf-8")
+    difference = "\n".join(difflib.unified_diff(saved.read_text("utf-8").splitlines(), done.stdout.splitlines(), "should be", "is", lineterm="", n=1))
+    assert not difference, f"\n{difference}\nIf this was meant: uv run pytest tests/test_page.py --save-pages"
+
+
+@needs_chrome
+def test_in_a_browser(tmp_path, monkeypatch):
+    google = fake_google.start()
+    monkeypatch.setattr(drive, "URLS", google.urls)
+    monkeypatch.setattr(drive, "CLIENT_ID", "client")
+    path = tmp_path / "x.db"
+    conn = db.connect(path)
+    device = record_two_days(conn, int(time.time()))
+    logger.set_state(conn, "recording")
+    household.save(conn, {"home": {"timezone": "UTC", "currency": "GBP"}, "tariff": [{
+        "key": "t", "direction": "import", "valid_from": "2020-01-01", "standing_charge_per_day": 0.5,
+        "rate": [{"label": "Night", "price_per_kwh": 0.07, "from": "00:00", "to": "05:30"}, {"label": "Day", "price_per_kwh": 0.35}]}]})
+    app = web.create_app(path)
+    backups = app.state.backups
+
+    @app.middleware("http")
+    async def for_the_test(request, call_next):
+        if request.url.path == "/test/connect":
+            backups._save(key="key-0", connected_at=int(time.time()))
+            backups.start("backup")
+            while backups.job:
+                await asyncio.sleep(0.05)
+            (file,) = google.backups().values()  # and one of the day before
+            google.files["older"] = {**file, "id": "older", "appProperties": {**file["appProperties"], "at": str(int(time.time()) - 86400)}}
+            backups._list(backups._google())
+            return web.JSONResponse({})
+        if request.url.path == "/test/visitor":  # from now on every request comes from another device
+            monkeypatch.setattr(web, "is_here", lambda request: False)
+            monkeypatch.setattr(web.discovery, "computer", lambda: "attic")
+            return web.JSONResponse({})
+        if request.url.path == "/test/requests":
+            return web.JSONResponse([path for _, path in google.log])
+        return await call_next(request)
+
+    stop = threading.Event()
+
+    def recorder():
+        writer = db.connect(path)
+        while not stop.wait(3):
+            with writer:
+                writer.execute("INSERT OR REPLACE INTO system_sample (device_id, ts, home_w, grid_w, solar_w, battery_w, soc_pct) "
+                               "SELECT device_id, ?, home_w + 7, grid_w + 7, solar_w, battery_w, soc_pct FROM system_sample "
+                               "WHERE device_id = ? ORDER BY ts DESC LIMIT 1", (int(time.time()), device))
+        writer.close()
+
+    recording = threading.Thread(target=recorder)
+    recording.start()
+    try:
+        with served(app) as url:
+            done = in_chrome("browser.mjs", url)
+    finally:
+        stop.set()
+        recording.join()
+        conn.close()
+        google.shutdown()
+        google.server_close()
+    assert done.returncode == 0, done.stdout + done.stderr

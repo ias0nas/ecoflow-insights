@@ -1,0 +1,91 @@
+/* The backups page: the connection beside the choice of how many to keep, and the list below */
+#page { grid-template-columns: 1fr 1.25fr; }
+#list { grid-column: 1 / -1; }
+@media (max-width: 1100px) {
+  #page { grid-template-columns: 1fr; }
+}
+.hero { font-size: 30px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
+#drive { display: flex; flex-direction: column; min-height: 262px; } /* the same with and without a connection */
+#without .note + .note { margin-top: 6px; }
+
+/* What takes up space in the Drive */
+#space { margin-top: 14px; }
+.bar { display: flex; gap: 2px; height: 10px; margin-bottom: 7px; border-radius: 5px; background: var(--grid); overflow: hidden; }
+.bar i { flex: none; min-width: 3px; background: var(--key); }
+.ours { --key: var(--battery-area); }
+.others { --key: var(--fixed); }
+.free { --key: var(--grid); }
+
+/* What it is doing has its own room beside the buttons, so that nothing moves */
+.actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: auto; padding-top: 14px; }
+#doing { flex: 1; min-width: 0; min-height: 38px; align-content: center; font-size: 13px; line-height: 1.3; color: var(--ink-2); }
+#doing[data-bad] { color: var(--critical); }
+progress { appearance: none; display: block; width: 100%; max-width: 260px; height: 4px; margin-top: 5px; border: 0; border-radius: 2px; background: var(--grid); overflow: hidden; }
+progress::-webkit-progress-bar { background: var(--grid); }
+progress::-webkit-progress-value { background: var(--battery); transition: width 0.4s; }
+progress::-moz-progress-bar { background: var(--battery); }
+/* How long this takes is not known, so something moves instead */
+progress:indeterminate { background: linear-gradient(90deg, transparent, var(--battery), transparent) -100% 0 / 50% 100% no-repeat var(--grid); }
+progress:indeterminate::-webkit-progress-bar { background: none; }
+progress:indeterminate::-moz-progress-bar { background: none; }
+@media (prefers-reduced-motion: no-preference) {
+  progress:indeterminate { animation: along 1.6s ease-in-out infinite; }
+}
+@keyframes along { to { background-position: 200% 0; } }
+
+/* Every plan is a line, with a dot for each backup it keeps */
+.plans { display: grid; grid-template-columns: auto repeat(4, auto) auto; gap: 8px 0; margin-bottom: 12px; }
+.plans > * { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; column-gap: 22px; padding: 0 14px; }
+.heads { font-size: 12px; color: var(--ink-2); }
+.plans > * > :last-child { text-align: right; }
+.plans label { position: relative; height: 46px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+.plans label:hover { background: color-mix(in srgb, var(--grid) 45%, transparent); }
+.plans label:has(:checked) { border-color: var(--battery); background: color-mix(in srgb, var(--battery) 9%, transparent); }
+.plans label:has(:focus-visible) { outline: 2px solid var(--link); outline-offset: 2px; }
+.plans input { position: absolute; opacity: 0; }
+.plans b { display: flex; align-items: center; gap: 10px; font-weight: 600; white-space: nowrap; }
+.plans b::before { content: ""; flex: none; box-sizing: border-box; width: 16px; height: 16px; border: 1.5px solid var(--axis); border-radius: 50%; }
+.plans :checked + b::before { border: 5px solid var(--battery); }
+.plans label > span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dots { display: flex; align-items: center; gap: 4px; min-height: 8px; color: var(--ink-2); font-size: 13px; white-space: nowrap; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--axis); }
+.plans :checked ~ .dots i { background: var(--battery); }
+
+/* Which backups there would be, a line for each kind */
+#example dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin-top: 10px; font-size: 14px; }
+#example dt { color: var(--ink-2); }
+#example dd { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; font-variant-numeric: tabular-nums; }
+#example dd span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--battery); }
+
+.scroll { position: relative; overflow-x: auto; } /* what is only for screen readers stays inside it too */
+:is(th, td):nth-child(2) { text-align: left; }
+td:last-child { padding: 3px 0; }
+td button.text { height: 30px; }
+#folder { font-size: 13px; }
+
+/* Only to look at, from another device */
+[data-view-only] :is(#run, #connect, #disconnect, #list tr > :last-child) { display: none; }
+[data-view-only] .plans label { cursor: default; }
+
+#confirm { width: min(460px, calc(100vw - 32px)); }
+#confirm form { padding: 20px 24px; }
+#confirm h2 { padding: 0; margin-bottom: 10px; }
+#confirm p { min-height: 60px; }
+
+@container (max-width: 640px) {
+  .plans > * { column-gap: 12px; padding: 0 12px; }
+  .dots { gap: 3px; }
+  .dots i { width: 6px; height: 6px; }
+}
+@container (max-width: 520px) {
+  /* The name and the space go above the dots */
+  .plans { grid-template-columns: repeat(4, auto); }
+  .plans label { height: 62px; align-content: center; row-gap: 6px; }
+  .plans label > b { grid-column: 1 / 3; }
+  .plans label > :last-child { grid-area: 1 / 3 / 2 / 5; font-size: 13px; }
+  .heads > :first-child, .heads > :last-child { display: none; }
+}
+@container (max-width: 420px) {
+  .actions { flex-wrap: wrap; }
+  #doing { flex-basis: 100%; }
+}

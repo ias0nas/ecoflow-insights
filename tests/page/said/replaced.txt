@@ -1,0 +1,722 @@
+== status
+Recording
+== problem
+
+== right now
+Battery
+i
+1%
+About 0.1 of 5.0 kWh
+00
+06
+12
+18
+Right now
+Empty
+Nothing left to give until it charges
+Empty
+3 h 15 min
+until 23:30
+Cheap rate
+6 h
+23:30–05:30
+The grid is powering your home
+i
+300 W
+Home use
+From the battery
+0 W
+From the grid
+300 W
+30p per kWh now (Day)
+== colours
+Empty: var(--critical)
+Cheap rate: var(--cheap-area)
+From the battery: var(--battery-area)
+From the grid: var(--mains)
+== clock
+M 7.48 5.00 L -51.55 -34.45
+var(--critical) M -58.20 -38.89 A 70 70 0 0 1 -9.14 -69.40
+var(--cheap-area) M -9.14 -69.40 A 70 70 0 0 1 69.40 -9.14
+== today, energy, charts
+‹
+Today
+›
+Day
+7 days
+30 days
+90 days
+All
+£
+i
+Bought from the grid
+9.85 kWh
+3.36 kWh for your home
+1.65 kWh home, cheap rate
+4.84 kWh for the battery
+Home used
+9.23 kWh
+Put into the battery
+4.84 kWh
+Supplied by the battery
+4.21 kWh
+Where your electricity came from
+Battery
+Grid to your home
+Grid to your home, cheap rate
+Grid into the battery
+Battery charge
+Recorded 100% of today so far.
+3.36 kWh for your home: var(--mains)
+1.65 kWh home, cheap rate: var(--cheap-area)
+4.84 kWh for the battery: var(--charging-area)
+Put into the battery: var(--charging-area)
+Supplied by the battery: var(--battery-area)
+Battery: var(--battery-area)
+Grid to your home: var(--mains)
+Grid to your home, cheap rate: var(--cheap-area)
+Grid into the battery: var(--charging-area)
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 300
+sources: line 244 values, 50532; line 244 values, 40668; line 244 values, 19800; line 244 values, 58080
+soc: line 244 values, 12466; line 0 values, 0
+sources: 20:15–20:20, 300 W home use, 0 W battery, 300 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, 9p per hour for the grid power / 20:10–20:15, 300 W home use, 0 W battery, 300 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, 9p per hour for the grid power / 20:05–20:10, 300 W home use, 0 W battery, 300 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, 9p per hour for the grid power / 20:00–20:05, 300 W home use, 0 W battery, 300 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, 9p per hour for the grid power / 19:55–20:00, 300 W home use, 0 W battery, 300 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, 9p per hour for the grid power
+soc: 20:15–20:20, 1% charge / 20:10–20:15, 1% charge / 20:05–20:10, 1% charge / 20:00–20:05, 1% charge / 19:55–20:00, 1% charge
+== today, energy, flow
+Where your electricity came from and went
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 300
+flow: sankey 7 values, 15.795
+flow: Your home: 9.23 kWh, 4.21 kWh from: Battery (46%), 1.65 kWh from: Grid, cheap rate (18%), 3.36 kWh from: Grid, higher rate (36%) / Running the battery: about 0.6 kWh, about 0.6 kWh from: Battery (100%) / Charging and conversion: about 0.6 kWh, about 0.6 kWh from: Battery (100%) / Battery: 5.39 kWh, 0.55 kWh from: Used from earlier (10%), 4.84 kWh from: Grid, cheap rate (90%), about 0.6 kWh to: Charging and conversion (11%), about 0.6 kWh to: Running the battery (11%), 4.21 kWh to: Your home (78%) / Grid, higher rate: 3.36 kWh, 3.36 kWh to: Your home (100%)
+== today, energy, table
+Hourly average	Home use	Battery to home	Grid to home, other	Grid to home, cheap	Grid to battery	Charge
+00:00	300 W	0 W	0 W	300 W	1.20 kW	23%
+01:00	300 W	0 W	0 W	300 W	1.20 kW	45%
+02:00	300 W	0 W	0 W	300 W	1.20 kW	67%
+03:00	300 W	0 W	0 W	300 W	1.20 kW	88%
+04:00	300 W	0 W	0 W	300 W	40 W	100%
+05:00	300 W	150 W	0 W	150 W	0 W	99%
+06:00	300 W	300 W	0 W	0 W	0 W	93%
+07:00	300 W	300 W	0 W	0 W	0 W	86%
+08:00	300 W	300 W	0 W	0 W	0 W	79%
+09:00	300 W	300 W	0 W	0 W	0 W	71%
+10:00	300 W	300 W	0 W	0 W	0 W	64%
+11:00	300 W	300 W	0 W	0 W	0 W	57%
+12:00	1.35 kW	540 W	810 W	0 W	0 W	46%
+13:00	300 W	300 W	0 W	0 W	0 W	38%
+14:00	300 W	300 W	0 W	0 W	0 W	31%
+15:00	300 W	300 W	0 W	0 W	0 W	24%
+16:00	300 W	300 W	0 W	0 W	0 W	16%
+17:00	300 W	300 W	0 W	0 W	0 W	9%
+18:00	1.70 kW	221 W	1.48 kW	0 W	0 W	2%
+19:00	1.00 kW	0 W	1.00 kW	0 W	0 W	1%
+20:00	300 W	0 W	300 W	0 W	0 W	1%
+== today, money, charts
+‹
+Today
+›
+Day
+7 days
+30 days
+90 days
+All
+£
+i
+Cost so far
+£1.53
+£1.01 for your home
+£0.13 home, cheap rate
+£0.39 for the battery
+Average per kWh
+15.5p
+What you were paying per hour
+Grid to your home
+Grid to your home, cheap rate
+Grid into the battery
+Battery charge
+Recorded 100% of today so far.
+£1.01 for your home: var(--mains)
+£0.13 home, cheap rate: var(--cheap-area)
+£0.39 for the battery: var(--charging-area)
+Grid to your home: var(--mains)
+Grid to your home, cheap rate: var(--cheap-area)
+Grid into the battery: var(--charging-area)
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 300
+sources: line 244 values, 12.2; line 244 values, 1.584; line 244 values, 4.6464
+soc: line 244 values, 12466; line 0 values, 0
+sources: 20:15–20:20, 9p per hour at this rate, 9p grid to your home, 300 W, 0p grid to your home, cheap rate, 0 W, 0p grid into the battery, 0 W / 20:10–20:15, 9p per hour at this rate, 9p grid to your home, 300 W, 0p grid to your home, cheap rate, 0 W, 0p grid into the battery, 0 W / 20:05–20:10, 9p per hour at this rate, 9p grid to your home, 300 W, 0p grid to your home, cheap rate, 0 W, 0p grid into the battery, 0 W / 20:00–20:05, 9p per hour at this rate, 9p grid to your home, 300 W, 0p grid to your home, cheap rate, 0 W, 0p grid into the battery, 0 W / 19:55–20:00, 9p per hour at this rate, 9p grid to your home, 300 W, 0p grid to your home, cheap rate, 0 W, 0p grid into the battery, 0 W
+soc: 20:15–20:20, 1% charge / 20:10–20:15, 1% charge / 20:05–20:10, 1% charge / 20:00–20:05, 1% charge / 19:55–20:00, 1% charge
+== today, money, flow
+What the cost is made of
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 300
+flow: sankey 5 values, 3.0573
+flow: Put into the battery: £0.39, £0.39 from: Cheap rate (100%) / Used by your home: £1.14, £1.01 from: Higher rate (88%), £0.13 from: Cheap rate (12%) / Cheap rate: £0.52, £0.52 from: Total (100%), £0.13 to: Used by your home (25%), £0.39 to: Put into the battery (75%) / Higher rate: £1.01, £1.01 from: Total (100%), £1.01 to: Used by your home (100%) / Total: £1.53, £1.01 to: Higher rate (66%), £0.52 to: Cheap rate (34%)
+== today, money, table
+Hour	Total	Grid to home, other	Grid to home, cheap	Grid to battery	Charge
+00:00	£0.12	£0.00	£0.02	£0.10	23%
+01:00	£0.12	£0.00	£0.02	£0.10	45%
+02:00	£0.12	£0.00	£0.02	£0.10	67%
+03:00	£0.12	£0.00	£0.02	£0.10	88%
+04:00	£0.03	£0.00	£0.02	£0.00	100%
+05:00	£0.01	£0.00	£0.01	£0.00	99%
+06:00	£0.00	£0.00	£0.00	£0.00	93%
+07:00	£0.00	£0.00	£0.00	£0.00	86%
+08:00	£0.00	£0.00	£0.00	£0.00	79%
+09:00	£0.00	£0.00	£0.00	£0.00	71%
+10:00	£0.00	£0.00	£0.00	£0.00	64%
+11:00	£0.00	£0.00	£0.00	£0.00	57%
+12:00	£0.24	£0.24	£0.00	£0.00	46%
+13:00	£0.00	£0.00	£0.00	£0.00	38%
+14:00	£0.00	£0.00	£0.00	£0.00	31%
+15:00	£0.00	£0.00	£0.00	£0.00	24%
+16:00	£0.00	£0.00	£0.00	£0.00	16%
+17:00	£0.00	£0.00	£0.00	£0.00	9%
+18:00	£0.44	£0.44	£0.00	£0.00	2%
+19:00	£0.30	£0.30	£0.00	£0.00	1%
+20:00	£0.02	£0.02	£0.00	£0.00	1%
+== the day before, energy, charts
+‹
+Yesterday
+›
+Day
+7 days
+30 days
+90 days
+All
+Today
+£
+i
+Bought from the grid
+9.61 kWh
+2.61 kWh for your home
+1.56 kWh home, cheap rate
+5.44 kWh for the battery
+Home used
+8.34 kWh
+Put into the battery
+5.44 kWh
+Supplied by the battery
+4.17 kWh
+Where your electricity came from
+Battery
+Grid to your home
+Grid to your home, cheap rate
+Grid into the battery
+Battery charge
+Recorded 100% of this day.
+2.61 kWh for your home: var(--mains)
+1.56 kWh home, cheap rate: var(--cheap-area)
+5.44 kWh for the battery: var(--charging-area)
+Put into the battery: var(--charging-area)
+Supplied by the battery: var(--battery-area)
+Battery: var(--battery-area)
+Grid to your home: var(--mains)
+Grid to your home, cheap rate: var(--cheap-area)
+Grid into the battery: var(--charging-area)
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 300
+sources: line 288 values, 50076; line 288 values, 31284; line 288 values, 18720; line 288 values, 65280
+soc: line 288 values, 13802; line 0 values, 0
+sources: 23:55–00:00, 260 W home use, 0 W battery, 0 W grid to your home, 260 W grid to your home, cheap rate, 1.20 kW grid into the battery, 11.7p per hour for the grid power / 23:50–23:55, 260 W home use, 0 W battery, 0 W grid to your home, 260 W grid to your home, cheap rate, 1.20 kW grid into the battery, 11.7p per hour for the grid power / 23:45–23:50, 260 W home use, 0 W battery, 0 W grid to your home, 260 W grid to your home, cheap rate, 1.20 kW grid into the battery, 11.7p per hour for the grid power / 23:40–23:45, 260 W home use, 0 W battery, 0 W grid to your home, 260 W grid to your home, cheap rate, 1.20 kW grid into the battery, 11.7p per hour for the grid power / 23:35–23:40, 260 W home use, 0 W battery, 0 W grid to your home, 260 W grid to your home, cheap rate, 1.20 kW grid into the battery, 11.7p per hour for the grid power
+soc: 23:55–00:00, 11% charge / 23:50–23:55, 9% charge / 23:45–23:50, 8% charge / 23:40–23:45, 6% charge / 23:35–23:40, 4% charge
+== the day before, energy, flow
+Where your electricity came from and went
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 300
+flow: sankey 6 values, 15.047
+flow: Your home: 8.34 kWh, 4.17 kWh from: Battery (50%), 1.56 kWh from: Grid, cheap rate (19%), 2.61 kWh from: Grid, higher rate (31%) / Running the battery: about 0.6 kWh, about 0.6 kWh from: Battery (100%) / Charging and conversion: about 0.6 kWh, about 0.6 kWh from: Battery (100%) / Battery: 5.44 kWh, 5.44 kWh from: Grid, cheap rate (100%), about 0.6 kWh to: Charging and conversion (12%), about 0.6 kWh to: Running the battery (11%), 4.17 kWh to: Your home (77%) / Grid, higher rate: 2.61 kWh, 2.61 kWh to: Your home (100%)
+== the day before, energy, table
+Hourly average	Home use	Battery to home	Grid to home, other	Grid to home, cheap	Grid to battery	Charge
+00:00	260 W	0 W	0 W	260 W	1.20 kW	23%
+01:00	260 W	0 W	0 W	260 W	1.20 kW	45%
+02:00	260 W	0 W	0 W	260 W	1.20 kW	67%
+03:00	260 W	0 W	0 W	260 W	1.20 kW	88%
+04:00	260 W	0 W	0 W	260 W	40 W	100%
+05:00	260 W	130 W	0 W	130 W	0 W	99%
+06:00	260 W	260 W	0 W	0 W	0 W	94%
+07:00	260 W	260 W	0 W	0 W	0 W	87%
+08:00	260 W	260 W	0 W	0 W	0 W	81%
+09:00	260 W	260 W	0 W	0 W	0 W	75%
+10:00	260 W	260 W	0 W	0 W	0 W	68%
+11:00	260 W	260 W	0 W	0 W	0 W	62%
+12:00	260 W	260 W	0 W	0 W	0 W	56%
+13:00	260 W	260 W	0 W	0 W	0 W	50%
+14:00	260 W	260 W	0 W	0 W	0 W	43%
+15:00	260 W	260 W	0 W	0 W	0 W	37%
+16:00	260 W	260 W	0 W	0 W	0 W	31%
+17:00	260 W	260 W	0 W	0 W	0 W	24%
+18:00	1.66 kW	780 W	880 W	0 W	0 W	13%
+19:00	960 W	143 W	817 W	0 W	0 W	1%
+20:00	260 W	0 W	260 W	0 W	0 W	1%
+21:00	260 W	0 W	260 W	0 W	0 W	1%
+22:00	260 W	0 W	260 W	0 W	0 W	1%
+23:00	260 W	0 W	130 W	130 W	600 W	4%
+== the day before, money, charts
+‹
+Yesterday
+›
+Day
+7 days
+30 days
+90 days
+All
+Today
+£
+i
+Cost
+£1.34
+£0.78 for your home
+£0.12 home, cheap rate
+£0.44 for the battery
+Average per kWh
+14p
+What you were paying per hour
+Grid to your home
+Grid to your home, cheap rate
+Grid into the battery
+Battery charge
+Recorded 100% of this day.
+£0.78 for your home: var(--mains)
+£0.12 home, cheap rate: var(--cheap-area)
+£0.44 for the battery: var(--charging-area)
+Grid to your home: var(--mains)
+Grid to your home, cheap rate: var(--cheap-area)
+Grid into the battery: var(--charging-area)
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 300
+sources: line 288 values, 9.3852; line 288 values, 1.4976; line 288 values, 5.2224
+soc: line 288 values, 13802; line 0 values, 0
+sources: 23:55–00:00, 11.7p per hour at this rate, 0p grid to your home, 0 W, 2.1p grid to your home, cheap rate, 260 W, 9.6p grid into the battery, 1.20 kW / 23:50–23:55, 11.7p per hour at this rate, 0p grid to your home, 0 W, 2.1p grid to your home, cheap rate, 260 W, 9.6p grid into the battery, 1.20 kW / 23:45–23:50, 11.7p per hour at this rate, 0p grid to your home, 0 W, 2.1p grid to your home, cheap rate, 260 W, 9.6p grid into the battery, 1.20 kW / 23:40–23:45, 11.7p per hour at this rate, 0p grid to your home, 0 W, 2.1p grid to your home, cheap rate, 260 W, 9.6p grid into the battery, 1.20 kW / 23:35–23:40, 11.7p per hour at this rate, 0p grid to your home, 0 W, 2.1p grid to your home, cheap rate, 260 W, 9.6p grid into the battery, 1.20 kW
+soc: 23:55–00:00, 11% charge / 23:50–23:55, 9% charge / 23:45–23:50, 8% charge / 23:40–23:45, 6% charge / 23:35–23:40, 4% charge
+== the day before, money, flow
+What the cost is made of
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 300
+flow: sankey 5 values, 2.6842
+flow: Put into the battery: £0.44, £0.44 from: Cheap rate (100%) / Used by your home: £0.91, £0.78 from: Higher rate (86%), £0.12 from: Cheap rate (14%) / Cheap rate: £0.56, £0.56 from: Total (100%), £0.12 to: Used by your home (22%), £0.44 to: Put into the battery (78%) / Higher rate: £0.78, £0.78 from: Total (100%), £0.78 to: Used by your home (100%) / Total: £1.34, £0.78 to: Higher rate (58%), £0.56 to: Cheap rate (42%)
+== the day before, money, table
+Hour	Total	Grid to home, other	Grid to home, cheap	Grid to battery	Charge
+00:00	£0.12	£0.00	£0.02	£0.10	23%
+01:00	£0.12	£0.00	£0.02	£0.10	45%
+02:00	£0.12	£0.00	£0.02	£0.10	67%
+03:00	£0.12	£0.00	£0.02	£0.10	88%
+04:00	£0.02	£0.00	£0.02	£0.00	100%
+05:00	£0.01	£0.00	£0.01	£0.00	99%
+06:00	£0.00	£0.00	£0.00	£0.00	94%
+07:00	£0.00	£0.00	£0.00	£0.00	87%
+08:00	£0.00	£0.00	£0.00	£0.00	81%
+09:00	£0.00	£0.00	£0.00	£0.00	75%
+10:00	£0.00	£0.00	£0.00	£0.00	68%
+11:00	£0.00	£0.00	£0.00	£0.00	62%
+12:00	£0.00	£0.00	£0.00	£0.00	56%
+13:00	£0.00	£0.00	£0.00	£0.00	50%
+14:00	£0.00	£0.00	£0.00	£0.00	43%
+15:00	£0.00	£0.00	£0.00	£0.00	37%
+16:00	£0.00	£0.00	£0.00	£0.00	31%
+17:00	£0.00	£0.00	£0.00	£0.00	24%
+18:00	£0.26	£0.26	£0.00	£0.00	13%
+19:00	£0.25	£0.25	£0.00	£0.00	1%
+20:00	£0.08	£0.08	£0.00	£0.00	1%
+21:00	£0.08	£0.08	£0.00	£0.00	1%
+22:00	£0.08	£0.08	£0.00	£0.00	1%
+23:00	£0.10	£0.04	£0.01	£0.05	4%
+== 7 days, energy, charts
+‹
+10 – 16 Jun
+›
+Day
+7 days
+30 days
+90 days
+All
+Today
+£
+i
+Bought from the grid
+15.4 kWh
+7.70 kWh for your home
+1.67 kWh home, cheap rate
+6.04 kWh for the battery
+Home used
+14.4 kWh
+Put into the battery
+6.04 kWh
+Supplied by the battery
+4.98 kWh
+What powered your home
+Battery
+Grid to your home
+Grid to your home, cheap rate
+Battery charge, lowest to highest
+Recorded 22.0% of this time. These totals leave out the missing time.
+7.70 kWh for your home: var(--mains)
+1.67 kWh home, cheap rate: var(--cheap-area)
+6.04 kWh for the battery: var(--charging-area)
+Put into the battery: var(--charging-area)
+Supplied by the battery: var(--battery-area)
+Battery: var(--battery-area)
+Grid to your home: var(--mains)
+Grid to your home, cheap rate: var(--cheap-area)
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 300
+sources-days: bar 7 values, 4.9828; bar 7 values, 7.6972; bar 7 values, 1.67; bar 7 values, 0
+soc-days: bar 2 values, 2; bar 2 values, 118
+sources-days: Tuesday 16 June, 8.34 kWh home use, 4.17 kWh battery, 2.61 kWh grid to your home, 1.56 kWh grid to your home, cheap rate, £1.34 cost / Monday 15 June, 6.01 kWh home use, 0.81 kWh battery, 5.09 kWh grid to your home, 0.11 kWh grid to your home, cheap rate, £1.58 cost, Only 54.2% was recorded / Sunday 14 June, Nothing was recorded / Saturday 13 June, Nothing was recorded / Friday 12 June, Nothing was recorded
+soc-days: Tuesday 16 June, 100% highest, 1% lowest / Monday 15 June, 20% highest, 1% lowest, Only 54.2% was recorded / Sunday 14 June, Nothing was recorded / Saturday 13 June, Nothing was recorded / Friday 12 June, Nothing was recorded
+== 7 days, energy, flow
+Where your electricity came from and went
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 300
+flow: sankey 7 values, 22.247
+flow: Your home: 14.4 kWh, 4.98 kWh from: Battery (35%), 1.67 kWh from: Grid, cheap rate (12%), 7.70 kWh from: Grid, higher rate (54%) / Running the battery: about 0.7 kWh, about 0.7 kWh from: Battery (100%) / Lost or not recorded: about 0.7 kWh, about 0.7 kWh from: Battery (100%) / Battery: 6.44 kWh, 0.40 kWh from: Used from earlier (6%), 6.04 kWh from: Grid, cheap rate (94%), about 0.7 kWh to: Lost or not recorded (11%), about 0.7 kWh to: Running the battery (11%), 4.98 kWh to: Your home (77%) / Grid, higher rate: 7.70 kWh, 7.70 kWh to: Your home (100%)
+== 7 days, energy, table
+Day	Home use	Battery to home	Grid to home, other	Grid to home, cheap	Into battery	Out of battery	Lowest charge	Highest charge	Recorded
+Tue 16 Jun	8.34 kWh	4.17 kWh	2.61 kWh	1.56 kWh	5.44 kWh	4.17 kWh	1%	100%	100%
+Mon 15 Jun	6.01 kWh	0.81 kWh	5.09 kWh	0.11 kWh	0.60 kWh	0.81 kWh	1%	20%	54.2%
+Sun 14 Jun	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Sat 13 Jun	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Fri 12 Jun	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Thu 11 Jun	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Wed 10 Jun	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+== 7 days, money, charts
+‹
+10 – 16 Jun
+›
+Day
+7 days
+30 days
+90 days
+All
+Today
+£
+i
+Cost
+£2.93
+£2.31 for your home
+£0.13 home, cheap rate
+£0.48 for the battery
+Average per kWh
+19p
+Average day
+£1.34
+What electricity cost
+Grid to your home
+Grid to your home, cheap rate
+Grid into the battery
+Battery charge, lowest to highest
+Recorded 22.0% of this time. These totals leave out the missing time.
+£2.31 for your home: var(--mains)
+£0.13 home, cheap rate: var(--cheap-area)
+£0.48 for the battery: var(--charging-area)
+Grid to your home: var(--mains)
+Grid to your home, cheap rate: var(--cheap-area)
+Grid into the battery: var(--charging-area)
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 300
+sources-days: bar 7 values, 2.3091; bar 7 values, 0.1336; bar 7 values, 0.4832; bar 7 values, 0
+soc-days: bar 2 values, 2; bar 2 values, 118
+sources-days: Tuesday 16 June, £1.34 in total, £0.78 grid to your home, 2.61 kWh, £0.12 grid to your home, cheap rate, 1.56 kWh, £0.44 grid into the battery, 5.44 kWh / Monday 15 June, £1.58 in total, £1.53 grid to your home, 5.09 kWh, £0.01 grid to your home, cheap rate, 0.11 kWh, £0.05 grid into the battery, 0.60 kWh, Only 54.2% was recorded / Sunday 14 June, Nothing was recorded / Saturday 13 June, Nothing was recorded / Friday 12 June, Nothing was recorded
+soc-days: Tuesday 16 June, 100% highest, 1% lowest / Monday 15 June, 20% highest, 1% lowest, Only 54.2% was recorded / Sunday 14 June, Nothing was recorded / Saturday 13 June, Nothing was recorded / Friday 12 June, Nothing was recorded
+== 7 days, money, flow
+What the cost is made of
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 300
+flow: sankey 5 values, 5.8519
+flow: Put into the battery: £0.48, £0.48 from: Cheap rate (100%) / Used by your home: £2.44, £2.31 from: Higher rate (95%), £0.13 from: Cheap rate (5%) / Cheap rate: £0.62, £0.62 from: Total (100%), £0.13 to: Used by your home (22%), £0.48 to: Put into the battery (78%) / Higher rate: £2.31, £2.31 from: Total (100%), £2.31 to: Used by your home (100%) / Total: £2.93, £2.31 to: Higher rate (79%), £0.62 to: Cheap rate (21%)
+== 7 days, money, table
+Day	Total	Grid to home, other	Grid to home, cheap	Grid to battery	Bought	Recorded
+Tue 16 Jun	£1.34	£0.78	£0.12	£0.44	9.61 kWh	100%
+Mon 15 Jun	£1.58	£1.53	£0.01	£0.05	5.80 kWh	54.2%
+Sun 14 Jun	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Sat 13 Jun	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Fri 12 Jun	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Thu 11 Jun	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Wed 10 Jun	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+== all, energy, charts
+‹
+Since 15 Apr
+›
+Day
+7 days
+30 days
+90 days
+All
+£
+i
+Bought from the grid
+25.7 kWh
+11.5 kWh for your home
+3.32 kWh home, cheap rate
+10.9 kWh for the battery
+Home used
+43.4 kWh
+Put into the battery
+24.5 kWh
+Supplied by the battery
+16.7 kWh
+Solar produced
+64.8 kWh
+Sent to the grid
+39.2 kWh
+What powered your home
+Solar
+Battery
+Grid to your home
+Grid to your home, cheap rate
+Battery charge, lowest to highest
+Recorded 7.1% of this time. These totals leave out the missing time.
+11.5 kWh for your home: var(--mains)
+3.32 kWh home, cheap rate: var(--cheap-area)
+10.9 kWh for the battery: var(--charging-area)
+Put into the battery: var(--charging-area)
+Supplied by the battery: var(--battery-area)
+Solar produced: var(--solar)
+Solar: var(--solar)
+Battery: var(--battery-area)
+Grid to your home: var(--mains)
+Grid to your home, cheap rate: var(--cheap-area)
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 300
+sources-days: bar 64 values, 11.914; bar 64 values, 16.696; bar 64 values, 11.468; bar 64 values, 3.32; bar 64 values, 0
+soc-days: bar 6 values, 55; bar 6 values, 465
+sources-days: Today so far, 9.23 kWh home use, 0.00 kWh solar, 4.21 kWh battery, 3.36 kWh grid to your home, 1.65 kWh grid to your home, cheap rate, £1.53 cost / Tuesday 16 June, 8.34 kWh home use, 0.00 kWh solar, 4.17 kWh battery, 2.61 kWh grid to your home, 1.56 kWh grid to your home, cheap rate, £1.34 cost / Monday 15 June, 6.01 kWh home use, 0.00 kWh solar, 0.81 kWh battery, 5.09 kWh grid to your home, 0.11 kWh grid to your home, cheap rate, £1.58 cost, Only 54.2% was recorded / Sunday 14 June, Nothing was recorded / Saturday 13 June, Nothing was recorded
+soc-days: Today so far, 100% highest, 1% lowest / Tuesday 16 June, 100% highest, 1% lowest / Monday 15 June, 20% highest, 1% lowest, Only 54.2% was recorded / Sunday 14 June, Nothing was recorded / Saturday 13 June, Nothing was recorded
+== all, energy, flow
+Where your electricity came from and went
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 300
+flow: sankey 10 values, 115
+flow: Your home: 43.4 kWh, 16.7 kWh from: Battery (38%), 11.9 kWh from: Solar (27%), 3.32 kWh from: Grid, cheap rate (8%), 11.5 kWh from: Grid, higher rate (26%) / Sent to the grid: 39.2 kWh, 39.2 kWh from: Solar (100%) / Kept for later: 2.55 kWh, 2.55 kWh from: Battery (100%) / Running the battery: about 2.4 kWh, about 2.4 kWh from: Battery (100%) / Lost or not recorded: about 2.9 kWh, about 2.9 kWh from: Battery (100%)
+== all, energy, table
+Day	Home use	Solar to home	Battery to home	Grid to home, other	Grid to home, cheap	Into battery	Out of battery	Lowest charge	Highest charge	Recorded
+Today so far	9.23 kWh	0.00 kWh	4.21 kWh	3.36 kWh	1.65 kWh	4.84 kWh	4.21 kWh	1%	100%	100%
+Tue 16 Jun	8.34 kWh	0.00 kWh	4.17 kWh	2.61 kWh	1.56 kWh	5.44 kWh	4.17 kWh	1%	100%	100%
+Mon 15 Jun	6.01 kWh	0.00 kWh	0.81 kWh	5.09 kWh	0.11 kWh	0.60 kWh	0.81 kWh	1%	20%	54.2%
+Sun 14 Jun	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Sat 13 Jun	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Fri 12 Jun	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Thu 11 Jun	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Wed 10 Jun	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Tue 9 Jun	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Mon 8 Jun	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Sun 7 Jun	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Sat 6 Jun	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Fri 5 Jun	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Thu 4 Jun	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Wed 3 Jun	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Tue 2 Jun	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Mon 1 Jun	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Sun 31 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Sat 30 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Fri 29 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Thu 28 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Wed 27 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Tue 26 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Mon 25 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Sun 24 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Sat 23 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Fri 22 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Thu 21 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Wed 20 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Tue 19 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Mon 18 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Sun 17 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Sat 16 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Fri 15 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Thu 14 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Wed 13 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Tue 12 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Mon 11 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Sun 10 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Sat 9 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Fri 8 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Thu 7 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Wed 6 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Tue 5 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Mon 4 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Sun 3 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Sat 2 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Fri 1 May	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Thu 30 Apr	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Wed 29 Apr	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Tue 28 Apr	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Mon 27 Apr	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Sun 26 Apr	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Sat 25 Apr	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Fri 24 Apr	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Thu 23 Apr	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Wed 22 Apr	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Tue 21 Apr	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Mon 20 Apr	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Sun 19 Apr	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Sat 18 Apr	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	0.00 kWh	–	–	0.0%
+Fri 17 Apr	5.25 kWh	3.38 kWh	1.87 kWh	0.00 kWh	0.00 kWh	5.16 kWh	1.87 kWh	6%	100%	58.4%
+Thu 16 Apr	8.34 kWh	4.40 kWh	3.72 kWh	0.22 kWh	0.00 kWh	4.62 kWh	3.72 kWh	16%	100%	100%
+Wed 15 Apr	6.23 kWh	4.13 kWh	1.91 kWh	0.19 kWh	0.00 kWh	3.86 kWh	1.91 kWh	30%	100%	58.3%
+== all, money, charts
+‹
+Since 15 Apr
+›
+Day
+7 days
+30 days
+90 days
+All
+£
+i
+Cost so far
+£4.58
+£3.44 for your home
+£0.27 home, cheap rate
+£0.87 for the battery
+Average per kWh
+17.8p
+Average day
+£0.70
+What electricity cost
+Grid to your home
+Grid to your home, cheap rate
+Grid into the battery
+Battery charge, lowest to highest
+Recorded 7.1% of this time. These totals leave out the missing time.
+£3.44 for your home: var(--mains)
+£0.27 home, cheap rate: var(--cheap-area)
+£0.87 for the battery: var(--charging-area)
+Grid to your home: var(--mains)
+Grid to your home, cheap rate: var(--cheap-area)
+Grid into the battery: var(--charging-area)
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 300
+sources-days: bar 64 values, 3.4405; bar 64 values, 0.2656; bar 64 values, 0.8704; bar 64 values, 0
+soc-days: bar 6 values, 55; bar 6 values, 465
+sources-days: Today so far, £1.53 in total, £1.01 grid to your home, 3.36 kWh, £0.13 grid to your home, cheap rate, 1.65 kWh, £0.39 grid into the battery, 4.84 kWh / Tuesday 16 June, £1.34 in total, £0.78 grid to your home, 2.61 kWh, £0.12 grid to your home, cheap rate, 1.56 kWh, £0.44 grid into the battery, 5.44 kWh / Monday 15 June, £1.58 in total, £1.53 grid to your home, 5.09 kWh, £0.01 grid to your home, cheap rate, 0.11 kWh, £0.05 grid into the battery, 0.60 kWh, Only 54.2% was recorded / Sunday 14 June, Nothing was recorded / Saturday 13 June, Nothing was recorded
+soc-days: Today so far, 100% highest, 1% lowest / Tuesday 16 June, 100% highest, 1% lowest / Monday 15 June, 20% highest, 1% lowest, Only 54.2% was recorded / Sunday 14 June, Nothing was recorded / Saturday 13 June, Nothing was recorded
+== all, money, flow
+What the cost is made of
+charge-ring: pie 2 values, 100
+live-ring: pie 1 values, 300
+flow: sankey 5 values, 9.153
+flow: Put into the battery: £0.87, £0.87 from: Cheap rate (100%) / Used by your home: £3.71, £3.44 from: Higher rate (93%), £0.27 from: Cheap rate (7%) / Cheap rate: £1.14, £1.14 from: Total (100%), £0.27 to: Used by your home (23%), £0.87 to: Put into the battery (77%) / Higher rate: £3.44, £3.44 from: Total (100%), £3.44 to: Used by your home (100%) / Total: £4.58, £3.44 to: Higher rate (75%), £1.14 to: Cheap rate (25%)
+== all, money, table
+Day	Total	Grid to home, other	Grid to home, cheap	Grid to battery	Bought	Recorded
+Today so far	£1.53	£1.01	£0.13	£0.39	9.85 kWh	100%
+Tue 16 Jun	£1.34	£0.78	£0.12	£0.44	9.61 kWh	100%
+Mon 15 Jun	£1.58	£1.53	£0.01	£0.05	5.80 kWh	54.2%
+Sun 14 Jun	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Sat 13 Jun	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Fri 12 Jun	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Thu 11 Jun	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Wed 10 Jun	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Tue 9 Jun	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Mon 8 Jun	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Sun 7 Jun	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Sat 6 Jun	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Fri 5 Jun	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Thu 4 Jun	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Wed 3 Jun	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Tue 2 Jun	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Mon 1 Jun	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Sun 31 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Sat 30 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Fri 29 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Thu 28 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Wed 27 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Tue 26 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Mon 25 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Sun 24 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Sat 23 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Fri 22 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Thu 21 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Wed 20 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Tue 19 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Mon 18 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Sun 17 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Sat 16 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Fri 15 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Thu 14 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Wed 13 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Tue 12 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Mon 11 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Sun 10 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Sat 9 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Fri 8 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Thu 7 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Wed 6 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Tue 5 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Mon 4 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Sun 3 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Sat 2 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Fri 1 May	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Thu 30 Apr	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Wed 29 Apr	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Tue 28 Apr	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Mon 27 Apr	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Sun 26 Apr	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Sat 25 Apr	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Fri 24 Apr	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Thu 23 Apr	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Wed 22 Apr	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Tue 21 Apr	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Mon 20 Apr	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Sun 19 Apr	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Sat 18 Apr	£0.00	£0.00	£0.00	£0.00	0.00 kWh	0.0%
+Fri 17 Apr	£0.00	£0.00	£0.00	£0.00	0.00 kWh	58.4%
+Thu 16 Apr	£0.07	£0.07	£0.00	£0.00	0.22 kWh	100%
+Wed 15 Apr	£0.06	£0.06	£0.00	£0.00	0.19 kWh	58.3%
+== prices
+Basics
+Currency: GBP
+Timezone: Europe/London
+What you pay
+p per kWh
+£ per kWh
+My prices have changed
+Started on: 2026-04-01
+Standing charge per day:
+Tariff name (optional):
+Name: Night
+From: 23:30
+Until: 05:30
+Price: 8
+Remove these hours
+Mon: true
+Tue: true
+Wed: true
+Thu: true
+Fri: true
+Sat: true
+Sun: true
+Only part of the year: false
+Add cheap or peak hours
+Price at all other times: 30
+00:00 to 05:30, 8p; 05:30 to 23:30, 30p; 23:30 to 00:00, 8p
+Selling to the grid
+I am paid for electricity I send to the grid: false
+Undo changes
+Save
+== backups
+Google Drive
+Not connected
+Your recording is only on this computer, and lost readings cannot be recorded again. A copy in your own Google Drive keeps them safe.
+This app only gets to see the files it makes there itself.
+Connect Google Drive
+How many to keep
+i
+Days
+Weeks
+Months
+Years
+After a year
+Maximum
+Every year
+–
+Balanced
+Every year
+–
+Minimal space
+–
+–
+Every dot is a backup that is kept. A new one is made each day, and those you no longer need are then removed.
+Chosen: balanced

@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+dist/
+.DS_Store
+.claude/
+
+# Personal data: never commit your readings, tariff or costs
+*.db
+*.db-shm
+*.db-wal
+*.db.lock
+*.db.swap
+*.db.xz
+*-backup.json
+/my-home.toml
+.env

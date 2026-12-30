@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Electricity prices · EcoFlow Insights</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="vendor/oxanium/oxanium-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="prices.css">
+  <script src="menu.js"></script>
+  <script type="module" src="tips.js"></script>
+  <script type="module" src="prices.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><svg class="logo" viewBox="346 304 1440 1440" aria-hidden="true"><use href="icon.svg#logo"/></svg><svg class="name" aria-hidden="true"><use href="icons.svg#name"/></svg><span class="spoken">EcoFlow Insights</span></div>
+  <button id="resize-menu"><svg class="symbol"><use href="icons.svg#menu"/><use class="collapse" href="icons.svg#collapse"/><use class="expand" href="icons.svg#expand"/></svg></button>
+  <nav aria-label="Pages">
+    <a href="./"><svg class="symbol"><use href="icons.svg#dashboard"/></svg>Dashboard</a>
+    <a href="prices.html" aria-current="page"><svg class="symbol"><use href="icons.svg#prices"/></svg>Electricity prices</a>
+    <a href="backups.html"><svg class="symbol"><use href="icons.svg#backups"/></svg>Backups</a>
+  </nav>
+  <p id="status" role="status" tabindex="0" aria-describedby="status-about"></p>
+  <p id="status-about" hidden></p>
+</header>
+<main>
+  <h1 class="spoken">Electricity prices</h1>
+  <p id="problem" class="problem" role="alert" hidden></p>
+  <p id="view-only" class="note" hidden></p>
+
+  <form id="form" class="cards" hidden>
+    <section class="card" id="basics">
+      <div class="title"><h2>Basics</h2></div>
+      <div class="fields">
+        <label>Currency <select id="currency" required></select></label>
+        <label>Timezone <select id="timezone" required></select></label>
+      </div>
+    </section>
+
+    <section class="card" id="import">
+      <div class="title">
+        <h2 id="pay" tabindex="-1">What you pay</h2>
+        <div class="tools">
+          <div class="choice" id="unit" role="group" aria-label="Show prices in"></div>
+          <button type="button" class="text" id="changed">My prices have changed</button>
+        </div>
+      </div>
+      <div class="tariffs"></div>
+    </section>
+
+    <section class="card" id="export">
+      <div class="title"><h2>Selling to the grid</h2></div>
+      <label class="check"><input type="checkbox" id="exports"> I am paid for electricity I send to the grid</label>
+      <fieldset class="tariffs"></fieldset>
+    </section>
+
+    <div class="save">
+      <p id="saved" role="status"></p>
+      <button type="button" class="text" id="undo" disabled>Undo changes</button>
+      <button class="primary" id="save" disabled>Save</button>
+    </div>
+  </form>
+</main>
+
+<template id="tariff">
+  <article class="tariff">
+    <p class="period-of-use note"></p>
+    <div class="fields">
+      <label>Started on <input type="date" name="valid_from" required></label>
+      <label class="standing">Standing charge per day <span class="money"><input name="standing" inputmode="decimal" autocomplete="off"><i></i></span></label>
+      <label>Tariff name (optional) <input name="name" maxlength="100" autocomplete="off"></label>
+    </div>
+    <p class="note imported" hidden>This tariff uses prices imported from a file. The prices below only fill any gaps.</p>
+    <h3>Prices</h3>
+    <div class="periods"></div>
+    <button type="button" class="text add">Add cheap or peak hours</button>
+    <label class="base">Price at all other times <span class="money"><input name="base" inputmode="decimal" autocomplete="off"><i></i></span></label>
+    <div class="preview"></div>
+    <button type="button" class="text remove-tariff">Delete these prices</button>
+  </article>
+</template>
+
+<template id="period">
+  <fieldset class="period">
+    <div class="fields">
+      <label>Name <input name="label" maxlength="100" required autocomplete="off"></label>
+      <label>From <input type="time" name="from" required></label>
+      <label>Until <input type="time" name="to" required></label>
+      <label>Price <span class="money"><input name="price" inputmode="decimal" required autocomplete="off"><i></i></span></label>
+      <button type="button" class="remove icon" aria-label="Remove these hours">&#215;</button>
+    </div>
+    <div class="when">
+      <span class="days" role="group" aria-label="Days"></span>
+      <label class="check"><input type="checkbox" name="seasonal"> Only part of the year</label>
+      <span class="season" hidden>
+        from <select name="from_day" aria-label="First day"></select><select name="from_month" aria-label="First month"></select>
+        until <select name="to_day" aria-label="Last day"></select><select name="to_month" aria-label="Last month"></select>
+      </span>
+    </div>
+  </fieldset>
+</template>
+</body>
+</html>

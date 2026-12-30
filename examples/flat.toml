@@ -1,0 +1,13 @@
+# One price all day. Values are made up. Copy this to my-home.toml, edit it, then run:
+#   uv run ecoflow-insights setup my-home.toml
+
+[home]
+timezone = "Europe/Berlin"
+currency = "EUR"
+
+[[tariff]]
+key = "import"
+direction = "import"
+valid_from = 2026-01-01
+[[tariff.rate]]
+price_per_kwh = 0.30

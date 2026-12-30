@@ -1,0 +1,60 @@
+# Copy this to my-home.toml (ignored by git), edit it, then run:
+#   uv run ecoflow-insights setup my-home.toml
+# All values are made up. Prices are per kWh and should include tax.
+
+[home]
+name = "Home"
+timezone = "Europe/Dublin"
+currency = "EUR"
+
+[[tariff]]
+key = "import-2026"
+name = "Night saver"
+direction = "import"
+valid_from = 2026-01-01
+# valid_to = 2026-12-31          # last day; leave out while the contract is running
+standing_charge_per_day = 0.60
+
+# Rates are checked from top to bottom and the first match wins.
+[[tariff.rate]]
+label = "night"
+from = "23:00"
+to = "08:00"
+price_per_kwh = 0.15
+
+[[tariff.rate]]
+label = "winter peak"
+from = "17:00"
+to = "19:00"
+days = ["mon", "tue", "wed", "thu", "fri"]
+season_from = "10-01"
+season_to = "03-31"
+price_per_kwh = 0.40
+
+[[tariff.rate]]                  # everything else
+label = "day"
+price_per_kwh = 0.30
+
+[[tariff]]
+key = "export-2026"
+direction = "export"
+valid_from = 2026-01-01
+[[tariff.rate]]
+price_per_kwh = 0.10
+
+[[asset]]
+key = "battery"
+name = "STREAM 5000"
+kind = "battery"
+status = "owned"
+cost = 1500
+acquired_on = 2026-01-01
+capacity_wh = 5024
+
+[[asset]]                        # something you are considering
+key = "expansion-1"
+name = "Expansion battery"
+kind = "expansion"
+status = "planned"
+cost = 1000
+capacity_wh = 5024

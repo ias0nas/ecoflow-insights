@@ -1,0 +1,15 @@
+# Prices that change every hour or half hour. Copy this to my-home.toml, edit it and load it:
+#   uv run ecoflow-insights setup my-home.toml
+# Then import the prices from CSV, and again whenever there are new ones:
+#   uv run ecoflow-insights prices import-dynamic examples/dynamic-prices.csv
+# Any rates listed here are used only when no imported price covers that moment.
+
+[home]
+timezone = "Europe/Amsterdam"
+currency = "EUR"
+
+[[tariff]]
+key = "import-dynamic"
+direction = "import"
+valid_from = 2026-01-01
+dynamic = true

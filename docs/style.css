@@ -20,6 +20,9 @@ p + p, p + ul, ul + p { margin-top: 10px; }
 ul { padding-left: 20px; }
 li + li { margin-top: 5px; }
 li::marker { color: var(--battery); }
+figure { margin: 0 0 22px; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 12px; }
+figcaption { margin-top: 6px; font-size: 14px; color: var(--ink-2); }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 14px; }
 .columns section { margin: 0; }
 footer { margin-top: 26px; font-size: 14px; color: var(--ink-2); }

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="346 304 1440 1440" color="#122b2e">
+  <!-- Battery and chart in one. The outline has the colour of the text around it in a page, and suits the browser's
+       light or dark tabs on its own. -->
+  <style>@media (prefers-color-scheme: dark) { svg { color: #357378 } }</style>
+  <g id="logo">
+    <rect x="386" y="646" width="1276" height="756" rx="76" fill="none" stroke="currentColor" stroke-width="54"/>
+    <path d="M1680 873h51q42 0 42 42v218q0 42-42 42h-51z" fill="currentColor"/>
+    <path d="M499 1014V849q0-21 21-21h63q21 0 21 21V1014zM657 1014V771q0-21 21-21h63q21 0 21 21V1014zM814 1014V915q0-21 21-21h63q21 0 21 21V1014zM972 1014V956q0-21 21-21h63q21 0 21 21V1014zM1129 1014V871q0-21 21-21h63q21 0 21 21V1014zM1287 1014V761q0-21 21-21h63q21 0 21 21V1014zM1444 1014V811q0-21 21-21h63q21 0 21 21V1014z" fill="#13b27d"/>
+    <path d="M468.500 1024h1111" stroke="currentColor" stroke-width="21" stroke-linecap="round"/>
+    <path d="M499 1034V1132q0 21 21 21h63q21 0 21-21V1034zM657 1034V1080q0 21 21 21h63q21 0 21-21V1034zM814 1034V1190q0 21 21 21h63q21 0 21-21V1034zM972 1034V1286q0 21 21 21h63q21 0 21-21V1034zM1129 1034V1246q0 21 21 21h63q21 0 21-21V1034zM1287 1034V1177q0 21 21 21h63q21 0 21-21V1034zM1444 1034V1102q0 21 21 21h63q21 0 21-21V1034z" fill="currentColor"/>
+  </g>
+</svg>

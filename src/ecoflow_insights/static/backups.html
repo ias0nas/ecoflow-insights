@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backups · EcoFlow Insights</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="vendor/oxanium/oxanium-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="backups.css">
+  <script src="menu.js"></script>
+  <script type="module" src="tips.js"></script>
+  <script type="module" src="backups.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><svg class="logo" viewBox="346 304 1440 1440" aria-hidden="true"><use href="icon.svg#logo"/></svg><svg class="name" aria-hidden="true"><use href="icons.svg#name"/></svg><span class="spoken">EcoFlow Insights</span></div>
+  <button id="resize-menu"><svg class="symbol"><use href="icons.svg#menu"/><use class="collapse" href="icons.svg#collapse"/><use class="expand" href="icons.svg#expand"/></svg></button>
+  <nav aria-label="Pages">
+    <a href="./"><svg class="symbol"><use href="icons.svg#dashboard"/></svg>Dashboard</a>
+    <a href="prices.html"><svg class="symbol"><use href="icons.svg#prices"/></svg>Electricity prices</a>
+    <a href="backups.html" aria-current="page"><svg class="symbol"><use href="icons.svg#backups"/></svg>Backups</a>
+  </nav>
+  <p id="status" role="status" tabindex="0" aria-describedby="status-about"></p>
+  <p id="status-about" hidden></p>
+</header>
+<main>
+  <h1 class="spoken">Backups</h1>
+  <p id="problem" class="problem" role="alert" hidden></p>
+  <p id="view-only" class="note" hidden></p>
+
+  <div id="page" class="cards" hidden>
+    <section class="card" id="drive">
+      <div class="title"><h2>Google Drive</h2><span class="note" id="account"></span></div>
+      <div id="without">
+        <p class="hero">Not connected</p>
+        <p class="note">Your recording is only on this computer, and lost readings cannot be recorded again. A copy in your own Google Drive keeps them safe.</p>
+        <p class="note">This app only gets to see the files it makes there itself.</p>
+      </div>
+      <div id="with">
+        <p class="label">Last backup</p>
+        <p class="hero" id="last"></p>
+        <p class="note" id="next"></p>
+        <div id="space">
+          <div class="bar" aria-hidden="true"><i class="ours"></i><i class="others"></i></div>
+          <p class="legend"><span class="ours" id="ours"></span><span class="others" id="others"></span><span class="free" id="free"></span></p>
+        </div>
+      </div>
+      <div class="actions">
+        <div id="doing" role="status"><p></p><progress max="1" hidden></progress></div>
+        <button class="text" id="disconnect">Disconnect</button>
+        <button class="primary" id="run">Back up now</button>
+        <button class="primary" id="connect">Connect Google Drive</button>
+      </div>
+    </section>
+
+    <section class="card" id="plan">
+      <div class="title"><h2 id="plan-title">How many to keep</h2><span class="info"><button data-about="about-plan" aria-label="About how many to keep" aria-haspopup="dialog">i</button></span></div>
+      <div class="plans" role="radiogroup" aria-labelledby="plan-title">
+        <p class="heads" aria-hidden="true"><span></span><span>Days</span><span>Weeks</span><span>Months</span><span>Years</span><span>After a year</span></p>
+      </div>
+      <p class="note">Every dot is a backup that is kept. A new one is made each day, and those you no longer need are then removed.</p>
+    </section>
+
+    <section class="card" id="list" hidden>
+      <div class="title">
+        <h2>Your backups</h2>
+        <div class="tools">
+          <a id="folder" target="_blank" rel="noopener">Open in Google Drive</a>
+          <span class="info"><button data-about="about-backups" aria-label="About your backups" aria-haspopup="dialog">i</button></span>
+        </div>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col">Made</th><th scope="col">Kept as</th><th scope="col">Last reading</th><th scope="col">Readings</th><th scope="col">Size</th><th><span class="spoken">Restore</span></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note" id="none">The first backup will be here in a moment.</p>
+    </section>
+  </div>
+</main>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <form method="dialog">
+    <h2 id="confirm-title"></h2>
+    <p></p>
+    <div class="actions"><button class="text" value="">Cancel</button><button class="primary" value="yes"></button></div>
+  </form>
+</dialog>
+
+<dialog id="about-plan" aria-labelledby="about-plan-title">
+  <div>
+    <h2 id="about-plan-title">How many to keep</h2>
+    <button class="close icon" aria-label="Close">&#215;</button>
+    <section>
+      <h3>The dots</h3>
+      <p>Every dot is one backup. Each has your whole recording, so the newest is normally all you need. The older ones are for a problem that you only notice later.</p>
+    </section>
+    <section>
+      <h3>Days, weeks, months and years</h3>
+      <p>The backups of the last few days are all kept. Further back, only the last one of each week, month or year stays. If there are several from one day, only the newest stays.</p>
+    </section>
+    <section>
+      <h3>Changing it</h3>
+      <p>You can choose another at any time. Nothing is removed until the next backup has arrived and passed its check. What is removed then cannot be brought back.</p>
+    </section>
+    <section id="example">
+      <h3></h3>
+      <p>After a few years of backups, you would have these today:</p>
+      <dl></dl>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="about-backups" aria-labelledby="about-backups-title">
+  <div>
+    <h2 id="about-backups-title">Your backups</h2>
+    <button class="close icon" aria-label="Close">&#215;</button>
+    <section>
+      <h3>What is in one</h3>
+      <p>Everything: all readings up to that moment, your electricity prices and your notes. So the newest one is all you need. Older ones help if something was already wrong when the newest was made.</p>
+    </section>
+    <section>
+      <h3>Restoring</h3>
+      <p>This adds the readings that are missing here. It never changes or removes anything, and recording goes on meanwhile. Your prices only come back if you have not entered any here.</p>
+    </section>
+    <section>
+      <h3>Deleting them yourself</h3>
+      <p>You never have to, but you can delete any of them in Google Drive. The list here follows within a few minutes, and backups go on as usual. Deleted files still take up space until they leave the bin of your Drive.</p>
+    </section>
+    <section>
+      <h3>Earlier recording</h3>
+      <p>If your recording ever has fewer readings than its last backup, new backups go to a new folder. The ones from before then stay until you delete them in Google Drive yourself.</p>
+    </section>
+    <section>
+      <h3>Privacy</h3>
+      <p>Readings show when people are home. The files are in your own Google Drive, and are not locked with a password. Do not share their folder.</p>
+    </section>
+  </div>
+</dialog>
+</body>
+</html>

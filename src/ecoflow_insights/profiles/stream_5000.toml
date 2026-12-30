@@ -1,0 +1,127 @@
+# Register map for the EcoFlow STREAM 5000 family.
+# Offsets come from EcoFlow's Local API guide: https://developer.ecoflow.com/local-api/
+#
+# poll:     live = every sample, slow = about once a minute, info = when connecting
+# min/max:  readings outside this range are rejected (firmware sometimes returns garbage)
+# deadband: changes this small are not worth storing
+
+name = "STREAM 5000 series"
+base_address = 40001
+
+[serial_prefixes]
+ES21 = "STREAM 5000"
+ES22 = "STREAM AC 5000"
+ES61 = "STREAM 3000"
+
+[registers]
+# Live system power. Adjacent, so they are read together and describe the same moment.
+home_w    = { offset = 0x0206, type = "f32", unit = "W", poll = "live", min = -1000, max = 100000 }
+grid_w    = { offset = 0x0208, type = "f32", unit = "W", poll = "live", min = -100000, max = 100000 }
+solar_w   = { offset = 0x020A, type = "f32", unit = "W", poll = "live", min = -1000, max = 100000 }
+battery_w = { offset = 0x020C, type = "f32", unit = "W", poll = "live", min = -100000, max = 100000 }
+soc_pct   = { offset = 0x020E, type = "u16", unit = "%", poll = "live", min = 0, max = 100 }
+
+# Read just after the block above. Comparing the inverter with the battery may show conversion
+# losses. Its sign is the opposite of battery_w: + means discharging.
+inverter_w = { offset = 0x0016, type = "i16", unit = "W", poll = "live" }
+socket_w   = { offset = 0x2401, type = "f32", unit = "W", poll = "live", min = -20000, max = 20000 }
+
+# Lifetime energy counters. They can jump backwards after a restart, so treat them as a cross-check.
+grid_import_kwh       = { offset = 0x0870, type = "f32", unit = "kWh", kind = "counter", min = 0, max = 10000000 }
+grid_export_kwh       = { offset = 0x0880, type = "f32", unit = "kWh", kind = "counter", min = 0, max = 10000000 }
+battery_charge_kwh    = { offset = 0x08B0, type = "f32", unit = "kWh", kind = "counter", min = 0, max = 10000000 }
+battery_discharge_kwh = { offset = 0x08C0, type = "f32", unit = "kWh", kind = "counter", min = 0, max = 10000000 }
+solar_kwh             = { offset = 0x08D0, type = "f32", unit = "kWh", kind = "counter", min = 0, max = 10000000 }
+home_kwh              = { offset = 0x1200, type = "f32", unit = "kWh", kind = "counter", min = 0, max = 10000000 }
+
+# System
+system_faults    = { offset = 0x0800, type = "u16", unit = "" }
+system_devices   = { offset = 0x1000, type = "u16", unit = "" }
+system_is_master = { offset = 0x1001, type = "u16", unit = "" }
+system_online    = { offset = 0x1002, type = "u16", unit = "" }
+device_errors    = { offset = 0x2010, type = "u16", unit = "" }
+off_grid_status  = { offset = 0x2400, type = "u16", unit = "" }
+
+# Settings. The reserve level is only the configured number: the app also has an on/off
+# switch for it, which EcoFlow does not expose locally, so do not assume it is active.
+backup_reserve_pct = { offset = 0x0217, type = "u16", unit = "%", kind = "setting", min = 0, max = 100 }
+soc_min_pct        = { offset = 0x2200, type = "u16", unit = "%", kind = "setting", min = 0, max = 100 }
+soc_max_pct        = { offset = 0x2201, type = "u16", unit = "%", kind = "setting", min = 0, max = 100 }
+
+socket_on          = { offset = 0x2403, type = "u16", unit = "", kind = "setting" }
+
+# Limits decide how much a battery can charge in a cheap period, so payback needs them.
+# EcoFlow lists every one of these, but some models do not have them all.
+max_output_w             = { offset = 0x0221, type = "u32", unit = "W" }
+max_input_w              = { offset = 0x0223, type = "u32", unit = "W" }
+breaker_a                = { offset = 0x021B, type = "u16", unit = "A", kind = "setting" }
+limit_battery_charge_w   = { offset = 0x1600, type = "u32", unit = "W", kind = "setting" }
+limit_battery_discharge_w = { offset = 0x1602, type = "u32", unit = "W", kind = "setting" }
+limit_meter_import_w     = { offset = 0x1604, type = "u32", unit = "W", kind = "setting" }
+limit_meter_export_w     = { offset = 0x1606, type = "u32", unit = "W", kind = "setting" }
+limit_inverter_output_w  = { offset = 0x1608, type = "u32", unit = "W", kind = "setting" }
+limit_inverter_input_w   = { offset = 0x160A, type = "u32", unit = "W", kind = "setting" }
+limit_port_output_w      = { offset = 0x160C, type = "u32", unit = "W", kind = "setting" }
+limit_port_input_w       = { offset = 0x160E, type = "u32", unit = "W", kind = "setting" }
+
+# Whether something else, such as Home Assistant, is steering the battery.
+control_point     = { offset = 0x1610, type = "u16", unit = "", kind = "setting" }
+target_battery_w  = { offset = 0x1611, type = "i16", unit = "W", kind = "setting" }
+target_meter_w    = { offset = 0x1612, type = "i16", unit = "W", kind = "setting" }
+target_inverter_w = { offset = 0x1613, type = "i16", unit = "W", kind = "setting" }
+target_port_w     = { offset = 0x1614, type = "i16", unit = "W", kind = "setting" }
+
+# Fault codes, to explain odd readings later
+system_fault_1   = { offset = 0x0801, type = "u16", unit = "" }
+system_fault_2   = { offset = 0x0802, type = "u16", unit = "" }
+system_fault_3   = { offset = 0x0803, type = "u16", unit = "" }
+system_fault_4   = { offset = 0x0804, type = "u16", unit = "" }
+system_fault_5   = { offset = 0x0805, type = "u16", unit = "" }
+system_fault_6   = { offset = 0x0806, type = "u16", unit = "" }
+system_fault_7   = { offset = 0x0807, type = "u16", unit = "" }
+system_fault_8   = { offset = 0x0808, type = "u16", unit = "" }
+system_fault_9   = { offset = 0x0809, type = "u16", unit = "" }
+system_fault_10  = { offset = 0x080A, type = "u16", unit = "" }
+device_error_1   = { offset = 0x2011, type = "u16", unit = "" }
+device_error_2   = { offset = 0x2012, type = "u16", unit = "" }
+device_error_3   = { offset = 0x2013, type = "u16", unit = "" }
+device_error_4   = { offset = 0x2014, type = "u16", unit = "" }
+device_error_5   = { offset = 0x2015, type = "u16", unit = "" }
+device_error_6   = { offset = 0x2016, type = "u16", unit = "" }
+device_error_7   = { offset = 0x2017, type = "u16", unit = "" }
+device_error_8   = { offset = 0x2018, type = "u16", unit = "" }
+device_error_9   = { offset = 0x2019, type = "u16", unit = "" }
+device_error_10  = { offset = 0x201A, type = "u16", unit = "" }
+
+# Battery
+capacity_wh          = { offset = 0x0227, type = "u32", unit = "Wh", min = 0, max = 1000000 }
+max_charge_w         = { offset = 0x1400, type = "u16", unit = "W", deadband = 25 }
+max_discharge_w      = { offset = 0x1401, type = "u16", unit = "W", deadband = 25 }
+cell_temp_min_c      = { offset = 0x2202, type = "f32", unit = "C", min = -50, max = 120 }
+cell_temp_max_c      = { offset = 0x2204, type = "f32", unit = "C", min = -50, max = 120 }
+cell_voltage_max_mv  = { offset = 0x2206, type = "u16", unit = "mV", deadband = 5 }
+cell_voltage_min_mv  = { offset = 0x2207, type = "u16", unit = "mV", deadband = 5 }
+packs_online         = { offset = 0x0820, type = "u16", unit = "" }
+pack1_soc_pct        = { offset = 0x0821, type = "u16", unit = "%", min = 0, max = 100 }
+pack2_soc_pct        = { offset = 0x0822, type = "u16", unit = "%", min = 0, max = 100 }
+pack3_soc_pct        = { offset = 0x0823, type = "u16", unit = "%", min = 0, max = 100 }
+pack1_health_pct     = { offset = 0x2300, type = "u16", unit = "%", min = 0, max = 100 }
+pack2_health_pct     = { offset = 0x2301, type = "u16", unit = "%", min = 0, max = 100 }
+pack3_health_pct     = { offset = 0x2302, type = "u16", unit = "%", min = 0, max = 100 }
+pack1_serial         = { offset = 0x2310, type = "str8", unit = "", kind = "text" }
+pack2_serial         = { offset = 0x2318, type = "str8", unit = "", kind = "text" }
+pack3_serial         = { offset = 0x2320, type = "str8", unit = "", kind = "text" }
+
+# Power detail
+grid_phase_a_w = { offset = 0x1300, type = "f32", unit = "W", min = -100000, max = 100000, deadband = 10 }
+grid_phase_b_w = { offset = 0x1302, type = "f32", unit = "W", min = -100000, max = 100000, deadband = 10 }
+grid_phase_c_w = { offset = 0x1304, type = "f32", unit = "W", min = -100000, max = 100000, deadband = 10 }
+pv1_w          = { offset = 0x2104, type = "f32", unit = "W", min = -1000, max = 20000, deadband = 5 }
+pv2_w          = { offset = 0x2106, type = "f32", unit = "W", min = -1000, max = 20000, deadband = 5 }
+pv3_w          = { offset = 0x2108, type = "f32", unit = "W", min = -1000, max = 20000, deadband = 5 }
+pv4_w          = { offset = 0x210A, type = "f32", unit = "W", min = -1000, max = 20000, deadband = 5 }
+frequency_hz   = { offset = 0x0251, type = "f32", unit = "Hz", min = 0, max = 100, deadband = 0.1 }
+
+# Identity
+serial       = { offset = 0x0003, type = "str8", unit = "", kind = "text", poll = "info" }
+firmware     = { offset = 0x000B, type = "version", unit = "", kind = "text", poll = "info" }

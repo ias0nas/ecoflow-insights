@@ -1,0 +1,109 @@
+/* The dashboard. It refreshes every few seconds, so every line that can come and go has room reserved. */
+/* Right now: the battery, and what powers the home */
+#now { grid-template-columns: 1.4fr 1fr; margin-bottom: var(--gap); }
+.hero { display: flex; align-items: center; height: 44px; font-size: 40px; line-height: 1; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+.hero[data-long] { font-size: 24px; letter-spacing: -0.01em; }
+#battery { display: grid; grid-template-columns: 1fr 164px 268px; align-items: center; align-content: start; gap: 0 22px; font-size: 13px; }
+#battery .title { grid-column: 1 / -1; margin-bottom: 0; }
+#battery .ahead { align-self: start; min-height: 184px; margin-top: -8px; line-height: 1.38; }
+#battery .ahead p:empty { display: none; }
+#stored { margin-top: 8px; text-align: center; }
+#clock { width: 164px; height: 164px; }
+#clock .face, #clock .arc { fill: none; stroke-width: 14; }
+#clock .face { stroke: var(--grid); }
+#clock .arc { stroke: var(--key); }
+#clock .tick { stroke: var(--axis); stroke-width: 1.5; }
+#clock text { fill: var(--ink-2); font-size: 12px; text-anchor: middle; dominant-baseline: central; }
+#clock .hand { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+#clock .pin { fill: var(--ink); }
+/* One line for each colour of the clock: what it is, how long, and when */
+#clock-legend { display: grid; grid-template-columns: auto auto 1fr; gap: 2px 12px; padding: 0; margin: 6px 0 4px; list-style: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#clock-legend li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+#clock-legend span:nth-child(2) { font-weight: 600; }
+#clock-legend span:nth-child(3) { color: var(--ink-2); }
+/* Half a ring, with its total in the middle */
+.ring { position: relative; height: 112px; max-width: 224px; margin: 0 auto; }
+.ring p { position: absolute; inset: auto 0 0; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.ring .value { font-size: 30px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+
+#live dl { display: flex; justify-content: center; gap: 8px; margin-top: 8px; text-align: center; }
+#live dl > div { flex: 0 1 220px; min-width: 0; padding: 4px 8px; border-radius: 10px; }
+#live #live-mains { min-height: 66px; } /* room for the price, which is not always there */
+#live dd { font-size: 17px; }
+#live dd.price { font-size: 12px; }
+#live-mains[data-use="home"] { background: color-mix(in srgb, var(--mains) 16%, transparent); }
+#live-mains[data-use="cheap"] { background: color-mix(in srgb, var(--cheap-area) 20%, transparent); }
+#live-mains[data-use="export"] { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+#live-mains[data-use="battery"] { background: color-mix(in srgb, var(--charging) 16%, transparent); }
+dd { font-size: 24px; line-height: 1.3; font-weight: 600; }
+dd.price { font-size: 13px; font-weight: 400; }
+dt { white-space: nowrap; }
+dt { color: var(--ink-2); font-size: 13px; }
+
+/* One day, or several: everything about them is on one card, divided by lines */
+/* Only when another day is opened, and only if it takes long enough to notice */
+.loading { opacity: 0.55; transition: opacity 0.1s 0.2s; }
+#history .title { margin-bottom: 10px; }
+/* What sets the time is on the left. The button for today is last, so that nothing moves when it appears. */
+.dates { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; flex: 1 1 0; min-width: 0; }
+.days { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.when { flex: 0 1 12em; width: 12em; text-align: center; white-space: nowrap; font-weight: 600; }
+/* The totals wrap depending on fixed widths, never on the figures, so a longer figure cannot move anything */
+.figures { display: flex; flex-wrap: wrap; gap: 10px 14px; }
+.figures > div { flex: 1 0 155px; max-width: 220px; }
+.figures > :first-child { flex: 1 0 300px; max-width: 360px; min-height: 84px; } /* room for four lines, so that nothing moves between energy and cost */
+.figures:empty { min-height: 84px; } /* the same room before the first figures are there */
+.figures dd { display: flex; align-items: center; gap: 12px; font-size: 21px; white-space: nowrap; }
+.figures .legend { flex-direction: column; gap: 0; line-height: 1.25; font-weight: 400; }
+@container (max-width: 800px) {
+  .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+  .figures > div, .figures > :first-child { max-width: none; }
+  .figures > :first-child { grid-column: 1 / -1; }
+  .figures dd { flex-wrap: wrap; row-gap: 0; }
+}
+#charts figure { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; }
+#coverage { margin-top: 8px; }
+figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; margin-bottom: 4px; }
+.legend .dashed::before { width: 18px; height: 0; border-radius: 0; background: none; border-top: 2px dashed var(--battery); vertical-align: middle; }
+
+/* Charts */
+.chart { position: relative; }
+.canvas { position: absolute; inset: 0; touch-action: pan-y; }
+.tooltip { border-radius: 8px !important; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14) !important; }
+.tooltip p { color: var(--ink-2); }
+.tooltip div { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
+.tooltip i { width: 12px; height: 3px; border-radius: 1px; background: var(--key, none); }
+.tooltip b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.tooltip span { color: var(--ink-2); }
+/* The flow or the table takes the place of the charts, which keep their room so that nothing moves */
+#charts { position: relative; }
+#charts > .instead { position: absolute; inset: 12px 0 0; margin: 0; border-top: 1px solid var(--border); background: var(--surface); }
+#charts[data-instead] > :not(.instead) { visibility: hidden; }
+figure.instead { display: flex; flex-direction: column; }
+#flow { flex: 1; min-height: 0; }
+.scroll { overflow: auto; }
+.scroll th[scope="col"] { position: sticky; top: 0; background: var(--surface); }
+
+/* Charts take the height that is left in the window, within reason */
+#charts { --height: clamp(400px, 100vh - 591px - var(--bar), 1100px); }
+#sources, #sources-days { height: calc(var(--height) * 0.63); }
+#soc, #soc-days { height: calc(var(--height) * 0.37); }
+@media (max-width: 1240px) {
+  #now { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  #charts { --height: 420px; }
+  #live dl > div { padding: 4px 6px; }
+  #live[data-solar] h2 { min-height: 50px; } /* naming three sources can take two lines */
+  dt { white-space: normal; }
+}
+@media (max-width: 720px) {
+  #battery { grid-template-columns: 1fr; justify-items: center; gap: 12px; }
+  #battery .title { justify-self: stretch; }
+  #battery > div:not(.title, .ahead) { width: 100%; max-width: 330px; }
+  #battery .ahead { width: 268px; margin-top: 0; }
+}
+@media (max-width: 480px) {
+  #live .title { align-items: start; }
+  #live h2 { flex: 1; min-height: 50px; } /* two sources can take two lines */
+}

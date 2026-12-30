@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EcoFlow Insights</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="vendor/oxanium/oxanium-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="menu.js"></script>
+  <script type="module" src="tips.js"></script>
+  <script defer src="vendor/echarts.min.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><svg class="logo" viewBox="346 304 1440 1440" aria-hidden="true"><use href="icon.svg#logo"/></svg><svg class="name" aria-hidden="true"><use href="icons.svg#name"/></svg><span class="spoken">EcoFlow Insights</span></div>
+  <button id="resize-menu"><svg class="symbol"><use href="icons.svg#menu"/><use class="collapse" href="icons.svg#collapse"/><use class="expand" href="icons.svg#expand"/></svg></button>
+  <nav aria-label="Pages">
+    <a href="./" aria-current="page"><svg class="symbol"><use href="icons.svg#dashboard"/></svg>Dashboard</a>
+    <a href="prices.html"><svg class="symbol"><use href="icons.svg#prices"/></svg>Electricity prices</a>
+    <a href="backups.html"><svg class="symbol"><use href="icons.svg#backups"/></svg>Backups</a>
+  </nav>
+  <p id="status" role="status" tabindex="0" aria-describedby="status-about"></p>
+  <p id="status-about" hidden></p>
+</header>
+<main>
+  <h1 class="spoken">Dashboard</h1>
+  <p id="problem" class="problem" hidden></p>
+
+  <section id="now" class="cards" aria-label="Right now" hidden>
+    <div class="card" id="battery">
+      <div class="title"><h2>Battery</h2><span class="info"><button data-about="about-battery" aria-label="About the battery card" aria-haspopup="dialog">i</button></span></div>
+      <div>
+        <div class="ring" id="charge-ring">
+          <p><span class="value" id="charge"></span></p>
+        </div>
+        <p class="note" id="stored"></p>
+      </div>
+      <svg id="clock" viewBox="-80 -80 160 160" role="img"></svg>
+      <div class="ahead">
+        <p class="label" id="until-label"></p>
+        <p class="hero" id="until"></p>
+        <p class="note" id="until-rate"></p>
+        <ul id="clock-legend" role="list"></ul>
+        <p class="note" id="until-price"></p>
+        <p class="note" id="until-typical"></p>
+        <p class="note" id="until-note"></p>
+      </div>
+    </div>
+    <div class="card" id="live">
+      <div class="title"><h2 id="headline"></h2><span class="info"><button data-about="about-live" aria-label="About this card" aria-haspopup="dialog">i</button></span></div>
+      <div class="ring" id="live-ring">
+        <p><span class="value" id="live-total"></span> <span class="label" id="live-total-label"></span></p>
+      </div>
+      <dl>
+        <div id="live-use"><dt>Home use</dt><dd id="live-home"></dd></div>
+        <div id="live-sun" hidden><dt>Solar</dt><dd id="live-solar"></dd></div>
+        <div><dt id="live-battery-label"></dt><dd id="live-battery"></dd></div>
+        <div id="live-mains">
+          <dt id="live-grid-label"></dt><dd id="live-grid"></dd>
+          <dd class="price"><span id="price"></span><a id="no-price" href="prices.html" hidden>Add your electricity prices</a></dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="history" aria-label="Your electricity" hidden>
+    <div class="card">
+      <div class="title">
+        <div class="dates">
+          <div class="days">
+            <button class="previous icon" aria-label="Earlier">&#8249;</button>
+            <h2 class="when" aria-live="polite"></h2>
+            <button class="next icon" aria-label="Later">&#8250;</button>
+          </div>
+          <div class="choice" role="group" aria-label="How much time to show">
+            <button class="text" data-span="1">Day</button>
+            <button class="text" data-span="7">7 days</button>
+            <button class="text" data-span="30">30 days</button>
+            <button class="text" data-span="90">90 days</button>
+            <button class="text" data-span="0">All</button>
+          </div>
+          <button class="today text" hidden>Today</button>
+        </div>
+        <div class="tools">
+          <div class="views" id="unit" role="group" aria-label="Energy or cost" hidden>
+            <button data-show="energy" aria-label="Energy" data-tip="Energy"><svg class="symbol"><use href="icons.svg#energy"/></svg></button>
+            <button data-show="money" data-tip="Cost"></button>
+          </div>
+          <div class="views" role="group" aria-label="How to show it" id="views">
+            <button aria-pressed="true" data-view="charts" aria-label="Charts over time" data-tip="Over time"><svg class="symbol"><use href="icons.svg#chart"/></svg></button>
+            <button aria-pressed="false" data-view="flow" aria-label="Flow, from where to where" data-tip="Flow"><svg class="symbol"><use href="icons.svg#flow"/></svg></button>
+            <button aria-pressed="false" data-view="table" aria-label="Table" data-tip="Table"><svg class="symbol"><use href="icons.svg#table"/></svg></button>
+          </div>
+          <span class="info"><button data-about="about-day" aria-label="About these charts" aria-haspopup="dialog">i</button></span>
+        </div>
+      </div>
+      <dl class="figures" id="totals"></dl>
+      <div id="charts">
+        <figure>
+          <figcaption>
+            <strong id="sources-title">Where your electricity came from</strong>
+            <span class="legend" id="legend"></span>
+          </figcaption>
+          <div class="chart" id="sources" aria-label="Where your electricity came from through the day. Use the left and right arrow keys to read it. The table view has the same figures."></div>
+          <div class="chart" id="sources-days" hidden aria-label="What powered your home over several days. Use the left and right arrow keys to read it, and Enter to open a bar. The table view has the same figures."></div>
+        </figure>
+        <figure>
+          <figcaption>
+            <strong id="soc-title">Battery charge</strong>
+            <span class="legend" id="expected" hidden><span class="dashed">Expected</span></span>
+          </figcaption>
+          <div class="chart" id="soc" aria-label="Battery charge through the day. Use the left and right arrow keys to read it. The table view has the same figures."></div>
+          <div class="chart" id="soc-days" hidden aria-label="Lowest and highest battery charge over several days. Use the left and right arrow keys to read it, and Enter to open a bar. The table view has the same figures."></div>
+        </figure>
+        <figure class="instead" data-for="flow" hidden>
+          <figcaption><strong id="flow-title"></strong><span class="note" id="flow-note"></span></figcaption>
+          <div class="chart" id="flow" aria-label="Where it came from and where it went, for the whole time shown. Use the left and right arrow keys to read it."></div>
+        </figure>
+        <div class="scroll instead" data-for="table" tabindex="0" role="region" aria-label="Your electricity as a table" hidden><table id="table"></table></div>
+      </div>
+      <p class="note" id="coverage"></p>
+    </div>
+  </section>
+</main>
+
+<dialog id="about-battery" aria-labelledby="about-battery-title">
+  <div>
+    <h2 id="about-battery-title">Battery</h2>
+    <button class="close icon" aria-label="Close">&#215;</button>
+    <section>
+      <h3>The clock</h3>
+      <p>The next 24 hours, with midnight at the top. The hand shows the time now.</p>
+      <ul class="key" role="list">
+        <li><b class="battery-area">Battery</b> It has enough left to power your home.</li>
+        <li data-varies><b class="critical">Empty</b> The battery is used up or at its backup reserve, and the cheap rate has not started.</li>
+        <li data-varies><b class="cheap-area">Cheap rate</b> Your lowest price.</li>
+        <li><b class="charging-area">Charging</b> Until the battery is full.</li>
+      </ul>
+    </section>
+    <section>
+      <h3>When it runs out</h3>
+      <p>This assumes you keep using power as you did in the last half-hour. Turn on something big, and the time moves earlier.</p>
+      <p>You may also see a second time below it. That one uses what your home usually needs at each time of day, from up to the last 7 days. It needs at least one full day of recording.</p>
+    </section>
+    <section id="about-reserve" hidden>
+      <h3>Backup reserve</h3>
+      <p></p>
+    </section>
+  </div>
+</dialog>
+<dialog id="about-live" aria-labelledby="about-live-title">
+  <div>
+    <h2 id="about-live-title">Right now</h2>
+    <button class="close icon" aria-label="Close">&#215;</button>
+    <section>
+      <h3>The ring</h3>
+      <p>Where the power is coming from at this moment. The number in the middle is the total.</p>
+      <ul class="key" role="list">
+        <li data-sun><b class="solar">Solar</b> Straight from your panels.</li>
+        <li><b class="battery-area">Battery</b> Power you stored earlier.</li>
+        <li><b class="mains">Grid</b> Bought from your supplier<span data-varies> at a higher price</span>.</li>
+        <li data-varies><b class="cheap-area">Grid, cheap rate</b> Bought at your lowest price.</li>
+        <li><b class="charging-area">Into the battery</b> Stored to use later.</li>
+      </ul>
+    </section>
+    <section>
+      <h3>If the EcoFlow app shows more</h3>
+      <p>The battery uses some energy itself. That is not counted as home use here, so the app may show a higher number.</p>
+    </section>
+  </div>
+</dialog>
+<dialog id="about-day" aria-labelledby="about-day-title">
+  <div>
+    <h2 id="about-day-title">Your electricity</h2>
+    <button class="close icon" aria-label="Close">&#215;</button>
+    <section>
+      <h3>Colours</h3>
+      <ul class="key" role="list">
+        <li data-sun data-mode="energy"><b class="solar">Solar</b> Counted as used by your home first.</li>
+        <li data-mode="energy"><b class="battery-area">Battery</b> Power you stored earlier.</li>
+        <li><b class="mains">Grid to your home</b> Bought from your supplier<span data-varies> at a higher price</span>. This is what the battery helps you avoid.</li>
+        <li data-varies><b class="cheap-area">Grid, cheap rate</b> Used at home at the day’s lowest price.</li>
+        <li><b class="charging-area">Into the battery</b> Stored to use later.</li>
+        <li data-mode="money"><b class="fixed">Standing charge</b> You pay this whatever you use.</li>
+      </ul>
+    </section>
+    <section data-mode="energy" data-in="charts">
+      <h3>One day</h3>
+      <p>Power you store appears twice: in dark blue when you buy it, and in green when you use it. So do not add those two together.</p>
+    </section>
+    <section data-mode="energy" data-in="charts">
+      <h3>Several days</h3>
+      <p>Each bar adds up to what your home used. Power going into the battery is only in the totals above.</p>
+    </section>
+    <section data-mode="energy">
+      <h3>If the EcoFlow app shows more</h3>
+      <p>The battery uses some energy itself. That is not counted as home use here.</p>
+    </section>
+    <section data-mode="money" data-in="charts">
+      <h3>One day</h3>
+      <p>The chart shows what you were paying per hour at each moment, without the standing charge. A high point that lasts ten minutes costs a sixth of what it shows. The table has what each hour really cost. Power from the battery costs nothing here, because you paid for it when you stored it.</p>
+    </section>
+    <section data-mode="money" data-in="charts">
+      <h3>Several days</h3>
+      <p>Each bar is what those days cost, with the standing charge.</p>
+    </section>
+    <section data-mode="money">
+      <h3>Averages</h3>
+      <p>The average per kWh leaves out the standing charge. The average day includes it, and only counts days that are over and were recorded completely.</p>
+    </section>
+    <section data-mode="money">
+      <h3>Compared with your bill</h3>
+      <p>Only what the battery’s meter measures is counted. A car charger on its own circuit may be missing, for example. Amounts are rounded, so the parts may not add up exactly.</p>
+      <p data-exports hidden>What you earn by sending power to the grid is not taken off.</p>
+    </section>
+    <section data-mode="energy" data-in="flow">
+      <h3>The flow</h3>
+      <p>All the electricity of the time you picked, from left to right. The wider the band, the more it was. Power you store passes through the battery, so here it is counted once.</p>
+      <p>“Used from earlier” and “Kept for later” are how much less or more the battery held at the end than at the start.</p>
+      <p id="about-running">“Running the battery” is what it needs itself for as long as it powers your home, however little that is: <span></span>.</p>
+      <p>“Charging and conversion” is what turns into heat on the way in and out. The more you store, the more it is. If the two cannot be told apart, they are shown together as “Lost”.</p>
+      <p>These are estimates. The charge is only known to the nearest 1%, and short gaps in the recording end up in them too. Over more days they get more exact.</p>
+    </section>
+    <section data-mode="money" data-in="flow">
+      <h3>The flow</h3>
+      <p>The total, split into the rates you paid and then into what it was for. The wider the band, the more it cost.</p>
+    </section>
+    <section data-in="charts">
+      <h3>Battery charge</h3>
+      <p>For several days, the bars run from the lowest to the highest charge. Long periods have one bar for each week or month, with the average of each day’s low and high.</p>
+    </section>
+    <section>
+      <h3>Recording</h3>
+      <p data-in="charts">Days with a shaded background were not recorded completely, so the real figures are higher.</p>
+      <p>The split is calculated from the battery’s own readings.</p>
+      <p id="about-start"></p>
+    </section>
+  </div>
+</dialog>
+</body>
+</html>

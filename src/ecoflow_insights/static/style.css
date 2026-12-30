@@ -1,0 +1,225 @@
+/* What every page shares: colours, type, cards and controls. What only one page needs is in its own file. */
+/* The font sits high in its line. These two heights put capitals and digits in the middle, level with the icons. The first
+   file is only loaded for letters such as ł or č. A page asks for the second one early, so that it is there in time. */
+@font-face { font-family: Oxanium; font-weight: 200 800; ascent-override: 95%; descent-override: 26%; src: url("vendor/oxanium/oxanium-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0, U+D, U+20, U+A0, U+100-107, U+10C-113, U+116-11B, U+11E-11F, U+122-123, U+12A-12B, U+12E-130, U+136-137, U+139-13E, U+141-148, U+14C-14D, U+150-151, U+154-15B, U+15E-165, U+16A-16B, U+16E-173, U+178-17E, U+192, U+218-21B, U+237, U+2C7, U+2C9, U+2DD, U+300-301, U+303-304, U+308, U+1E9E, U+2020, U+20BA, U+20BD, U+2113; }
+@font-face { font-family: Oxanium; font-weight: 200 800; ascent-override: 95%; descent-override: 26%; src: url("vendor/oxanium/oxanium-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215; }
+:root {
+  color-scheme: light dark;
+  --gap: 14px;              /* between cards */
+  --inside: 14px 18px;      /* between a card and what is in it */
+  --bar: 46px;              /* the height of the menu above the page, if it is not beside it */
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --ink: #191919;
+  --ink-2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --link: #257de0;
+  --logo: #122b2e;
+  --mains: #f47230;
+  --battery: #00b894;
+  --battery-area: #4dcdb4;   /* lighter, for large areas and their keys */
+  --charging: #257de0;       /* grid power that is wanted: stored, or bought at the lowest price */
+  --charging-area: #2370cd;
+  --cheap-area: #6aabf1;     /* home use at the lowest price: wanted too, but not stored */
+  --solar: #f2a600;
+  --price-1: #fd9f77;
+  --price-2: #f6712f;
+  --price-3: #d15300;
+  --price-4: #a34001;
+  --price-5: #782d02;
+  --fixed: #a0a0a0;          /* a cost that does not depend on use */
+  --missing: rgba(11, 11, 11, 0.06);
+  --track: #cdeee7;
+  --good: #0aac23;
+  --warning: #fbb315;
+  --critical: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0b0b;
+    --surface: #191919;
+    --ink: #efefef;
+    --ink-2: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10);
+    --link: #338ced;
+    --logo: #357378;
+    --mains: #e76624;
+    --battery: #00a888;
+    --battery-area: #058b72;
+    --charging: #338ced;
+    --charging-area: #1b64be;
+    --cheap-area: #519ced;
+    --solar: #d28e05;
+    --price-1: #873502;
+    --price-2: #a64307;
+    --price-3: #d15300;
+    --price-4: #f6712f;
+    --price-5: #fea47d;
+    --fixed: #6e6e6e;
+    --missing: rgba(255, 255, 255, 0.07);
+    --track: #143c35;
+  }
+}
+@media (max-width: 860px) {
+  :root { --inside: 12px 14px; }
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--page); color: var(--ink); font: 15px/1.45 Oxanium, system-ui, sans-serif; }
+main { padding: var(--gap) 2.5% 24px; }
+
+/* The menu: a bar above the page, or beside it if there is room. What is being recorded is no news, so a bar
+   only says so when it is not, or when the keyboard gets there. */
+header { display: flex; align-items: center; gap: 4px 20px; min-height: var(--bar); padding: 5px 2.5%; background: var(--surface); border-bottom: 1px solid var(--border); }
+.brand { display: flex; align-items: center; gap: 9px; }
+.logo, .name { flex: none; color: var(--logo); }
+.logo { width: 30px; height: 30px; }
+.name { width: 137px; height: 18px; }
+nav { display: flex; gap: 4px; }
+nav a { display: flex; align-items: center; gap: 9px; padding: 7px 11px; border-radius: 8px; color: var(--ink-2); font-size: 14px; text-decoration: none; white-space: nowrap; }
+nav a:hover { background: color-mix(in srgb, var(--grid) 55%, transparent); color: var(--ink); }
+nav a[aria-current] { background: var(--grid); color: var(--ink); font-weight: 600; }
+#resize-menu { display: none; }
+#status { display: flex; align-items: baseline; gap: 8px; margin-left: auto; font-size: 13px; color: var(--ink-2); }
+#status::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; }
+#status[data-state="recording"]::before { background: var(--good); }
+#status[data-state="searching"]::before, #status[data-state="retrying"]::before { background: var(--warning); border-radius: 2px; }
+#status[data-state="stopped"]::before { background: var(--critical); border-radius: 0; }
+@media (max-width: 1399px) {
+  #status[data-state="recording"]:not(:focus-visible) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* as .spoken, so that a change is read out */
+}
+@media (min-width: 1400px) {
+  :root { --bar: 0px; }
+  /* Every icon has its middle 29 px from the edge, wide or small, and every word starts at 48 px. A small menu ends there,
+     so making it small only covers the words. They are still read out. */
+  body { display: grid; grid-template-columns: 208px minmax(0, 1fr); }
+  header { position: sticky; top: 0; flex-direction: column; align-items: stretch; gap: 0; height: 100dvh; padding: 18px 10px; border: 0; border-right: 1px solid var(--border); }
+  .brand, #status, nav a { overflow: hidden; white-space: nowrap; }
+  .brand { gap: 4px; height: 26px; padding-left: 4px; }
+  #resize-menu { display: grid; place-items: center; width: 38px; height: 34px; margin: 12px 0; color: var(--ink-2); }
+  #resize-menu:hover { color: var(--ink); }
+  #resize-menu .symbol { width: 20px; height: 20px; }
+  /* An arrow shows which way it goes */
+  #resize-menu:not(:hover, :focus-visible) :is(.collapse, .expand), [data-small-menu] .collapse, :root:not([data-small-menu]) .expand { display: none; }
+  nav { flex-direction: column; }
+  nav a { gap: 11px; height: 34px; }
+  main { padding: var(--gap) 24px 24px; }
+  #status { align-items: center; align-self: flex-start; gap: 14.5px; max-width: 100%; min-height: 20px; margin: auto 0 0; padding-left: 14.5px; }
+  [data-small-menu] body { grid-template-columns: 59px minmax(0, 1fr); }
+}
+@media (min-width: 1400px) and (prefers-reduced-motion: no-preference) {
+  body { transition: grid-template-columns 0.2s ease; }
+}
+@media (max-width: 620px) {
+  header { flex-wrap: wrap; gap: 4px 10px; }
+  .name { display: none; } /* its sign is enough, and the name is still read out */
+}
+@media (max-width: 470px) {
+  nav .symbol { display: none; }
+}
+
+a { color: var(--link); }
+h1, h2 { font-size: 17px; font-weight: 600; }
+h3 { font-size: 13px; font-weight: 600; }
+.label, .note { color: var(--ink-2); font-size: 13px; }
+.spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* only for screen readers */
+.symbol { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+/* Going to the other page is a short fade instead of a flash. The menu stays where it is. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  header { view-transition-name: menu; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.25s; }
+}
+
+/* Cards. Every one starts with a title row, which can have controls at its end. */
+.cards { display: grid; gap: var(--gap); }
+.card { min-width: 0; padding: var(--inside); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; container-type: inline-size; }
+.title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 25px; margin-bottom: 8px; }
+.problem { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--warning); border-radius: 8px; padding: 10px 16px; margin-bottom: var(--gap); }
+
+#view-only { margin-bottom: 10px; }
+
+/* Buttons: plain, .text with an outline, .icon for a single sign, .primary for the main action */
+button { min-width: 36px; height: 36px; font: inherit; color: inherit; background: none; border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
+button:hover:not(:disabled) { background: var(--grid); }
+button:disabled { opacity: 0.3; cursor: default; }
+button.text { padding: 0 12px; border-color: var(--border); font-size: 13px; white-space: nowrap; }
+button.icon { font-size: 22px; line-height: 1; }
+button.primary { padding: 0 22px; background: var(--ink); color: var(--surface); font-weight: 600; }
+button.primary:hover:not(:disabled) { background: var(--ink); opacity: 0.85; }
+
+/* The controls of a card, with a line between one kind and the next */
+.tools { --between: 21px; display: flex; align-items: center; gap: var(--between); margin-left: auto; }
+.tools > * { position: relative; }
+.tools > :not([hidden]) ~ *::before { content: ""; position: absolute; left: calc((var(--between) + 1px) / -2); top: 50%; width: 1px; height: 18px; margin-top: -9px; background: var(--axis); }
+.choice { display: flex; gap: 8px; }
+.choice button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.views { display: flex; gap: 2px; }
+.views button { display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 6px; font-size: 15px; font-weight: 600; line-height: 1; color: var(--ink-2); }
+.views button[aria-pressed="true"] { background: var(--grid); color: var(--ink); }
+.info { display: flex; }
+.info button { position: relative; min-width: 22px; width: 22px; height: 22px; padding: 0; border: 1.5px solid var(--axis); border-radius: 50%; color: var(--ink-2); font-size: 13px; font-weight: 600; line-height: 1; }
+.info button::after { content: ""; position: absolute; inset: -10px; } /* easier to hit */
+.info button:hover { border-color: var(--ink-2); color: var(--ink); }
+/* In a narrow card the small buttons go below the title, and only the explanation stays beside it */
+@container (max-width: 580px) {
+  .title:has(.views) .tools { --between: 21px; display: contents; }
+  .title:has(.views) > :first-child { flex: 1 1 calc(100% - 30px); } /* leaves room for the explanation's button */
+  .title:has(.views) .info { order: 1; align-self: start; margin-top: 7px; }
+  .title:has(.views) .info::before { display: none; }
+  .title:has(.views) .views { order: 2; }
+  .title:has(.views) .views + .views { margin: 0 auto 0 13px; }
+  .choice { gap: 4px; }
+  .choice button { padding: 0 9px; }
+}
+@container (max-width: 400px) {
+  .choice button { padding: 0 7px; }
+}
+
+/* What tips.js shows */
+.tip { position: fixed; z-index: 10; width: max-content; max-width: min(270px, calc(100vw - 16px)); padding: 7px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 13px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14); pointer-events: none; }
+.tip:has(b) { color: var(--ink-2); }
+.tip b { display: block; margin-bottom: 2px; color: var(--ink); font-weight: 600; }
+
+/* The colour of something, as a small square before its name */
+[data-key]::before, .legend span::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 6px; vertical-align: -1px; border-radius: 3px; background: var(--key); }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 13px; color: var(--ink-2); }
+
+/* Explanations that open over the page */
+dialog { width: max(50vw, min(640px, calc(100vw - 32px))); max-height: calc(100dvh - 48px); margin: auto; padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--ink); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25); overflow: auto; }
+dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+dialog > div { position: relative; padding: 20px 24px 24px; }
+/* In two columns if they fit, with each section in one piece */
+dialog > div { columns: 2 270px; column-gap: 32px; }
+dialog h2 { column-span: all; padding-right: 36px; margin-bottom: 14px; }
+dialog section { break-inside: avoid; margin-top: 18px; }
+dialog .close + section { margin-top: 0; } /* level with the top of the second column */
+dialog h3 { margin-bottom: 6px; font-size: 14px; }
+dialog p { color: var(--ink-2); font-size: 14px; }
+dialog p + p, dialog p + .key { margin-top: 8px; }
+dialog .close { position: absolute; top: 14px; right: 14px; color: var(--ink-2); }
+.key { display: grid; gap: 8px; padding: 0; list-style: none; font-size: 14px; color: var(--ink-2); }
+.key b { display: block; color: var(--ink); font-weight: 600; }
+.key li { position: relative; padding-left: 24px; }
+.key b::before { content: ""; position: absolute; left: 0; top: 4px; width: 13px; height: 13px; border-radius: 3px; background: var(--key); }
+.key .solar { --key: var(--solar); }
+.key .battery-area { --key: var(--battery-area); }
+.key .mains { --key: var(--mains); }
+.key .cheap-area { --key: var(--cheap-area); }
+.key .charging-area { --key: var(--charging-area); }
+.key .charging { --key: var(--charging); }
+.key .critical { --key: var(--critical); }
+.key .fixed { --key: var(--fixed); }
+
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13px; }
+th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+th { color: var(--ink-2); font-weight: 500; }
+th[scope="row"] { color: var(--ink); font-weight: 400; }
