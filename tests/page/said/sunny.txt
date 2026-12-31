@@ -91,10 +91,10 @@ Grid to your home, cheap rate: var(--cheap-area)
 Grid into the battery: var(--charging-area)
 charge-ring: pie 2 values, 100
 live-ring: pie 1 values, 1300
-sources: line 122 values, 14301; line 122 values, 22299; line 122 values, 0; line 122 values, 0; line 122 values, 0
-soc: line 122 values, 4028.4; line 22 values, 1833
-sources: 10:05–10:10, 300 W home use, 300 W solar, 0 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 10:00–10:05, 300 W home use, 300 W solar, 0 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 09:55–10:00, 300 W home use, 300 W solar, 0 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 09:50–09:55, 300 W home use, 300 W solar, 0 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 09:45–09:50, 300 W home use, 300 W solar, 0 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power
-soc: 11:50–11:55, 100% expected / 11:45–11:50, 98% expected / 11:40–11:45, 97% expected / 11:35–11:40, 95% expected / 11:30–11:35, 94% expected
+sources: line 606 values, 181800; line 246 values, 70304; line 384 values, 111500; line 0 values, 0; line 0 values, 0; line 0 values, 0
+soc: line 606 values, 19878; line 108 values, 8967.8
+sources: 10:05–10:06, 300 W home use, 300 W solar, 0 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 10:04–10:05, 300 W home use, 300 W solar, 0 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 10:03–10:04, 300 W home use, 300 W solar, 0 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 10:02–10:03, 300 W home use, 300 W solar, 0 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 10:01–10:02, 300 W home use, 300 W solar, 0 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power
+soc: 11:52–11:53, 100% expected / 11:51–11:52, 100% expected / 11:50–11:51, 99% expected / 11:49–11:50, 99% expected / 11:48–11:49, 99% expected
 == today, energy, flow
 Where your electricity came from and went
 charge-ring: pie 2 values, 100
@@ -147,10 +147,10 @@ Grid to your home, cheap rate: var(--cheap-area)
 Grid into the battery: var(--charging-area)
 charge-ring: pie 2 values, 100
 live-ring: pie 1 values, 1300
-sources: line 122 values, 0; line 122 values, 0; line 122 values, 0
-soc: line 122 values, 4028.4; line 22 values, 1833
-sources: 10:05–10:10, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 10:00–10:05, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 09:55–10:00, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 09:50–09:55, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 09:45–09:50, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W
-soc: 11:50–11:55, 100% expected / 11:45–11:50, 98% expected / 11:40–11:45, 97% expected / 11:35–11:40, 95% expected / 11:30–11:35, 94% expected
+sources: line 606 values, 0; line 0 values, 0; line 0 values, 0; line 0 values, 0
+soc: line 606 values, 19878; line 108 values, 8967.8
+sources: 10:05–10:06, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 10:04–10:05, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 10:03–10:04, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 10:02–10:03, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 10:01–10:02, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W
+soc: 11:52–11:53, 100% expected / 11:51–11:52, 100% expected / 11:50–11:51, 99% expected / 11:49–11:50, 99% expected / 11:48–11:49, 99% expected
 == today, money, flow
 What the cost is made of
 charge-ring: pie 2 values, 100
@@ -218,10 +218,10 @@ Grid to your home, cheap rate: var(--cheap-area)
 Grid into the battery: var(--charging-area)
 charge-ring: pie 2 values, 100
 live-ring: pie 1 values, 1300
-sources: line 288 values, 55966; line 288 values, 42451; line 288 values, 1663.6; line 288 values, 0; line 288 values, 0
-soc: line 288 values, 19697; line 0 values, 0
-sources: 23:55–00:00, 260 W home use, 0 W solar, 260 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 23:50–23:55, 260 W home use, 0 W solar, 260 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 23:45–23:50, 260 W home use, 0 W solar, 260 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 23:40–23:45, 260 W home use, 0 W solar, 260 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 23:35–23:40, 260 W home use, 0 W solar, 260 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power
-soc: 23:55–00:00, 55% charge / 23:50–23:55, 56% charge / 23:45–23:50, 56% charge / 23:40–23:45, 57% charge / 23:35–23:40, 57% charge
+sources: line 1440 values, 500400; line 841 values, 279830; line 731 values, 212250; line 37 values, 8318; line 0 values, 0; line 0 values, 0
+soc: line 1440 values, 98487; line 0 values, 0
+sources: 23:59–00:00, 260 W home use, 0 W solar, 260 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 23:58–23:59, 260 W home use, 0 W solar, 260 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 23:57–23:58, 260 W home use, 0 W solar, 260 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 23:56–23:57, 260 W home use, 0 W solar, 260 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power / 23:55–23:56, 260 W home use, 0 W solar, 260 W battery, 0 W grid to your home, 0 W grid to your home, cheap rate, 0 W grid into the battery, €0.00 per hour for the grid power
+soc: 23:59–00:00, 55% charge / 23:58–23:59, 55% charge / 23:57–23:58, 55% charge / 23:56–23:57, 55% charge / 23:55–23:56, 55% charge
 == the day before, energy, flow
 Where your electricity came from and went
 charge-ring: pie 2 values, 100
@@ -289,10 +289,10 @@ Grid to your home, cheap rate: var(--cheap-area)
 Grid into the battery: var(--charging-area)
 charge-ring: pie 2 values, 100
 live-ring: pie 1 values, 1300
-sources: line 288 values, 0.69871; line 288 values, 0; line 288 values, 0
-soc: line 288 values, 19697; line 0 values, 0
-sources: 23:55–00:00, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 23:50–23:55, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 23:45–23:50, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 23:40–23:45, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 23:35–23:40, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W
-soc: 23:55–00:00, 55% charge / 23:50–23:55, 56% charge / 23:45–23:50, 56% charge / 23:40–23:45, 57% charge / 23:35–23:40, 57% charge
+sources: line 1440 values, 3.4936; line 37 values, 3.4936; line 0 values, 0; line 0 values, 0
+soc: line 1440 values, 98487; line 0 values, 0
+sources: 23:59–00:00, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 23:58–23:59, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 23:57–23:58, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 23:56–23:57, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W / 23:55–23:56, €0.00 per hour at this rate, €0.00 grid to your home, 0 W, €0.00 grid to your home, cheap rate, 0 W, €0.00 grid into the battery, 0 W
+soc: 23:59–00:00, 55% charge / 23:58–23:59, 55% charge / 23:57–23:58, 55% charge / 23:56–23:57, 55% charge / 23:55–23:56, 55% charge
 == the day before, money, flow
 What the cost is made of
 charge-ring: pie 2 values, 100

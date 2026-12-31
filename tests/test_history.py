@@ -339,6 +339,13 @@ def test_where_power_came_from(conn, device, readings, parts):
     assert tuple(point[part] for part in history.SPLIT) == parts
 
 
+def test_charging_is_known_in_a_minute_with_both(conn, device):
+    samples(conn, device, NOON, NOON + 25, home=400, grid=0, battery=-600)
+    samples(conn, device, NOON + 30, NOON + 55, home=400, grid=1000, battery=600)
+    point = history.day(conn, NOON, NOON + 60, NOON + 60)["points"][0]
+    assert (point["battery_w"], point["charging_w"], point["grid_to_battery"]) == (0, 300, 300)
+
+
 @pytest.mark.parametrize("cheap", [False, True])
 def test_the_parts_add_up_to_home_use_and_grid_import(conn, device, cheap):
     panels(conn, device)

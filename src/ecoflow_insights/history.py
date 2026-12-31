@@ -4,7 +4,7 @@ from collections import namedtuple
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-BUCKET = 300     # seconds per point on the charts
+BUCKET = 60      # seconds per point on the charts. With more, a kettle looks like a small bump
 MAX_HOLD = 30    # a reading stands for at most this long; anything beyond is a gap
 FOREVER = 1 << 62
 
@@ -219,7 +219,7 @@ SUMS = ", ".join(f"sum({power} * seconds) / 3600000.0 AS {name}" for name, power
 
 
 def day(conn, start, end, now, periods=(), known=None):
-    """Average power every few minutes, plus the totals, between two moments.
+    """Average power of every minute, plus the totals, between two moments.
 
     periods are the prices of that day, from price_periods(). known: see has_solar().
     """
@@ -227,7 +227,7 @@ def day(conn, start, end, now, periods=(), known=None):
     points = [dict(r) for r in conn.execute(f"""{_split(devices(conn, start, end), cheap, solar)}
         SELECT :start + (ts - :start) / {BUCKET} * {BUCKET} AS ts,
                avg(used) AS home_w, avg(grid_w) AS grid_w, avg(solar_w) AS solar_w,
-               avg(battery_w) AS battery_w, avg(soc_pct) AS soc_pct, sum(seconds) AS seconds,
+               avg(battery_w) AS battery_w, avg(max(battery_w, 0)) AS charging_w, avg(soc_pct) AS soc_pct, sum(seconds) AS seconds,
                {", ".join(f"avg({part}) AS {part}" for part in SPLIT)}
         FROM held GROUP BY (ts - :start) / {BUCKET} ORDER BY 1""",
         {"start": start, "end": end, "now": max(now, start)})]

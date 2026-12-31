@@ -47,7 +47,8 @@ def test_day_totals_and_gaps(conn, client):
     assert day["flows"]["battery_charge"] == pytest.approx(1.2 * (3600 + held) / 3600)
     assert day["flows"]["battery_supply"] == pytest.approx(0.4 * (3600 + held) / 3600)
     assert day["flows"]["grid_export"] == pytest.approx(0.1 * (3600 + held) / 3600)
-    assert len(day["points"]) == 24
+    assert len(day["points"]) == 120  # one a minute
+    assert client.get(f"/api/day/{DAY}").headers["content-encoding"] == "gzip"
     assert day["points"][0]["grid_w"] == 1600
 
 

@@ -250,6 +250,26 @@ try {
     }
     await click("#history .previous");
     await until("document.querySelector('.when').textContent === 'Yesterday'", "yesterday does not open");
+    const press = (key, shiftKey) => run(`{ const n = document.getElementById("sources"); n.focus(); n.dispatchEvent(new KeyboardEvent("keydown", { key: "${key}", shiftKey: ${shiftKey} })); n.querySelector(".spoken").textContent.split(",")[0]; }`);
+    const moments = [await press("ArrowLeft", false), await press("ArrowLeft", true), await press("ArrowRight", false)].join(" ");
+    check(moments === "23:59–00:00 22:59–23:00 23:00–23:01", `the arrow keys go to ${moments}`);
+    check(/^23:00–23:01/.test(await run("[...document.querySelectorAll('#sources .tooltip')].map((n) => n.checkVisibility({ visibilityProperty: true }) ? n.innerText : '').join('')")), "the keyboard does not open the pop-up");
+    if (width === 1600) { // to other layers while the mouse has a pop-up open
+      const [x, y] = await run("{ const n = document.getElementById('sources'); n.scrollIntoView({ block: 'center' }); const r = n.getBoundingClientRect(); [r.x + r.width / 2, r.y + r.height / 2]; }");
+      for (const show of ["energy", "money"]) {
+        await browser.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+        await wait(250);
+        await click(`[data-show="${show}"]`);
+        await wait(250);
+      }
+      await browser.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
+    }
+    await click('[data-show="energy"]');
+    const drawn = "echarts.getInstanceByDom(document.querySelector('#sources .canvas')).getOption().series.find((s) => s.name === 'Grid into the battery').data";
+    check(await run(`${drawn}.find(([ts]) => Math.floor(ts / 60000) % 1440 === 840)[1]`) === 150, "charging is not drawn in a minute that also supplied");
+    check(await run(`${drawn}.find(([ts]) => Math.floor(ts / 60000) % 1440 === 900)[1]`) === null, "a layer with nothing in it is drawn");
+    await run("document.activeElement.blur()");
+    await click('[data-show="money"]');
     await click("#history .previous");
     await click("#history .next");
     await until("document.querySelector('.when').textContent === 'Yesterday'", "the arrow does not go to a later day");

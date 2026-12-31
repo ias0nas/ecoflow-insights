@@ -356,7 +356,11 @@ function showDay() {
   const all = (p) => split.reduce((sum, { value }) => (value(p) == null ? null : sum == null ? null : sum + value(p)), 0);
   state.slots = { start: data.start, end: data.end, bucket: data.bucket, slots, hours, split, rate, all };
   legend($("legend"), split);
-  charts.sources.show({ ...state.slots, ...(money ? { axis: money.axisRate, unit: money.unit } : { axis: axisWatts, unit: 200 }) });
+  // While the battery waits it uses a few watts, which would draw a thin blue edge around everything else. This does not go
+  // by battery_w, because in a minute with both, charging and supplying cancel each other out.
+  const drawn = split.map((part) => (part.key !== "grid_to_battery" ? part
+    : { ...part, value: (p) => part.value(p) && (p.charging_w > IDLE ? part.value(p) : 0) }));
+  charts.sources.show({ ...state.slots, split: drawn, ...(money ? { axis: money.axisRate, unit: money.unit } : { axis: axisWatts, unit: 200 }) });
   showCharge();
 
   const groups = new Map();

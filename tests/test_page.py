@@ -59,6 +59,8 @@ def record_two_days(conn, now):
         hour = ts % 86400 / 3600
         home = 1500 if 17 <= hour < 19 else 300
         battery = 1200 if hour < 5.5 and charge < 100 else -min(home, 780) if hour >= 5.5 and charge > 5 else 0
+        if ts % 86400 // 60 == 840:  # as much into the battery as out of it, within one minute
+            battery = 300 if ts // 30 % 2 else -300
         charge = min(100, max(1, charge + battery * 30 / 3600 / 5000 * 100))
         rows.append((device, ts, home, home + battery, 0, battery, round(charge)))
     with conn:

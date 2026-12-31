@@ -12,6 +12,7 @@ from importlib import resources
 
 import uvicorn
 from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -150,6 +151,7 @@ def create_app(path):
 
     backups = backup.Backups(path, past_changed)
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(GZipMiddleware, compresslevel=5)  # a day is 300 KB, and an open page asks for it every minute
     app.state.backups = backups
     supplier = app.state.octopus = octopus.Octopus(path)
 

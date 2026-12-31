@@ -62,10 +62,10 @@ Grid to your home: var(--mains)
 Grid into the battery: var(--charging-area)
 charge-ring: pie 2 values, 100
 live-ring: pie 1 values, 1
-sources: line 178 values, 29120; line 178 values, 17160; line 178 values, 58080
-soc: line 179 values, 12414; line 0 values, 0
-sources: 14:50–14:55, 260 W home use, – battery, – grid to your home, – grid into the battery / 14:45–14:50, 260 W home use, 260 W battery, 0 W grid to your home, 0 W grid into the battery / 14:40–14:45, 260 W home use, 260 W battery, 0 W grid to your home, 0 W grid into the battery / 14:35–14:40, 260 W home use, 260 W battery, 0 W grid to your home, 0 W grid into the battery / 14:30–14:35, 260 W home use, 260 W battery, 0 W grid to your home, 0 W grid into the battery
-soc: 14:50–14:55, 41% charge / 14:45–14:50, 41% charge / 14:40–14:45, 42% charge / 14:35–14:40, 42% charge / 14:30–14:35, 43% charge
+sources: line 891 values, 521800; line 561 values, 145600; line 331 values, 85800; line 243 values, 290400
+soc: line 891 values, 61906; line 0 values, 0
+sources: 14:50–14:51, 260 W home use, – battery, – grid to your home, – grid into the battery / 14:49–14:50, 260 W home use, 260 W battery, 0 W grid to your home, 0 W grid into the battery / 14:48–14:49, 260 W home use, 260 W battery, 0 W grid to your home, 0 W grid into the battery / 14:47–14:48, 260 W home use, 260 W battery, 0 W grid to your home, 0 W grid into the battery / 14:46–14:47, 260 W home use, 260 W battery, 0 W grid to your home, 0 W grid into the battery
+soc: 14:50–14:51, 41% charge / 14:49–14:50, 41% charge / 14:48–14:49, 41% charge / 14:47–14:48, 41% charge / 14:46–14:47, 41% charge
 == today, energy, flow
 Where your electricity came from and went
 charge-ring: pie 2 values, 100
@@ -88,7 +88,7 @@ Hourly average	Home use	Battery to home	Grid to home	Grid to battery	Charge
 11:00	260 W	260 W	0 W	0 W	62%
 12:00	260 W	260 W	0 W	0 W	56%
 13:00	260 W	260 W	0 W	0 W	50%
-14:00	260 W	260 W	0 W	0 W	43%
+14:00	260 W	260 W	0 W	0 W	44%
 == the day before, energy, charts
 ‹
 Yesterday
@@ -125,10 +125,10 @@ Grid to your home: var(--mains)
 Grid into the battery: var(--charging-area)
 charge-ring: pie 2 values, 100
 live-ring: pie 1 values, 1
-sources: line 48 values, 9174; line 48 values, 1386; line 48 values, 7200
-soc: line 48 values, 475.8; line 0 values, 0
-sources: 23:55–00:00, 220 W home use, 0 W battery, 220 W grid to your home, 1.20 kW grid into the battery / 23:50–23:55, 220 W home use, 0 W battery, 220 W grid to your home, 1.20 kW grid into the battery / 23:45–23:50, 220 W home use, 0 W battery, 220 W grid to your home, 1.20 kW grid into the battery / 23:40–23:45, 220 W home use, 0 W battery, 220 W grid to your home, 1.20 kW grid into the battery / 23:35–23:40, 220 W home use, 0 W battery, 220 W grid to your home, 1.20 kW grid into the battery
-soc: 23:55–00:00, 11% charge / 23:50–23:55, 9% charge / 23:45–23:50, 8% charge / 23:40–23:45, 6% charge / 23:35–23:40, 4% charge
+sources: line 240 values, 88800; line 210 values, 45870; line 33 values, 6930; line 31 values, 36000
+soc: line 240 values, 2379; line 0 values, 0
+sources: 23:59–00:00, 220 W home use, 0 W battery, 220 W grid to your home, 1.20 kW grid into the battery / 23:58–23:59, 220 W home use, 0 W battery, 220 W grid to your home, 1.20 kW grid into the battery / 23:57–23:58, 220 W home use, 0 W battery, 220 W grid to your home, 1.20 kW grid into the battery / 23:56–23:57, 220 W home use, 0 W battery, 220 W grid to your home, 1.20 kW grid into the battery / 23:55–23:56, 220 W home use, 0 W battery, 220 W grid to your home, 1.20 kW grid into the battery
+soc: 23:59–00:00, 12% charge / 23:58–23:59, 12% charge / 23:57–23:58, 11% charge / 23:56–23:57, 11% charge / 23:55–23:56, 10% charge
 == the day before, energy, flow
 Where your electricity came from and went
 charge-ring: pie 2 values, 100

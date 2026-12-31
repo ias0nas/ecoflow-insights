@@ -47,6 +47,8 @@ class Chart {
       this.start?.();
     }
     const { trigger, ...frame } = this.frame(this.option(this.data, this.canvas.clientWidth));
+    if (this.count !== frame.series.length) this.hide(); // an open pop-up would look for a series that is gone
+    this.count = frame.series.length;
     this.chart.setOption({
       animation: false,
       textStyle: { fontFamily: FONT },
@@ -101,6 +103,10 @@ class Chart {
   leave() {
     this.at = null;
     this.spoken.textContent = "";
+    this.hide();
+  }
+
+  hide() {
     this.chart?.dispatchAction({ type: "hideTip" });
     this.chart?.dispatchAction({ type: "updateAxisPointer", currTrigger: "leave" });
   }
@@ -112,8 +118,9 @@ class Chart {
     if (!move || !this.data) return;
     event.preventDefault();
     const last = this.length() - 1;
+    const step = move * (event.shiftKey ? this.leap ?? 1 : 1);
     let next = this.at ?? (move < 0 ? last + 1 : -1);
-    do next += move; while (next >= 0 && next <= last && !this.describe(next));
+    do next += step; while (next >= 0 && next <= last && !this.describe(next));
     if (next < 0 || next > last) return;
     this.point(next);
     const about = this.describe(next);
@@ -121,7 +128,7 @@ class Chart {
   }
 }
 
-// A day, in slots of a few minutes. Slots without a reading are null, so a gap stays a gap.
+// A day, in slots of a minute. Slots without a reading are null, so a gap stays a gap.
 class DayChart extends Chart {
   start() {
     this.chart.group = "day"; // charts of the same day share their crosshair
@@ -134,6 +141,7 @@ class DayChart extends Chart {
 
   option({ start, end, bucket, slots, hours }, width) {
     this.moment = (index) => (start + (index + 0.5) * bucket) * 1000;
+    this.leap = 3600 / bucket; // an hour, for the keyboard
     const every = width < 520 ? 6 : width < 1200 ? 3 : 2;
     const marks = hours.filter((hour) => hour.hour % every === 0);
     const names = new Map(marks.map((hour) => [hour.ts * 1000, hour.text]));
@@ -215,14 +223,24 @@ export class SourceChart extends DayChart {
   option(data, width) {
     const option = super.option(data, width);
     const sums = data.slots.filter(Boolean).map(data.all);
+    // A layer that is too thin to see is left out, because on a steep slope even an empty one is drawn as a coloured edge.
+    // Next to a visible part it stays, so that the slope there starts at nothing.
+    const thin = Math.max(...sums.map(Math.abs)) / 300; // with a negative price, a cost is negative too
+    const layer = (part) => {
+      const values = data.slots.map((slot) => slot && part.value(slot));
+      return (_, i) => (values.slice(Math.max(i - 1, 0), i + 2).some((value) => Math.abs(value) > thin) ? values[i] : null);
+    };
     return {
       ...option,
       yAxis: limits(sums, data.unit, data.axis),
-      // No outlines: a source supplying nothing would still draw a line across the chart
-      series: data.split.map((part) => ({
-        ...this.line(part.name, (slot) => slot && part.value(slot)), stack: "sources", lineStyle: { width: 0 },
-        areaStyle: { color: color(part.color), opacity: 1 },
-      })),
+      // Without the outline a short peak fades away towards its top. It also makes the gaps between layers on steep slopes smaller
+      series: [
+        { ...this.line("All", (slot) => slot && (data.all(slot) ?? 0)), lineStyle: { width: 0 } }, // for the tooltip, which needs one that is always there
+        ...data.split.map((part) => ({
+          ...this.line(part.name, layer(part)), stack: "sources", lineStyle: { width: 1, color: color(part.color) },
+          areaStyle: { color: color(part.color), opacity: 1 },
+        })),
+      ],
     };
   }
 }
