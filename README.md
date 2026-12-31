@@ -12,7 +12,7 @@ And where it all went, over a day, a week or longer:
 - **Read-only.** It only ever sends Modbus "read" requests, so it cannot change your battery's settings.
 - **Yours.** Your prices, currency and timezone are data you enter, and nothing about your home is in the code.
 
-> **Status:** early. Recording, the dashboard, electricity prices, savings and backups work. When the battery will have paid for itself is not built yet.
+> **Status:** early. Recording, the dashboard, electricity prices, savings, payback and backups work.
 
 This is an unofficial project, not affiliated with EcoFlow.
 
@@ -80,6 +80,12 @@ The top shows how full the battery is, when it will run out or be full, and whet
 Orange is grid power your home used at a higher price. Blue is grid power you probably wanted: used at the day's lowest price, or stored in the battery.
 
 The run-out time assumes that you keep using as much as in the last 30 minutes, so it moves when that changes. A second estimate assumes a typical day instead: your home use at each time of day, averaged over up to the last seven days. It appears once the hours it needs have been recorded on an earlier day. Both include the energy the battery itself loses, and the second also respects the battery's output limit, which is worked out from the recording. If a backup reserve is set, the battery is expected to stop there, unless it has recently gone below it. The "i" on each card explains its figures.
+
+## Payback
+
+Enter under **Payback** what the battery cost in total, including delivery, an electrician and extra parts, and since when you have it. The page then shows how much of that it has saved, and when it is paid back. It goes by your average day. From the first complete day there is a first guess, which can be far off, and from 14 days on it is more reliable. In the first year it is a range, as not every season has been recorded yet, and with solar nothing at all, because summer and winter differ too much. After that it is a month. Days before the recording are estimated and shown apart.
+
+If your setup file has other equipment you own, its cost is added. Solar panels are left out, because what they save is not counted either.
 
 ## Your electricity prices
 

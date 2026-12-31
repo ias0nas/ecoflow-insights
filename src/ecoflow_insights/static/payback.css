@@ -1,0 +1,35 @@
+/* The payback page: one question at a time, and then the outcome */
+.ask h2 label { font-size: inherit; color: inherit; }
+.ask p { margin-top: 14px; font-size: 14px; color: var(--ink-2); }
+.ask .money, .ask > input:not([type="checkbox"]) { width: 200px; margin-top: 16px; }
+.ask .money i { padding: 0 0 0 12px; }
+.ask .money input { font-size: 17px; }
+.ask .actions { padding-top: 22px; }
+#remove, #back { margin-right: auto; }
+#remove { color: var(--critical); }
+#result h2:focus { outline: none; }
+
+#figures > * { flex-grow: 1; max-width: none; }
+@container (max-width: 400px) {
+  #figures .legend { white-space: normal; }
+}
+@container (max-width: 300px) {
+  #figures dt { white-space: normal; } /* only on the very smallest phones */
+}
+
+/* How much of the cost is there already: measured, and estimated */
+.bar { display: flex; gap: 2px; height: 10px; margin-top: 12px; border-radius: 5px; background: var(--grid); overflow: hidden; }
+.bar i { flex: none; background: var(--battery-area); }
+.bar .estimated { opacity: 0.45; }
+#over-time { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+#chart { height: clamp(260px, 100vh - 300px - var(--bar), 620px); }
+@media (max-width: 700px) {
+  #chart { height: 300px; }
+}
+/* In the legend a line looks like a line, and an area like an area */
+.legend .line::before { width: 18px; height: 0; border-radius: 0; background: none; border-top: 2px solid var(--battery); vertical-align: middle; }
+.legend .earlier::before { opacity: 0.45; }
+.range { --key: color-mix(in srgb, var(--battery) 22%, var(--surface)); }
+
+/* Only to look at, from another device */
+[data-view-only] #change { display: none; }

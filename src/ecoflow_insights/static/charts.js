@@ -381,6 +381,45 @@ export class ChargeDaysChart extends DaysChart {
   }
 }
 
+// What was saved so far and what is expected, up to what it cost. data: { points, cost, name, axis }, as from course() in payoff.js
+export class PaybackChart extends Chart {
+  length() {
+    return this.data.points.length;
+  }
+
+  anchor() {
+    return 0;
+  }
+
+  option({ points, cost, name, axis }) {
+    this.leap = 30; // about a month, for the keyboard
+    const line = (title, value, more) => ({ type: "line", name: title, symbol: "none", silent: true, emphasis: { disabled: true }, lineStyle: { width: 0 },
+      data: points.map((point, i) => [Date.parse(point.day), value(point, i) ?? null]), ...more });
+    const drawn = { color: color("battery"), width: 2, cap: "round", join: "round" };
+    return {
+      useUTC: true,
+      grid: { left: 62, right: 20, top: 24 },
+      xAxis: { type: "time", min: Date.parse(points[0].day), max: Date.parse(points.at(-1).day), axisLabel: { hideOverlap: true, formatter: { year: "{yyyy}", month: "{MMM}", day: "{d} {MMM}" } } },
+      yAxis: { min: Math.min(0, ...points.map((point) => point.saved ?? 0)) < 0 ? null : 0, max: null, axisLabel: { formatter: axis } },
+      series: [
+        // For the tooltip, which needs one that is always there. It also keeps the cost in view.
+        line("All", (point) => point.saved ?? point.expected ?? point.estimated, {
+          markLine: {
+            silent: true, symbol: "none", animation: false, lineStyle: { color: color("ink-2"), type: [6, 4], width: 1.5 },
+            label: { color: color("ink-2"), fontSize: 12, fontFamily: FONT, position: "insideStartTop", formatter: name }, data: [{ yAxis: cost }],
+          },
+        }),
+        line("Cost", () => cost),
+        line("Least", (point) => point.low, { stack: "range" }),
+        line("Most", (point) => (point.high == null ? null : point.high - point.low), { stack: "range", areaStyle: { color: color("battery"), opacity: 0.16 } }),
+        line("Estimated", (point) => point.estimated, { lineStyle: { ...drawn, opacity: 0.45 }, areaStyle: { color: color("battery"), opacity: 0.05 } }),
+        line("Saved", (point) => point.saved, { lineStyle: drawn, areaStyle: { color: color("battery"), opacity: 0.12 } }),
+        line("Expected", (point, i) => (points[i - 1]?.expected >= cost ? null : point.expected), { lineStyle: { ...drawn, type: [5, 5] } }),
+      ],
+    };
+  }
+}
+
 // Where something came from and where it went, as bands. data is what flow.js makes.
 export class FlowChart extends Chart {
   length() {

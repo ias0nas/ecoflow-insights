@@ -6,7 +6,7 @@ const [, , chrome, url] = process.argv;
 const wrong = [];
 let where = "";
 const check = (ok, text) => { if (!ok) wrong.push(`${where}: ${text}`); };
-const expected = /\b409\b.*\/api\/octopus\/look/; // a wrong key, on purpose
+const expected = /\b409\b.*\/api\/(octopus\/look|setup)/; // on purpose: a wrong key, and prices that were changed somewhere else
 const browser = await openChrome(chrome, (text) => check(expected.test(text), text));
 const { run } = browser;
 const until = async (code, text) => check(await browser.until(code), text);
@@ -206,6 +206,49 @@ async function manyPrices() {
   check(/There are no prices for today/.test(await run("document.querySelectorAll('#shown > section')[1].textContent")), "it does not say that nothing is paid for selling today");
 }
 
+// What it cost: asked one thing at a time, kept with the prices, and possible to change and to remove
+async function payingBack() {
+  const fill = (id, value) => run(`{ const i = document.getElementById("${id}"); i.value = "${value}"; i.dispatchEvent(new Event("input", { bubbles: true })); }`);
+  const asset = () => run("fetch('/api/setup').then((r) => r.json()).then(({ document: d }) => d.asset)");
+  const prices = await run("fetch('/api/setup').then((r) => r.json()).then(({ document: d }) => JSON.stringify(d.tariff))");
+  for (const width of [1600, 390, 320]) {
+    await browser.show(width, 900, "dark");
+    where = `payback at ${width}`;
+    await open("/payback.html", "#cost");
+    check(!(await run(visible("#remove"))) && !(await run(visible("#cost .cancel"))), "there is something to remove or cancel before anything was entered");
+    await fill("amount", "a lot");
+    await click("#cost .primary");
+    check(await run(visible("#cost")), "it goes on without a number");
+    await fill("amount", "1,249.50");
+    await click("#cost .primary");
+    check(await run("document.activeElement.id") === "day", "the keyboard does not go on with the day");
+    check(/^\d{4}-\d\d-\d\d$/.test(await run("document.getElementById('day').value")), "the first day of the recording is not filled in");
+    await click("#back");
+    check(await run("document.getElementById('amount').value") === "1,249.50", "what was typed is gone after going back");
+    await click("#cost .primary");
+    await fill("day", "2025-01-15");
+    // Something else changes just before it is saved
+    if (width === 1600) await run("fetch('/api/setup').then((r) => r.json()).then(({ document: d, revision }) => { d.home.name = 'Another name'; return fetch('/api/setup', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ document: d, revision }) }); }).then(() => true)");
+    await click("#since .primary");
+    await until(visible("#figures dd"), "the outcome does not appear");
+    const [saved, ...more] = await asset();
+    check(saved.cost === 1249.5 && saved.acquired_on === "2025-01-15" && !more.length, `something else was saved: ${JSON.stringify([saved, ...more])}`);
+    check(width !== 1600 || await run("fetch('/api/setup').then((r) => r.json()).then(({ document: d }) => d.home.name)") === "Another name", "a change from somewhere else is undone");
+    check(/of the £1,249\.50 it cost/.test(await run("document.getElementById('figures').textContent")), "the cost is not shown");
+    await explanations(width);
+    await click("#change");
+    check(await run("document.getElementById('amount').value") === "1249.5", "the cost cannot be changed");
+    await click("#cost .cancel");
+    check(await run(visible("#result")), "cancelling does not go back");
+    await click("#change");
+    await click("#remove");
+    await until(visible("#cost"), "it does not ask again after removing");
+    check(!(await asset()).length, "it is not removed");
+  }
+  check(await run("fetch('/api/setup').then((r) => r.json()).then(({ document: d }) => JSON.stringify(d.tariff))") === prices, "the prices changed");
+  await browser.show(1600, 1000, "light");
+}
+
 // From another device everything can be seen, and nothing can be changed or looks as if it could
 async function visiting() {
   await run("fetch('/test/visitor')");
@@ -215,7 +258,7 @@ async function visiting() {
     await open("/", "#totals dd");
     await click('[data-view="table"]');
     if (width === 1600) await manyPrices();
-    for (const [path, ready] of [["/prices.html", "#shown"], ["/backups.html", "#plan label"]]) {
+    for (const [path, ready] of [["/prices.html", "#shown"], ["/payback.html", "#nothing"], ["/backups.html", "#plan label"]]) {
       where = `${path} on another device at ${width}`;
       await open(path, ready);
       const told = await run("document.getElementById('view-only').innerText");
@@ -316,6 +359,7 @@ try {
     await click('#plan input[value="balanced"]');
     await explanations(width);
   }
+  await payingBack();
   await fromOctopus();
   await choosing();
   await cancelling();

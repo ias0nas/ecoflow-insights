@@ -232,6 +232,11 @@ How do you want to add your electricity prices?
 I’m with Octopus Energy: octopus
 I’ll enter them myself: form
 Continue
+== payback
+Payback
+First, your electricity prices
+What the battery saves depends on what you pay for electricity. Once your prices are there, you can enter here what it cost.
+Add your electricity prices
 == backups
 Google Drive
 Not connected

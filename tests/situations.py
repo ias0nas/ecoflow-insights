@@ -65,7 +65,9 @@ def evening(conn, backups):
     now = at("2026-12-16T17:42:10")
     record(conn, at("2026-12-09T15:00"), now, "Europe/London", at_night, gaps=[(at("2026-12-12T08:00"), at("2026-12-12T11:00"))])
     household.save(conn, {"home": {"timezone": "Europe/London", "currency": "GBP"}, "tariff": [
-        {"key": "a", "direction": "import", "valid_from": "2026-10-01", "standing_charge_per_day": 0.5, "rate": NIGHT}]})
+        {"key": "a", "direction": "import", "valid_from": "2026-10-01", "standing_charge_per_day": 0.5, "rate": NIGHT}],
+        "asset": [{"key": "payback", "kind": "battery", "status": "owned", "cost": 1000, "acquired_on": "2026-12-01"},
+                  {"key": "cable", "name": "Cable", "kind": "other", "status": "owned", "cost": 49.5}]})
     days = [("2026-12-16", 3), ("2026-12-15", 3), ("2026-12-14", 3), ("2026-12-13", 3), ("2026-12-12", 3), ("2026-12-11", 3)]
     files = [{"id": day, "recording": "this", "day": day, "at": at(f"{day}T0{hour}:01"), "readings": 20000 - n * 2880, "first": at("2026-12-09T15:00"),
               "last": at(f"{day}T0{hour}:00"), "size": 900_000 - n * 120_000} for n, (day, hour) in enumerate(days)]

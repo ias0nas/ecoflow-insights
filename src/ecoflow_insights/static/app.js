@@ -2,6 +2,7 @@ import { ChargeChart, ChargeDaysChart, DaysChart, FlowChart, Ring, SourceChart }
 import { Clock } from "./clock.js";
 import { $, dateText, openExplanations, request, setText, shift, showStatus } from "./common.js";
 import { bars, batteryShare, together } from "./days.js";
+import { fit, legend, setKey, tiles } from "./figures.js";
 import { costFlow, energyFlow } from "./flow.js";
 import { axisKwh, axisWatts, kwh, lacking, number, percent, roughly, SPACE, watts, whole } from "./format.js";
 import { BOUGHT, flows, heading, IDLE, parts, problems, SOME, Steady } from "./live.js";
@@ -16,43 +17,6 @@ const REFRESH_DAY = 60000;
 // shown: see outlook.js
 const state = { now: null, day: null, data: null, several: null, show: "energy", view: "charts", shown: {} };
 const steady = new Steady();
-
-function fit(parent, count, make) {
-  while (parent.childElementCount > count) parent.lastElementChild.remove();
-  while (parent.childElementCount < count) parent.append(make());
-  return [...parent.children];
-}
-
-function setKey(node, color) {
-  const key = color ? `var(--${color})` : "";
-  if (node.style.getPropertyValue("--key") !== key) node.style.setProperty("--key", key);
-  if (node.hasAttribute("data-key") !== Boolean(color)) node.toggleAttribute("data-key", Boolean(color));
-}
-
-function legend(list, items) {
-  fit(list, items.length, () => document.createElement("span")).forEach((node, i) => {
-    setText(node, items[i].name);
-    setKey(node, items[i].color);
-  });
-}
-
-// rows: [label, value, parts of the value as for a legend]. The label is shown after the value: "6.4 kWh used at home".
-function tiles(list, rows) {
-  const make = () => {
-    const row = document.createElement("div");
-    const parts = document.createElement("dd");
-    parts.className = "legend";
-    row.append(document.createElement("dt"), document.createElement("dd"), parts);
-    return row;
-  };
-  fit(list, rows.length, make).forEach((row, i) => {
-    const [label, value, parts = []] = rows[i];
-    const [dt, dd, details] = row.children;
-    setText(dt, label);
-    setText(dd, value);
-    legend(details, parts);
-  });
-}
 
 function table(node, head, rows) {
   if (!rows.length) rows = [["Nothing was recorded"]];

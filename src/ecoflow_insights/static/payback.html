@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payback · EcoFlow Insights</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="vendor/oxanium/oxanium-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="fields.css">
+  <link rel="stylesheet" href="figures.css">
+  <link rel="stylesheet" href="payback.css">
+  <script src="menu.js"></script>
+  <script type="module" src="tips.js"></script>
+  <script defer src="vendor/echarts.min.js"></script>
+  <script type="module" src="payback.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><svg class="logo" viewBox="346 304 1440 1440" aria-hidden="true"><use href="icon.svg#logo"/></svg><svg class="name" aria-hidden="true"><use href="icons.svg#name"/></svg><span class="spoken">EcoFlow Insights</span></div>
+  <button id="resize-menu"><svg class="symbol"><use href="icons.svg#menu"/><use class="collapse" href="icons.svg#collapse"/><use class="expand" href="icons.svg#expand"/></svg></button>
+  <nav aria-label="Pages">
+    <a href="./"><svg class="symbol"><use href="icons.svg#dashboard"/></svg>Dashboard</a>
+    <a href="prices.html"><svg class="symbol"><use href="icons.svg#prices"/></svg>Electricity prices</a>
+    <a href="payback.html" aria-current="page"><svg class="symbol"><use href="icons.svg#payback"/></svg>Payback</a>
+    <a href="backups.html"><svg class="symbol"><use href="icons.svg#backups"/></svg>Backups</a>
+  </nav>
+  <p id="status" role="status" tabindex="0" aria-describedby="status-about"></p>
+  <p id="status-about" hidden></p>
+</header>
+<main>
+  <h1 class="spoken">Payback</h1>
+  <p id="problem" class="problem" role="alert" hidden></p>
+  <p id="view-only" class="note" hidden></p>
+
+  <section id="no-prices" class="card ask" hidden>
+    <h2>First, your electricity prices</h2>
+    <p>What the battery saves depends on what you pay for electricity. Once your prices are there, you can enter here what it cost.</p>
+    <p><a href="prices.html">Add your electricity prices</a></p>
+  </section>
+
+  <section id="nothing" class="card ask" hidden>
+    <h2>What the battery cost is not known yet</h2>
+    <p>Once it is entered, this page shows how much of it you have saved, and when it is paid back.</p>
+  </section>
+
+  <form id="cost" class="card ask" hidden>
+    <h2><label for="amount">What did your battery cost in total?</label></h2>
+    <span class="money"><i></i><input id="amount" inputmode="decimal" autocomplete="off" aria-describedby="include others"></span>
+    <p id="include">Include everything you paid for: the battery and its delivery, an electrician, and extra parts such as cables, brackets or a meter. Take off any discount or grant.</p>
+    <p id="others" hidden></p>
+    <div class="actions">
+      <button type="button" class="text" id="remove">Remove</button>
+      <button type="button" class="text cancel">Cancel</button>
+      <button class="primary">Continue</button>
+    </div>
+  </form>
+
+  <form id="since" class="card ask" hidden>
+    <h2><label for="day">When did you start using it?</label></h2>
+    <input type="date" id="day" required>
+    <p id="recorded"></p>
+    <div class="actions">
+      <button type="button" class="text" id="back">Back</button>
+      <button class="primary">Save</button>
+    </div>
+  </form>
+
+  <section id="result" class="card" hidden>
+    <div class="title">
+      <h2 id="result-title" tabindex="-1">Payback</h2>
+      <div class="tools">
+        <button type="button" class="text" id="change">Change the cost</button>
+        <span class="info"><button data-about="about-payback" aria-label="About the payback" aria-haspopup="dialog">i</button></span>
+      </div>
+    </div>
+    <p id="adding" class="note">Adding up your recording…</p>
+    <div id="found" hidden>
+      <dl class="figures" id="figures"></dl>
+      <div class="bar" aria-hidden="true"><i class="measured"></i><i class="estimated"></i></div>
+      <figure id="over-time">
+        <figcaption>
+          <strong>What it saved, up to what it cost</strong>
+          <span class="legend"><span class="line">Saved so far</span><span class="line earlier" id="earlier">Estimated, before the recording</span><span class="dashed" id="expected">Expected</span><span data-key class="range" id="range">Possible range</span></span>
+        </figcaption>
+        <div class="chart" id="chart" aria-label="What the battery saved over time. Use the left and right arrow keys to read it, with Shift for a month at a time."></div>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<dialog id="about-payback" aria-labelledby="about-payback-title">
+  <div>
+    <h2 id="about-payback-title">Payback</h2>
+    <button class="close icon" aria-label="Close">&#215;</button>
+    <section>
+      <h3>What it saved</h3>
+      <p>The same as “saved” on the dashboard, added up over all days: what your home use would have cost without the battery, minus what you really paid. Time without a recording or a price is not counted, so the real figure can be higher.</p>
+    </section>
+    <section>
+      <h3>When it is paid back</h3>
+      <p>This goes by your average day. Only days that were recorded completely count. With fewer than 14 of them it is a first guess, which can be far off, so the range is wider then.</p>
+      <p>In the first year you see a wide range, because the seasons that are still to come can be better or worse. With solar they differ so much that nothing is said until then. After a year that was recorded almost completely it is a month, or only the year if that is far away.</p>
+    </section>
+    <section>
+      <h3>Before the recording</h3>
+      <p>If you had the battery earlier, those days are estimated from your average day, whatever the season was. They are shown apart from what was measured.</p>
+    </section>
+    <section>
+      <h3>What it cannot know</h3>
+      <p>Other prices, another way of using electricity, and a battery that holds less as it gets older all change the outcome. It also assumes that you would have had the same prices without a battery.</p>
+    </section>
+  </div>
+</dialog>
+</body>
+</html>

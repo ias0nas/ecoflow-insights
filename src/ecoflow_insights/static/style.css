@@ -120,6 +120,8 @@ nav a[aria-current] { background: var(--grid); color: var(--ink); font-weight: 6
   .name { display: none; } /* its sign is enough, and the name is still read out */
 }
 @media (max-width: 470px) {
+  nav { flex-wrap: wrap; gap: 2px; }
+  nav a { padding: 7px; font-size: 13px; }
   nav .symbol { display: none; }
 }
 

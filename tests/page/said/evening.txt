@@ -605,6 +605,28 @@ Selling to the grid
 I am paid for electricity I send to the grid: false
 Undo changes
 Save
+== payback
+Payback
+Payback
+Change the cost
+i
+saved so far
+£5.53
+0.5% of the £1,049.50 it cost
+and about £7 in 8 days before the recording
+until it is paid back
+2 to 6 years
+a first guess from 5 days, probably inaccurate
+after a full year you see a month here
+saved on an average day
+£0.82
+over 5 complete days
+What it saved, up to what it cost
+Saved so far
+Estimated, before the recording
+Expected, a first guess
+Possible range
+chart: line 72 values, 47025; line 72 values, 75564; line 63 values, 33448; line 63 values, 19151; line 2 values, 6.5646; line 8 values, 75.761; line 38 values, 20717
 == backups
 Google Drive
 someone@example.com

@@ -68,6 +68,9 @@ try {
     return n.innerText.split("\\n")[0] + ": " + (field.type === "checkbox" ? field.checked : field.value);
   }).join("\\n")`);
 
+  await open("/payback.html", `["no-prices", "nothing", "cost", "found"].some((id) => document.getElementById(id).checkVisibility())`);
+  await part("payback", `[document.querySelector("main").innerText, ${series}].join("\\n")`);
+
   await open("/backups.html", visible("#plan label"));
   await part("backups", `[document.getElementById("problem").innerText, ${text("#page")}, "Chosen: " + document.querySelector("#plan :checked").value,
     ...[...document.querySelectorAll(".bar i")].filter((n) => n.checkVisibility({ visibilityProperty: true })).map((n) => n.className + " " + Number(parseFloat(n.style.width).toPrecision(4)) + "%")].join("\\n")`);

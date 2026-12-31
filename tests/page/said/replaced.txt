@@ -707,6 +707,12 @@ Selling to the grid
 I am paid for electricity I send to the grid: false
 Undo changes
 Save
+== payback
+Payback
+What did your battery cost in total?
+£
+Include everything you paid for: the battery and its delivery, an electrician, and extra parts such as cables, brackets or a meter. Take off any discount or grant.
+Continue
 == backups
 Google Drive
 Not connected

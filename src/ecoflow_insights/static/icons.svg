@@ -5,6 +5,7 @@
   <!-- The rest is drawn with lines, in the colour of the text around them. See .symbol in style.css. -->
   <symbol id="dashboard" viewBox="0 0 16 16"><path d="M2.500 2.500h4.500v6H2.500zM9 2.500h4.500v3H9zM9 7.500h4.500v6H9zM2.500 10.500h4.500v3H2.500z"/></symbol>
   <symbol id="prices" viewBox="0 0 16 16"><path d="M2.500 3v5l5.500 5.500 5.500-5.500L8 2.500H3zM5.500 5.500h.01"/></symbol>
+  <symbol id="payback" viewBox="0 0 16 16"><path d="M2.500 8a5.500 5.500 0 1 0 1.800-4.100M2.500 2.200v2.600h2.600M8 5v3.200l2 1.300"/></symbol>
   <symbol id="backups" viewBox="0 0 16 16"><path d="M5 12.500H4.200a2.700 2.700 0 0 1-.350-5.380 4.200 4.200 0 0 1 8.160-.870A3.150 3.150 0 0 1 11.500 12.500H11M8 13.500V8.500M6 10.300l2-2 2 2"/></symbol>
   <symbol id="menu" viewBox="0 0 24 24"><path d="M8.500 3.500h7a5 5 0 0 1 5 5v7a5 5 0 0 1-5 5h-7a5 5 0 0 1-5-5v-7a5 5 0 0 1 5-5zM8.500 8v8" stroke-width="1.8"/></symbol>
   <symbol id="collapse" viewBox="0 0 24 24"><path d="m14.500 9-3 3 3 3" stroke-width="1.8"/></symbol>

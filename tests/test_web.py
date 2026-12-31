@@ -189,7 +189,7 @@ def test_a_name_from_the_internet_is_refused(client, visitor, host):
 
 def test_other_devices_can_look_at_everything(visitor, monkeypatch):
     monkeypatch.setattr(web.discovery, "computer", lambda: "attic")
-    for page in ("/", "/prices.html", "/backups.html"):
+    for page in ("/", "/prices.html", "/payback.html", "/backups.html"):
         assert visitor.get(page).status_code == 200
     for path in ("/api/now", "/api/setup", "/api/backup"):
         assert visitor.get(path).json()["view_only"] == "attic"
