@@ -1,6 +1,6 @@
 # EcoFlow Insights
 
-Records what your EcoFlow STREAM battery is doing and shows it on a dashboard, on your own computer. See when it runs out, where your electricity comes from and what it costs.
+Records what your EcoFlow STREAM battery is doing and shows it on a dashboard, on your own computer. See when it runs out, where your electricity comes from, what it costs and what the battery saves you.
 
 <img src="docs/dashboard-dark.png" alt="The dashboard: how full the battery is and when it runs out, what powers the home right now, and where the electricity of the day came from. The readings are made up.">
 
@@ -12,7 +12,7 @@ And where it all went, over a day, a week or longer:
 - **Read-only.** It only ever sends Modbus "read" requests, so it cannot change your battery's settings.
 - **Yours.** Your prices, currency and timezone are data you enter, and nothing about your home is in the code.
 
-> **Status:** early. Recording, the dashboard, electricity prices and backups work. What the battery saves you and when it has paid for itself are not built yet.
+> **Status:** early. Recording, the dashboard, electricity prices, savings and backups work. When the battery will have paid for itself is not built yet.
 
 This is an unofficial project, not affiliated with EcoFlow.
 
@@ -71,9 +71,11 @@ Run `./uninstall.sh` in the same folder. Without that folder, `~/.ecoflow-insigh
 The top shows how full the battery is, when it will run out or be full, and whether you are buying from the grid right now. The rest shows:
 
 - **Where your electricity came from**: battery, solar and grid, for one day, 7, 30 or 90 days, or since you started recording. Choose a day to open it.
+- **How much the battery covered**, as a share of what your home used outside the cheap rate, without what came straight from solar. The rest was bought at a higher price, so the closer to 100%, the better.
 - **Where it went**, with the second of the three small buttons: how much went through the battery, what was lost on the way and what is kept for later. The third shows everything as a table.
 - **What it cost**, in the same place, if you have entered your prices: the button with your currency shows money instead of energy, with the standing charge in the total.
-- **Battery charge**, continued to the time it is expected to run out.
+- **What the battery saved**, next to the cost: what the same home use would have cost without it, minus what you paid. Everything lost on the way in and out is included, and so is what selling solar power would have brought in. Power still in the battery counts at what it cost to charge, so a day begins with hardly any loss. Charging that was not recorded is taken off as well, as far as the battery's charge shows it.
+- **Battery charge**, continued to the time it is expected to run out. For several days, how it went up and down.
 
 Orange is grid power your home used at a higher price. Blue is grid power you probably wanted: used at the day's lowest price, or stored in the battery.
 

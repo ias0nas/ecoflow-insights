@@ -55,17 +55,18 @@ Day
 All
 £
 i
-Bought from the grid
+bought from the grid
 6.27 kWh
 0.00 kWh for your home
 1.43 kWh home, cheap rate
 4.84 kWh for the battery
-Home used
+used at home
 4.60 kWh
-Put into the battery
+put into the battery
 4.84 kWh
-Supplied by the battery
+supplied by the battery
 3.17 kWh
+100% of home use outside the cheap rate
 Where your electricity came from
 Battery
 Grid to your home
@@ -77,8 +78,6 @@ Recorded 100% of today so far.
 0.00 kWh for your home: var(--mains)
 1.43 kWh home, cheap rate: var(--cheap-area)
 4.84 kWh for the battery: var(--charging-area)
-Put into the battery: var(--charging-area)
-Supplied by the battery: var(--battery-area)
 Battery: var(--battery-area)
 Grid to your home: var(--mains)
 Grid to your home, cheap rate: var(--cheap-area)
@@ -126,13 +125,17 @@ Day
 All
 £
 i
-Cost so far
+cost so far
 £1.00
 £0.50 standing charge
 £0.00 for your home
 £0.11 home, cheap rate
 £0.39 for the battery
-Average per kWh
+saved so far
+£0.61
+39% of £1.57 without the battery
+including £0.04 still in the battery
+per kWh on average
 8p
 What you were paying per hour
 Grid to your home
@@ -192,17 +195,18 @@ All
 Today
 £
 i
-Bought from the grid
+bought from the grid
 9.71 kWh
 2.95 kWh for your home
 1.32 kWh home, cheap rate
 5.44 kWh for the battery
-Home used
+used at home
 8.43 kWh
-Put into the battery
+put into the battery
 5.44 kWh
-Supplied by the battery
+supplied by the battery
 4.16 kWh
+59% of home use outside the cheap rate
 Where your electricity came from
 Battery
 Grid to your home
@@ -213,8 +217,6 @@ Recorded 100% of this day.
 2.95 kWh for your home: var(--mains)
 1.32 kWh home, cheap rate: var(--cheap-area)
 5.44 kWh for the battery: var(--charging-area)
-Put into the battery: var(--charging-area)
-Supplied by the battery: var(--battery-area)
 Battery: var(--battery-area)
 Grid to your home: var(--mains)
 Grid to your home, cheap rate: var(--cheap-area)
@@ -269,13 +271,16 @@ All
 Today
 £
 i
-Cost
+cost
 £1.93
 £0.50 standing charge
 £0.88 for your home
 £0.11 home, cheap rate
 £0.44 for the battery
-Average per kWh
+saved
+£0.81
+30% of £2.74 without the battery
+per kWh on average
 14.7p
 What you were paying per hour
 Grid to your home
@@ -340,35 +345,33 @@ All
 Today
 £
 i
-Bought from the grid
+bought from the grid
 64.7 kWh
 22.0 kWh for your home
 9.47 kWh home, cheap rate
 33.2 kWh for the battery
-Home used
+used at home
 56.6 kWh
-Put into the battery
+put into the battery
 33.2 kWh
-Supplied by the battery
+supplied by the battery
 25.2 kWh
 What powered your home
 Battery
 Grid to your home
 Grid to your home, cheap rate
-Battery charge, lowest to highest
+Battery charge
 Recorded 89.3% of this time. These totals leave out the missing time.
 22.0 kWh for your home: var(--mains)
 9.47 kWh home, cheap rate: var(--cheap-area)
 33.2 kWh for the battery: var(--charging-area)
-Put into the battery: var(--charging-area)
-Supplied by the battery: var(--battery-area)
 Battery: var(--battery-area)
 Grid to your home: var(--mains)
 Grid to your home, cheap rate: var(--cheap-area)
 charge-ring: pie 2 values, 100
 live-ring: pie 1 values, 260
 sources-days: bar 7 values, 25.169; bar 7 values, 21.971; bar 7 values, 9.47; bar 7 values, 0
-soc-days: bar 7 values, 7; bar 7 values, 613
+soc-days: bar 7 values, 0; line 600 values, 26451
 sources-days: Tuesday 15 December, 8.43 kWh home use, 4.16 kWh battery, 2.95 kWh grid to your home, 1.32 kWh grid to your home, cheap rate, £1.93 cost / Monday 14 December, 9.30 kWh home use, 4.20 kWh battery, 3.30 kWh grid to your home, 1.80 kWh grid to your home, cheap rate, £2.07 cost / Sunday 13 December, 9.39 kWh home use, 4.19 kWh battery, 3.64 kWh grid to your home, 1.56 kWh grid to your home, cheap rate, £2.15 cost / Saturday 12 December, 6.72 kWh home use, 3.46 kWh battery, 1.94 kWh grid to your home, 1.32 kWh grid to your home, cheap rate, £1.62 cost, Only 87.5% was recorded / Friday 11 December, 10.4 kWh home use, 4.21 kWh battery, 4.34 kWh grid to your home, 1.80 kWh grid to your home, cheap rate, £2.38 cost
 soc-days: Tuesday 15 December, 100% highest, 1% lowest / Monday 14 December, 100% highest, 1% lowest / Sunday 13 December, 100% highest, 1% lowest / Saturday 12 December, 100% highest, 1% lowest, Only 87.5% was recorded / Friday 11 December, 100% highest, 1% lowest
 == 7 days, energy, flow
@@ -398,22 +401,26 @@ All
 Today
 £
 i
-Cost
+cost
 £13.51
 £3.50 standing charge
 £6.59 for your home
 £0.76 home, cheap rate
 £2.66 for the battery
-Average per kWh
+saved
+£4.92
+£18.40 without the battery
+plus £0.03 for use not recorded
+per kWh on average
 15.5p
-Average day
+on an average day
 £2.07
 What electricity cost
 Standing charge
 Grid to your home
 Grid to your home, cheap rate
 Grid into the battery
-Battery charge, lowest to highest
+Battery charge
 Recorded 89.3% of this time. These totals leave out the missing time.
 £3.50 standing charge: var(--fixed)
 £6.59 for your home: var(--mains)
@@ -426,8 +433,8 @@ Grid into the battery: var(--charging-area)
 charge-ring: pie 2 values, 100
 live-ring: pie 1 values, 260
 sources-days: bar 7 values, 3.5; bar 7 values, 6.5912; bar 7 values, 0.7576; bar 7 values, 2.6592; bar 7 values, 0
-soc-days: bar 7 values, 7; bar 7 values, 613
-sources-days: Tuesday 15 December, £1.93 in total, £0.50 standing charge, £0.88 grid to your home, 2.95 kWh, £0.11 grid to your home, cheap rate, 1.32 kWh, £0.44 grid into the battery, 5.44 kWh / Monday 14 December, £2.07 in total, £0.50 standing charge, £0.99 grid to your home, 3.30 kWh, £0.14 grid to your home, cheap rate, 1.80 kWh, £0.44 grid into the battery, 5.44 kWh / Sunday 13 December, £2.15 in total, £0.50 standing charge, £1.09 grid to your home, 3.64 kWh, £0.12 grid to your home, cheap rate, 1.56 kWh, £0.44 grid into the battery, 5.44 kWh / Saturday 12 December, £1.62 in total, £0.50 standing charge, £0.58 grid to your home, 1.94 kWh, £0.11 grid to your home, cheap rate, 1.32 kWh, £0.44 grid into the battery, 5.44 kWh, Only 87.5% was recorded / Friday 11 December, £2.38 in total, £0.50 standing charge, £1.30 grid to your home, 4.34 kWh, £0.14 grid to your home, cheap rate, 1.80 kWh, £0.44 grid into the battery, 5.44 kWh
+soc-days: bar 7 values, 0; line 600 values, 26451
+sources-days: Tuesday 15 December, £1.93 in total, £0.50 standing charge, £0.88 grid to your home, 2.95 kWh, £0.11 grid to your home, cheap rate, 1.32 kWh, £0.44 grid into the battery, 5.44 kWh, £0.81 saved by the battery, 30% / Monday 14 December, £2.07 in total, £0.50 standing charge, £0.99 grid to your home, 3.30 kWh, £0.14 grid to your home, cheap rate, 1.80 kWh, £0.44 grid into the battery, 5.44 kWh, £0.82 saved by the battery, 28% / Sunday 13 December, £2.15 in total, £0.50 standing charge, £1.09 grid to your home, 3.64 kWh, £0.12 grid to your home, cheap rate, 1.56 kWh, £0.44 grid into the battery, 5.44 kWh, £0.82 saved by the battery, 28% / Saturday 12 December, £1.62 in total, £0.50 standing charge, £0.58 grid to your home, 1.94 kWh, £0.11 grid to your home, cheap rate, 1.32 kWh, £0.44 grid into the battery, 5.44 kWh, £0.67 saved by the battery, Only 87.5% was recorded / Friday 11 December, £2.38 in total, £0.50 standing charge, £1.30 grid to your home, 4.34 kWh, £0.14 grid to your home, cheap rate, 1.80 kWh, £0.44 grid into the battery, 5.44 kWh, £0.83 saved by the battery, 26%
 soc-days: Tuesday 15 December, 100% highest, 1% lowest / Monday 14 December, 100% highest, 1% lowest / Sunday 13 December, 100% highest, 1% lowest / Saturday 12 December, 100% highest, 1% lowest, Only 87.5% was recorded / Friday 11 December, 100% highest, 1% lowest
 == 7 days, money, flow
 What the cost is made of
@@ -436,14 +443,14 @@ live-ring: pie 1 values, 260
 flow: sankey 6 values, 23.516
 flow: Standing charge: £3.50, £3.50 from: Total (100%) / Put into the battery: £2.66, £2.66 from: Cheap rate (100%) / Used by your home: £7.35, £6.59 from: Higher rate (90%), £0.76 from: Cheap rate (10%) / Cheap rate: £3.42, £3.42 from: Total (100%), £0.76 to: Used by your home (22%), £2.66 to: Put into the battery (78%) / Higher rate: £6.59, £6.59 from: Total (100%), £6.59 to: Used by your home (100%)
 == 7 days, money, table
-Day	Total	Standing charge	Grid to home, other	Grid to home, cheap	Grid to battery	Bought	Recorded
-Tue 15 Dec	£1.93	£0.50	£0.88	£0.11	£0.44	9.71 kWh	100%
-Mon 14 Dec	£2.07	£0.50	£0.99	£0.14	£0.44	10.5 kWh	100%
-Sun 13 Dec	£2.15	£0.50	£1.09	£0.12	£0.44	10.6 kWh	100%
-Sat 12 Dec	£1.62	£0.50	£0.58	£0.11	£0.44	8.70 kWh	87.5%
-Fri 11 Dec	£2.38	£0.50	£1.30	£0.14	£0.44	11.6 kWh	100%
-Thu 10 Dec	£1.84	£0.50	£0.78	£0.12	£0.44	9.61 kWh	100%
-Wed 9 Dec	£1.51	£0.50	£0.96	£0.01	£0.05	3.90 kWh	37.5%
+Day	Total	Standing charge	Grid to home, other	Grid to home, cheap	Grid to battery	Bought	Saved by battery	Recorded
+Tue 15 Dec	£1.93	£0.50	£0.88	£0.11	£0.44	9.71 kWh	£0.81	100%
+Mon 14 Dec	£2.07	£0.50	£0.99	£0.14	£0.44	10.5 kWh	£0.82	100%
+Sun 13 Dec	£2.15	£0.50	£1.09	£0.12	£0.44	10.6 kWh	£0.82	100%
+Sat 12 Dec	£1.62	£0.50	£0.58	£0.11	£0.44	8.70 kWh	£0.67	87.5%
+Fri 11 Dec	£2.38	£0.50	£1.30	£0.14	£0.44	11.6 kWh	£0.83	100%
+Thu 10 Dec	£1.84	£0.50	£0.78	£0.12	£0.44	9.61 kWh	£0.82	100%
+Wed 9 Dec	£1.51	£0.50	£0.96	£0.01	£0.05	3.90 kWh	£0.16	37.5%
 == all, energy, charts
 ‹
 Since 9 Dec
@@ -455,35 +462,34 @@ Day
 All
 £
 i
-Bought from the grid
+bought from the grid
 71.0 kWh
 22.0 kWh for your home
 10.9 kWh home, cheap rate
 38.1 kWh for the battery
-Home used
+used at home
 61.2 kWh
-Put into the battery
+put into the battery
 38.1 kWh
-Supplied by the battery
+supplied by the battery
 28.3 kWh
+56% of home use outside the cheap rate
 What powered your home
 Battery
 Grid to your home
 Grid to your home, cheap rate
-Battery charge, lowest to highest
+Battery charge
 Recorded 90.3% of this time. These totals leave out the missing time.
 22.0 kWh for your home: var(--mains)
 10.9 kWh home, cheap rate: var(--cheap-area)
 38.1 kWh for the battery: var(--charging-area)
-Put into the battery: var(--charging-area)
-Supplied by the battery: var(--battery-area)
 Battery: var(--battery-area)
 Grid to your home: var(--mains)
 Grid to your home, cheap rate: var(--cheap-area)
 charge-ring: pie 2 values, 100
 live-ring: pie 1 values, 260
 sources-days: bar 8 values, 28.342; bar 8 values, 21.971; bar 8 values, 10.9; bar 8 values, 0
-soc-days: bar 8 values, 19; bar 8 values, 701
+soc-days: bar 8 values, 0; line 671 values, 30941
 sources-days: Today so far, 4.60 kWh home use, 3.17 kWh battery, 0.00 kWh grid to your home, 1.43 kWh grid to your home, cheap rate, £1.00 cost / Tuesday 15 December, 8.43 kWh home use, 4.16 kWh battery, 2.95 kWh grid to your home, 1.32 kWh grid to your home, cheap rate, £1.93 cost / Monday 14 December, 9.30 kWh home use, 4.20 kWh battery, 3.30 kWh grid to your home, 1.80 kWh grid to your home, cheap rate, £2.07 cost / Sunday 13 December, 9.39 kWh home use, 4.19 kWh battery, 3.64 kWh grid to your home, 1.56 kWh grid to your home, cheap rate, £2.15 cost / Saturday 12 December, 6.72 kWh home use, 3.46 kWh battery, 1.94 kWh grid to your home, 1.32 kWh grid to your home, cheap rate, £1.62 cost, Only 87.5% was recorded
 soc-days: Today so far, 100% highest, 12% lowest / Tuesday 15 December, 100% highest, 1% lowest / Monday 14 December, 100% highest, 1% lowest / Sunday 13 December, 100% highest, 1% lowest / Saturday 12 December, 100% highest, 1% lowest, Only 87.5% was recorded
 == all, energy, flow
@@ -513,22 +519,27 @@ Day
 All
 £
 i
-Cost so far
+cost so far
 £14.51
 £4.00 standing charge
 £6.59 for your home
 £0.87 home, cheap rate
 £3.05 for the battery
-Average per kWh
+saved so far
+£5.53
+28% of £19.97 without the battery
+including £0.01 still in the battery
+plus £0.06 for use not recorded
+per kWh on average
 14.8p
-Average day
+on an average day
 £2.07
 What electricity cost
 Standing charge
 Grid to your home
 Grid to your home, cheap rate
 Grid into the battery
-Battery charge, lowest to highest
+Battery charge
 Recorded 90.3% of this time. These totals leave out the missing time.
 £4.00 standing charge: var(--fixed)
 £6.59 for your home: var(--mains)
@@ -541,8 +552,8 @@ Grid into the battery: var(--charging-area)
 charge-ring: pie 2 values, 100
 live-ring: pie 1 values, 260
 sources-days: bar 8 values, 4; bar 8 values, 6.5912; bar 8 values, 0.872; bar 8 values, 3.0464; bar 8 values, 0
-soc-days: bar 8 values, 19; bar 8 values, 701
-sources-days: Today so far, £1.00 in total, £0.50 standing charge, £0.00 grid to your home, 0.00 kWh, £0.11 grid to your home, cheap rate, 1.43 kWh, £0.39 grid into the battery, 4.84 kWh / Tuesday 15 December, £1.93 in total, £0.50 standing charge, £0.88 grid to your home, 2.95 kWh, £0.11 grid to your home, cheap rate, 1.32 kWh, £0.44 grid into the battery, 5.44 kWh / Monday 14 December, £2.07 in total, £0.50 standing charge, £0.99 grid to your home, 3.30 kWh, £0.14 grid to your home, cheap rate, 1.80 kWh, £0.44 grid into the battery, 5.44 kWh / Sunday 13 December, £2.15 in total, £0.50 standing charge, £1.09 grid to your home, 3.64 kWh, £0.12 grid to your home, cheap rate, 1.56 kWh, £0.44 grid into the battery, 5.44 kWh / Saturday 12 December, £1.62 in total, £0.50 standing charge, £0.58 grid to your home, 1.94 kWh, £0.11 grid to your home, cheap rate, 1.32 kWh, £0.44 grid into the battery, 5.44 kWh, Only 87.5% was recorded
+soc-days: bar 8 values, 0; line 671 values, 30941
+sources-days: Today so far, £1.00 in total, £0.50 standing charge, £0.00 grid to your home, 0.00 kWh, £0.11 grid to your home, cheap rate, 1.43 kWh, £0.39 grid into the battery, 4.84 kWh, £0.61 saved by the battery, 39% / Tuesday 15 December, £1.93 in total, £0.50 standing charge, £0.88 grid to your home, 2.95 kWh, £0.11 grid to your home, cheap rate, 1.32 kWh, £0.44 grid into the battery, 5.44 kWh, £0.81 saved by the battery, 30% / Monday 14 December, £2.07 in total, £0.50 standing charge, £0.99 grid to your home, 3.30 kWh, £0.14 grid to your home, cheap rate, 1.80 kWh, £0.44 grid into the battery, 5.44 kWh, £0.82 saved by the battery, 28% / Sunday 13 December, £2.15 in total, £0.50 standing charge, £1.09 grid to your home, 3.64 kWh, £0.12 grid to your home, cheap rate, 1.56 kWh, £0.44 grid into the battery, 5.44 kWh, £0.82 saved by the battery, 28% / Saturday 12 December, £1.62 in total, £0.50 standing charge, £0.58 grid to your home, 1.94 kWh, £0.11 grid to your home, cheap rate, 1.32 kWh, £0.44 grid into the battery, 5.44 kWh, £0.67 saved by the battery, Only 87.5% was recorded
 soc-days: Today so far, 100% highest, 12% lowest / Tuesday 15 December, 100% highest, 1% lowest / Monday 14 December, 100% highest, 1% lowest / Sunday 13 December, 100% highest, 1% lowest / Saturday 12 December, 100% highest, 1% lowest, Only 87.5% was recorded
 == all, money, flow
 What the cost is made of
@@ -551,15 +562,15 @@ live-ring: pie 1 values, 260
 flow: sankey 6 values, 25.019
 flow: Standing charge: £4.00, £4.00 from: Total (100%) / Put into the battery: £3.05, £3.05 from: Cheap rate (100%) / Used by your home: £7.46, £6.59 from: Higher rate (88%), £0.87 from: Cheap rate (12%) / Cheap rate: £3.92, £3.92 from: Total (100%), £0.87 to: Used by your home (22%), £3.05 to: Put into the battery (78%) / Higher rate: £6.59, £6.59 from: Total (100%), £6.59 to: Used by your home (100%)
 == all, money, table
-Day	Total	Standing charge	Grid to home, other	Grid to home, cheap	Grid to battery	Bought	Recorded
-Today so far	£1.00	£0.50	£0.00	£0.11	£0.39	6.27 kWh	100%
-Tue 15 Dec	£1.93	£0.50	£0.88	£0.11	£0.44	9.71 kWh	100%
-Mon 14 Dec	£2.07	£0.50	£0.99	£0.14	£0.44	10.5 kWh	100%
-Sun 13 Dec	£2.15	£0.50	£1.09	£0.12	£0.44	10.6 kWh	100%
-Sat 12 Dec	£1.62	£0.50	£0.58	£0.11	£0.44	8.70 kWh	87.5%
-Fri 11 Dec	£2.38	£0.50	£1.30	£0.14	£0.44	11.6 kWh	100%
-Thu 10 Dec	£1.84	£0.50	£0.78	£0.12	£0.44	9.61 kWh	100%
-Wed 9 Dec	£1.51	£0.50	£0.96	£0.01	£0.05	3.90 kWh	37.5%
+Day	Total	Standing charge	Grid to home, other	Grid to home, cheap	Grid to battery	Bought	Saved by battery	Recorded
+Today so far	£1.00	£0.50	£0.00	£0.11	£0.39	6.27 kWh	£0.61	100%
+Tue 15 Dec	£1.93	£0.50	£0.88	£0.11	£0.44	9.71 kWh	£0.81	100%
+Mon 14 Dec	£2.07	£0.50	£0.99	£0.14	£0.44	10.5 kWh	£0.82	100%
+Sun 13 Dec	£2.15	£0.50	£1.09	£0.12	£0.44	10.6 kWh	£0.82	100%
+Sat 12 Dec	£1.62	£0.50	£0.58	£0.11	£0.44	8.70 kWh	£0.67	87.5%
+Fri 11 Dec	£2.38	£0.50	£1.30	£0.14	£0.44	11.6 kWh	£0.83	100%
+Thu 10 Dec	£1.84	£0.50	£0.78	£0.12	£0.44	9.61 kWh	£0.82	100%
+Wed 9 Dec	£1.51	£0.50	£0.96	£0.01	£0.05	3.90 kWh	£0.16	37.5%
 == prices
 Octopus Energy
 Connect Octopus

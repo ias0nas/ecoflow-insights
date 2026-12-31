@@ -90,6 +90,9 @@ class PriceBook:
             return None
         return None
 
+    def sells(self):
+        return any(tariff["direction"] == "export" for tariff, *_ in self._tariffs)
+
     def standing_charge(self, day):
         """What a day costs before anything is used, or None if no tariff covers it."""
         for tariff, *_ in self._tariffs:

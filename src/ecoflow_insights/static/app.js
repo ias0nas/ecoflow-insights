@@ -1,11 +1,11 @@
 import { ChargeChart, ChargeDaysChart, DaysChart, FlowChart, Ring, SourceChart } from "./charts.js";
 import { Clock } from "./clock.js";
 import { $, dateText, openExplanations, request, setText, shift, showStatus } from "./common.js";
-import { bars, together } from "./days.js";
+import { bars, batteryShare, together } from "./days.js";
 import { costFlow, energyFlow } from "./flow.js";
 import { axisKwh, axisWatts, kwh, lacking, number, percent, roughly, SPACE, watts, whole } from "./format.js";
 import { BOUGHT, flows, heading, IDLE, parts, problems, SOME, Steady } from "./live.js";
-import { currencySymbol, formatPrice, pricing } from "./money.js";
+import { currencySymbol, formatPrice, pricing, savedParts, savedShare } from "./money.js";
 import { ahead, estimate, expected, outlook } from "./outlook.js";
 import { clock, dateSince, dayOf, daysFrom, period, useTimezone } from "./time.js";
 
@@ -36,24 +36,21 @@ function legend(list, items) {
   });
 }
 
-// rows: [label, value, colour of its key, parts of the value as for a legend]
+// rows: [label, value, parts of the value as for a legend]. The label is shown after the value: "6.4 kWh used at home".
 function tiles(list, rows) {
   const make = () => {
     const row = document.createElement("div");
-    const value = document.createElement("dd");
-    const parts = document.createElement("span");
+    const parts = document.createElement("dd");
     parts.className = "legend";
-    value.append(document.createElement("span"), parts);
-    row.append(document.createElement("dt"), value);
+    row.append(document.createElement("dt"), document.createElement("dd"), parts);
     return row;
   };
   fit(list, rows.length, make).forEach((row, i) => {
-    const [label, value, color, parts = []] = rows[i];
-    const [dt, dd] = row.children;
+    const [label, value, parts = []] = rows[i];
+    const [dt, dd, details] = row.children;
     setText(dt, label);
-    setKey(dt, color);
-    setText(dd.firstElementChild, value);
-    legend(dd.lastElementChild, parts);
+    setText(dd, value);
+    legend(details, parts);
   });
 }
 
@@ -259,6 +256,8 @@ function showTotals(days, data) {
   const { now } = state;
   const { flows, ...sum } = together(days);
   const money = inMoney(data);
+  // The recording began somewhere in its first day, which is no reason to call the days after it incomplete
+  const { recorded_seconds, elapsed_seconds } = days.length > 1 ? together(days.filter(({ day }) => day > firstDay())) : sum;
   const home = [
     { name: "for your home", key: "grid_to_home", color: "mains" },
     ...(data.cheap_rate ? [{ name: "home, cheap rate", key: "cheap_to_home", color: "cheap-area" }] : []),
@@ -268,23 +267,26 @@ function showTotals(days, data) {
     const known = flows.grid_import - sum.unpriced_kwh;
     const full = days.filter((day) => day.day > firstDay() && day.day < now.today && !lacking(day.recorded_seconds, day.elapsed_seconds) && day.unpriced_kwh <= 0.005);
     tiles($("totals"), [
-      [power.current ? "Cost so far" : "Cost", money.total(sum), "", [
+      [power.current ? "cost so far" : "cost", money.total(sum), [
         ...(sum.standing_charge ? [{ name: `${money.format(sum.standing_charge)} standing charge`, color: "fixed" }] : []),
         ...home.map(({ name, key, color }) => ({ name: `${money.format(sum.costs[key])} ${name}`, color })),
         ...(sum.unpriced_kwh > 0.005 ? [{ name: `${kwh(sum.unpriced_kwh)}, price not known`, color: "axis" }] : [])]],
-      ...(known > 0.005 ? [["Average per kWh", money.rate(sum.cost / known)]] : []),
-      ...(days.length > 1 && full.length ? [["Average day", money.format(money.price(together(full)) / full.length)]] : []),
+      [power.current ? "saved so far" : "saved", money.saved(sum), money.saved(sum) === "–" ? [] : savedParts({ ...sum, recorded_seconds, elapsed_seconds }, data, money).map((name) => ({ name }))],
+      ...(known > 0.005 ? [["per kWh on average", money.rate(sum.cost / known)]] : []),
+      ...(days.length > 1 && full.length ? [["on an average day", money.format(money.price(together(full)) / full.length)]] : []),
     ]);
     return;
   }
+  const share = batteryShare({ ...sum, flows, recorded_seconds, elapsed_seconds }, data);
+  const of = data.has_solar ? `use left after solar${data.cheap_rate ? " and cheap rate" : ""}` : `home use${data.cheap_rate ? " outside the cheap rate" : ""}`;
   tiles($("totals"), [
-    ["Bought from the grid", kwh(flows.grid_import), "", home.map(({ name, key, color }) => ({ name: `${kwh(flows[key])} ${name}`, color }))],
-    ["Home used", kwh(flows.home)],
-    ["Put into the battery", kwh(flows.battery_charge), "charging-area"],
-    ["Supplied by the battery", kwh(flows.battery_supply), "battery-area"],
-    ...(data.has_solar ? [["Solar produced", kwh(flows.solar), "solar"]] : []),
+    ["bought from the grid", kwh(flows.grid_import), home.map(({ name, key, color }) => ({ name: `${kwh(flows[key])} ${name}`, color }))],
+    ["used at home", kwh(flows.home)],
+    ["put into the battery", kwh(flows.battery_charge)],
+    ["supplied by the battery", kwh(flows.battery_supply), share ? [{ name: `${share} of ${of}` }] : []],
+    ...(data.has_solar ? [["produced by solar", kwh(flows.solar)]] : []),
     // A little always slips out when something switches off. That adds up over the days, but is not worth a figure.
-    ...(data.has_solar || flows.grid_export >= Math.max(0.05, 0.02 * flows.grid_import) ? [["Sent to the grid", kwh(flows.grid_export)]] : []),
+    ...(data.has_solar || flows.grid_export >= Math.max(0.05, 0.02 * flows.grid_import) ? [["sent to the grid", kwh(flows.grid_export)]] : []),
   ]);
 }
 
@@ -401,7 +403,6 @@ function showSeveral() {
   showCharts(false);
   showUnit(several);
   setText($("sources-title"), money ? "What electricity cost" : "What powered your home");
-  setText($("soc-title"), each ? "Battery charge, average daily low to high" : "Battery charge, lowest to highest");
   const since = days.filter(({ day }) => day >= firstDay());
   showTotals(since, several);
   showFlow(since, several);
@@ -427,7 +428,7 @@ function showSeveral() {
     ...split.map(({ head, value }) => [head, (bar) => amount(bar, value(bar))]),
     ...(money ? [
       ...(since.some((day) => day.unpriced_kwh > 0.005) ? [["Price not known", (bar) => kwh(bar.unpriced_kwh)]] : []),
-      ["Bought", (bar) => kwh(bar.flows.grid_import)],
+      ["Bought", (bar) => kwh(bar.flows.grid_import)], ["Saved by battery", money.saved],
     ] : [
       ["Into battery", (bar) => kwh(bar.flows.battery_charge)], ["Out of battery", (bar) => kwh(bar.flows.battery_supply)],
       ["Lowest charge", (bar) => whole(bar.low)], ["Highest charge", (bar) => whole(bar.high)],
@@ -456,7 +457,8 @@ const describeDays = describeBar((bar) => {
     text: name.toLowerCase() + (money && energy ? `, ${kwh(energy(bar))}` : "") }));
   if (!money) return [{ value: kwh(bar.size), text: "home use" }, ...rows, ...(cost ? [{ value: cost.total(bar), text: "cost" }] : [])];
   return [{ value: money.total(bar), text: "in total" }, ...rows,
-    ...(bar.unpriced_kwh > 0.005 ? [{ color: "axis", value: kwh(bar.unpriced_kwh), text: "price not known" }] : [])];
+    ...(bar.unpriced_kwh > 0.005 ? [{ color: "axis", value: kwh(bar.unpriced_kwh), text: "price not known" }] : []),
+    { value: money.saved(bar), text: ["saved by the battery", savedShare(bar, state.several, money)].filter(Boolean).join(", ") }];
 });
 const describeLevels = describeBar((bar) => [{ color: "battery-area", value: whole(bar.high), text: "highest" }, { color: "battery-area", value: whole(bar.low), text: "lowest" }]);
 
@@ -525,7 +527,9 @@ const charts = {
   soc: new ChargeChart($("soc"), { describe: describeCharge }),
   sourceDays: new DaysChart($("sources-days"), { describe: describeDays, onOpen: (i) => power.openBar(state.bars.list[i]) }),
   flow: new FlowChart($("flow"), { describe: (i) => charts.flow.data.nodes[i]?.about }),
-  socDays: new ChargeDaysChart($("soc-days"), { describe: describeLevels, onOpen: (i) => power.openBar(state.bars.list[i]) }),
+  socDays: new ChargeDaysChart($("soc-days"), { describe: describeLevels,
+    onShape: (line) => setText($("soc-title"), line ? "Battery charge" : `Battery charge, ${state.bars.list.some(({ length }) => length > 1) ? "average daily low to high" : "lowest to highest"}`),
+    onOpen: (i) => power.openBar(state.bars.list[i]) }),
 };
 const power = new Period($("history"), {
   charts: ["sources", "soc", "sourceDays", "socDays", "flow"],

@@ -37,15 +37,15 @@ Day
 90 days
 All
 i
-Bought from the grid
+bought from the grid
 6.27 kWh
 1.43 kWh for your home
 4.84 kWh for the battery
-Home used
+used at home
 3.86 kWh
-Put into the battery
+put into the battery
 4.84 kWh
-Supplied by the battery
+supplied by the battery
 2.43 kWh
 Where your electricity came from
 Battery
@@ -55,8 +55,6 @@ Battery charge
 Recorded 96.7% of today so far. These totals leave out the missing time.
 1.43 kWh for your home: var(--mains)
 4.84 kWh for the battery: var(--charging-area)
-Put into the battery: var(--charging-area)
-Supplied by the battery: var(--battery-area)
 Battery: var(--battery-area)
 Grid to your home: var(--mains)
 Grid into the battery: var(--charging-area)
@@ -100,15 +98,15 @@ Day
 All
 Today
 i
-Bought from the grid
+bought from the grid
 0.72 kWh
 0.12 kWh for your home
 0.60 kWh for the battery
-Home used
+used at home
 0.88 kWh
-Put into the battery
+put into the battery
 0.60 kWh
-Supplied by the battery
+supplied by the battery
 0.76 kWh
 Where your electricity came from
 Battery
@@ -118,8 +116,6 @@ Battery charge
 Recorded 16.7% of this day. These totals leave out the missing time.
 0.12 kWh for your home: var(--mains)
 0.60 kWh for the battery: var(--charging-area)
-Put into the battery: var(--charging-area)
-Supplied by the battery: var(--battery-area)
 Battery: var(--battery-area)
 Grid to your home: var(--mains)
 Grid into the battery: var(--charging-area)
@@ -152,31 +148,29 @@ Day
 All
 Today
 i
-Bought from the grid
+bought from the grid
 0.72 kWh
 0.12 kWh for your home
 0.60 kWh for the battery
-Home used
+used at home
 0.88 kWh
-Put into the battery
+put into the battery
 0.60 kWh
-Supplied by the battery
+supplied by the battery
 0.76 kWh
 What powered your home
 Battery
 Grid to your home
-Battery charge, lowest to highest
+Battery charge
 Recorded 16.7% of this time, counting from 15 Dec. These totals leave out the missing time.
 0.12 kWh for your home: var(--mains)
 0.60 kWh for the battery: var(--charging-area)
-Put into the battery: var(--charging-area)
-Supplied by the battery: var(--battery-area)
 Battery: var(--battery-area)
 Grid to your home: var(--mains)
 charge-ring: pie 2 values, 100
 live-ring: pie 1 values, 1
 sources-days: bar 7 values, 0.7645; bar 7 values, 0.1155; bar 7 values, 0
-soc-days: bar 1 values, 1; bar 1 values, 19
+soc-days: bar 7 values, 0; line 16 values, 163
 sources-days: Tuesday 15 December, 0.88 kWh home use, 0.76 kWh battery, 0.12 kWh grid to your home, Only 16.7% was recorded / Monday 14 December, Before recording started / Sunday 13 December, Before recording started / Saturday 12 December, Before recording started / Friday 11 December, Before recording started
 soc-days: Tuesday 15 December, 20% highest, 1% lowest, Only 16.7% was recorded / Monday 14 December, Before recording started / Sunday 13 December, Before recording started / Saturday 12 December, Before recording started / Friday 11 December, Before recording started
 == 7 days, energy, flow
@@ -198,31 +192,29 @@ Day
 90 days
 All
 i
-Bought from the grid
+bought from the grid
 6.99 kWh
 1.55 kWh for your home
 5.44 kWh for the battery
-Home used
+used at home
 4.74 kWh
-Put into the battery
+put into the battery
 5.44 kWh
-Supplied by the battery
+supplied by the battery
 3.19 kWh
 What powered your home
 Battery
 Grid to your home
-Battery charge, lowest to highest
+Battery charge
 Recorded 47.9% of this time. These totals leave out the missing time.
 1.55 kWh for your home: var(--mains)
 5.44 kWh for the battery: var(--charging-area)
-Put into the battery: var(--charging-area)
-Supplied by the battery: var(--battery-area)
 Battery: var(--battery-area)
 Grid to your home: var(--mains)
 charge-ring: pie 2 values, 100
 live-ring: pie 1 values, 1
 sources-days: bar 2 values, 3.1912; bar 2 values, 1.5455; bar 2 values, 0
-soc-days: bar 2 values, 13; bar 2 values, 107
+soc-days: bar 2 values, 0; line 76 values, 4300
 sources-days: Today so far, 3.86 kWh home use, 2.43 kWh battery, 1.43 kWh grid to your home, Only 96.7% was recorded / Tuesday 15 December, 0.88 kWh home use, 0.76 kWh battery, 0.12 kWh grid to your home, Only 16.7% was recorded
 soc-days: Today so far, 100% highest, 12% lowest, Only 96.7% was recorded / Tuesday 15 December, 20% highest, 1% lowest, Only 16.7% was recorded
 == all, energy, flow

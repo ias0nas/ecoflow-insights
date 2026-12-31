@@ -360,6 +360,79 @@ def test_the_parts_add_up_to_home_use_and_grid_import(conn, device, cheap):
         assert sum(part[name] for name in history.SPLIT if name != "grid_to_battery") == pytest.approx(home)
 
 
+def saved(result, price=None):
+    figures = history.savings(result["battery"], price)
+    return pytest.approx(figures["saved"]), pytest.approx(figures["saved_kept"])
+
+
+@pytest.mark.parametrize("readings, amount", [
+    ((400, 1600, 0, 1200), -0.36),   # charging from the grid, at 0.30
+    ((300, 0, 0, -300), 0.09),
+    ((300, -200, 0, -500), 0.11),    # it supplies more than the home needs, which is sold at 0.10
+    ((300, -700, 1500, 500), -0.05), # solar that could have been sold
+    ((600, 400, 500, 300), -0.09),
+    ((600, 0, 200, -400), 0.12),     # solar and battery
+    ((None, 0, 0, -300), 0.09),
+    ((300, None, 0, -300), 0), ((300, 300, 0, None), 0),  # nothing can be said about these
+])
+def test_what_the_battery_saves(conn, device, readings, amount):
+    samples(conn, device, NOON, NOON + 3595, *readings)
+    span = NOON, NOON + 3600
+    buying, selling = [(*span, household.Price(0.3, "day", "t"))], [(*span, household.Price(0.1, "sold", "s"))]
+    result = history.totals(conn, *span, NOON + 3600, buying, selling=selling)
+    assert saved(result)[0] == amount and result["sells"]
+    if readings[1] is None or readings[1] >= 0 and not readings[2]:  # nothing is sold, so there it does not matter
+        assert saved(history.totals(conn, *span, NOON + 3600, buying))[0] == amount
+
+
+def test_each_part_of_the_day_has_its_own_prices(conn, device):
+    samples(conn, device, NOON, NOON + 7195, home=1000, grid=-1000, battery=-2000)
+    hour = [(NOON + s, NOON + s + 3600) for s in (0, 3600)]
+    buying = [(*hour[0], household.Price(-0.1, "a", "t")), (*hour[1], household.Price(0.3, "b", "t"))]
+    selling = [(NOON, NOON + 1800, None), (NOON + 1800, NOON + 7200, household.Price(0.2, "c", "s"))]
+    result = history.totals(conn, NOON, NOON + 7200, NOON + 7200, buying, selling=selling)
+    assert saved(result)[0] == -0.1 + 0.3 + 0.5 * 0.2 + 0.2
+    buying[1] = (*hour[1], None)  # without a price, nothing in that time counts
+    assert saved(history.totals(conn, NOON, NOON + 7200, NOON + 7200, buying, selling=selling))[0] == -0.1 + 0.5 * 0.2
+
+
+def charge_by_steps(conn, device, start, first, last, seconds=3600, **power):
+    """The charge goes up or down by 1% at a time."""
+    for i in range(count := abs(last - first) + 1):
+        begin, end = (start + seconds * n // count for n in (i, i + 1))
+        samples(conn, device, begin, end - 5, soc=first + (i if last > first else -i), **power)
+
+
+def test_what_is_still_in_the_battery_counts_at_what_it_cost(conn, device):
+    battery(conn, device)
+    charge_by_steps(conn, device, NOON, 20, 40, home=200, grid=1400, battery=1200)
+    result = history.totals(conn, NOON, NOON + 3600, NOON + 3600, [(NOON, NOON + 3600, PRICES[0])])
+    price = history.charging_price(result["battery"])
+    assert price == pytest.approx(0.1)
+    assert saved(result, price) == (-0.12 + 0.1, 0.1)  # 1.2 kWh was paid for, and 1 kWh is in it
+    assert saved(result) == (-0.12 + 0.1, 0.1)  # without a price for it, the lowest one counts
+
+
+@pytest.mark.parametrize("silent", [0, 60, 14400])
+def test_charging_that_was_not_recorded_is_not_free(conn, device, silent):
+    battery(conn, device)
+    charge_by_steps(conn, device, NOON, 20, 30, home=200, grid=1400, battery=1200)
+    charge_by_steps(conn, device, NOON + 3600 + silent, 80, 70, home=500, battery=-500)  # another 50% in between
+    result = history.totals(conn, NOON, NOON + 86400, NOON + 86400, [(NOON, NOON + 86400, PRICES[0])])
+    assert result["battery"]["rise_pct"] == 0
+
+
+def test_solar_in_the_battery_cost_what_selling_it_would_have_brought(conn, device):
+    panels(conn, device)
+    samples(conn, device, NOON, NOON + 3595, home=300, grid=-700, solar=2000, battery=1000)
+    span = NOON, NOON + 3600
+    price = lambda selling: history.charging_price(history.totals(conn, *span, NOON + 3600, [(*span, PRICES[1])], solar=True, selling=selling)["battery"])
+    assert price([(*span, household.Price(0.05, "sold", "s"))]) == pytest.approx(0.05)
+    assert price(()) == 0
+    assert price([(*span, household.Price(-0.05, "sold", "s"))]) == 0  # or keeping it would look like a loss
+    assert history.charging_price({"charged_kwh": 0.4, "charging_cost": 1}) is None
+
+
 PRICES = [household.Price(0.1, "night", "t"), household.Price(0.3, "day", "t"), household.Price(0.1, "weekend", "t")]
 
 
@@ -368,6 +441,69 @@ def test_home_use_at_the_cheapest_price_is_kept_apart(conn, device):
     periods = [(NOON, NOON + 1800, PRICES[0]), (NOON + 1800, NOON + 5400, PRICES[1]), (NOON + 5400, NOON + 7200, PRICES[2])]
     kwh = history.day(conn, NOON, NOON + 7200, NOON + 7200, periods)["flows"]
     assert kwh["cheap_to_home"] == pytest.approx(1) and kwh["grid_to_home"] == pytest.approx(1)
+
+
+def test_a_day_without_charging_goes_by_the_last_one_that_had_it(conn, device, tmp_path):
+    battery(conn, device)
+    tariff(conn)
+    now = int(datetime.now(timezone.utc).timestamp())
+    midnight = now // 86400 * 86400
+    charge_by_steps(conn, device, midnight - 3 * 86400, 20, 40, home=200, grid=1400, battery=1200)  # at night, at 0.10
+    charge_by_steps(conn, device, midnight - 86400 + 43200, 40, 20, home=500, battery=-500)
+    client = TestClient(create_app(tmp_path / "test.db"), base_url="http://localhost", client=("127.0.0.1", 1))
+    days = client.get("/api/days?count=5").json()["days"]
+    assert [day["saved"] for day in days] == pytest.approx([0, -0.02, 0, 0.05, 0], abs=0.002)  # 0.5 kWh at 0.30, and 1 kWh less in it
+    assert [day["saved_kept"] for day in days] == pytest.approx([0, 0.1, 0, -0.1, 0], abs=0.002)
+    assert [day["stored_value"] for day in days] == pytest.approx([None, 0.1, None, -0.1, None])
+    alone = client.get(f"/api/day/{days[3]['day']}").json()
+    assert (alone["saved"], alone["saved_kept"], alone["sells"]) == (days[3]["saved"], days[3]["saved_kept"], False)
+    assert "battery" not in alone and "battery" not in days[3]
+
+
+def test_the_course_of_the_charge(conn, device, tmp_path):
+    midnight = int(datetime.now(timezone.utc).timestamp()) // 86400 * 86400
+    start = midnight - 86400
+    samples(conn, device, start, start + 899, soc=20.4)
+    samples(conn, device, start + 1800, start + 1800, soc=None)  # one that is missing, and then one that is not
+    samples(conn, device, start + 1805, start + 1805, soc=31)
+    with conn:
+        conn.execute("INSERT INTO device (serial, model, host, port, first_seen, last_seen) VALUES ('new', 'x', 'x', 1, 0, 0)")
+    samples(conn, 2, start + 85500, start + 85500, soc=77)  # another battery took over
+    course = history.charge_course(conn, start, midnight, midnight)
+    assert (len(course), course[:4], course[-1], course.count(None)) == (96, [20, None, 31, None], 77, 93)
+    assert history.charge_course(conn, start, midnight, start + 1000)[2] is None  # not known yet at that moment
+    household.save(conn, {"home": {"timezone": "UTC", "currency": "EUR"}})
+    client = TestClient(create_app(tmp_path / "test.db"), base_url="http://localhost", client=("127.0.0.1", 1))
+    assert client.get("/api/days?count=2").json()["days"][0]["course"] == course
+    assert client.get("/api/days?count=93").json()["days"][-2]["course"] is None
+
+
+def test_a_computer_that_sleeps_at_night_does_not_make_charging_free(conn, device, tmp_path):
+    battery(conn, device)
+    tariff(conn)
+    midnight = int(datetime.now(timezone.utc).timestamp()) // 86400 * 86400
+    for back in range(1, 11):  # it is full again every morning, and nobody saw it charge
+        charge_by_steps(conn, device, midnight - back * 86400 + 28800, 90, 50, 4 * 3600, home=500, battery=-500)
+    client = TestClient(create_app(tmp_path / "test.db"), base_url="http://localhost", client=("127.0.0.1", 1))
+    result = client.get("/api/days?count=11").json()
+    assert [day["saved"] for day in result["days"][:-1]] == pytest.approx([0.6 - 0.2] * 10, abs=0.002)
+    assert result["stored_value"] == pytest.approx(-0.2)  # all that the page may call stored before
+
+
+def test_what_the_battery_did_without_a_price_is_told(conn, device):
+    samples(conn, device, NOON, NOON + 7195, home=1000, battery=-1000)
+    periods = [(NOON, NOON + 3600, PRICES[1]), (NOON + 3600, NOON + 7200, None)]
+    result = history.totals(conn, NOON, NOON + 7200, NOON + 7200, periods)
+    figures = history.savings(result["battery"], None)
+    assert result["unpriced_kwh"] == 0  # nothing was bought
+    assert (figures["saved"], figures["saved_unpriced_kwh"]) == (pytest.approx(0.3), pytest.approx(1))
+
+
+def test_what_the_battery_supplies_in_cheap_hours_is_known(conn, device):
+    samples(conn, device, NOON, NOON + 7195, home=1000, battery=-1000)
+    periods = [(NOON, NOON + 1800, PRICES[0]), (NOON + 1800, NOON + 7200, PRICES[1])]
+    result = history.totals(conn, NOON, NOON + 7200, NOON + 7200, periods, history.cheap_times(periods))
+    assert (result["flows"]["battery_to_home"], result["flows"]["cheap_from_battery"]) == (pytest.approx(2), pytest.approx(0.5))
 
 
 @pytest.mark.parametrize("prices", [(None, None), (PRICES[1], PRICES[1]), (PRICES[0], PRICES[2]), (None, PRICES[0])])

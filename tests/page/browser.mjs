@@ -236,14 +236,14 @@ try {
     check(await text("#status") === "Recording", `the status is ${await text("#status")}`);
     check(!(await run(visible("#problem"))), `it says ${await text("#problem")}`);
     check(/^\d+%$/.test(await text("#charge")), "there is no charge");
-    check(/^Bought from the grid/.test(await text("#totals")), "there are no totals");
+    check(/^bought from the grid/.test(await text("#totals")), "there are no totals");
     check(await run("document.querySelectorAll('#sources canvas, #sources svg').length > 0"), "the chart is not drawn");
     for (const view of ["flow", "table", "charts"]) {
       await click(`[data-view="${view}"]`);
       check(await run(`document.querySelector('[data-view="${view}"]').getAttribute("aria-pressed") === "true"`), `${view} is not chosen`);
     }
     await click('[data-show="money"]');
-    check(/^Cost so far£/.test(await text("#totals")), "there is no cost");
+    check(/^cost so far£/.test(await text("#totals")), "there is no cost");
     for (const span of [7, 30, 90, 0, 1]) {
       await click(`[data-span="${span}"]`);
       await until("!document.getElementById('history').classList.contains('loading')", `${span} days do not load`);

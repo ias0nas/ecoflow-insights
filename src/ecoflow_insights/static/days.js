@@ -1,6 +1,6 @@
 // Several days, or the bars they are drawn as, taken together
 import { dateText, shift, weekday } from "./common.js";
-import { lacking } from "./format.js";
+import { lacking, whole } from "./format.js";
 import { daysFrom, period } from "./time.js";
 
 // Energy, cost and so on of several days or bars together
@@ -8,7 +8,21 @@ export function together(list) {
   const sum = (value) => list.reduce((total, item) => total + (value(item) ?? 0), 0);
   const each = (part) => Object.fromEntries(Object.keys(list[0]?.[part] ?? {}).map((key) => [key, sum((item) => item[part][key])]));
   return { flows: each("flows"), costs: each("costs"),
-    ...Object.fromEntries(["cost", "standing_charge", "unpriced_kwh", "recorded_seconds", "elapsed_seconds", "supplying_seconds"].map((key) => [key, sum((item) => item[key])])) };
+    gaps: list.some((item) => lacking(item.recorded_seconds, item.elapsed_seconds)), // a few missing nights would not show in the sum of many days
+    ...Object.fromEntries(["cost", "standing_charge", "unpriced_kwh", "saved", "saved_kept", "saved_unpriced_kwh", "recorded_seconds", "elapsed_seconds", "supplying_seconds"].map((key) => [key, sum((item) => item[key])])) };
+}
+
+// How much of the home use that could have been expensive came from the battery instead, such as "81%". What was used in the cheap
+// hours does not count, and neither does solar. Empty if there was none, if only a part of the time was recorded, or if it is not
+// known for all of it whether it was cheap.
+export function batteryShare(sum, { cheap_rate: cheap }) {
+  const { flows } = sum;
+  const supplied = flows.battery_to_home - flows.cheap_from_battery;
+  const all = supplied + flows.grid_to_home;
+  const unknown = lacking(sum.recorded_seconds, sum.elapsed_seconds) || (cheap && sum.unpriced_kwh + sum.saved_unpriced_kwh > 0.005);
+  if (unknown || !(all > 0.005)) return "";
+  const share = whole((supplied / all) * 100);
+  return share === "100%" && flows.grid_to_home > 0.005 ? "over 99%" : share;
 }
 
 // Days as they are drawn: one bar each, or one for each week or month when there are many. first: when the recording began.
@@ -31,6 +45,7 @@ export function bars(days, { today, first }) {
       ...sum, first: start, last, length: daysFrom(start, last), before: !list.length, incomplete: lacking(sum.recorded_seconds, sum.elapsed_seconds),
       share: sum.elapsed_seconds ? sum.recorded_seconds / sum.elapsed_seconds : 1,
       low: mean(list.map((day) => day.low_pct)), high: mean(list.map((day) => day.high_pct)),
+      course: by ? null : list[0]?.course,
       label: by === "month" ? dateText(last, { month: "short", year: "numeric" })
         : dateText(by ? start : last, days.length > 7 ? { day: "numeric", month: "short" } : { weekday: "short", day: "numeric" }),
       short: by || last === today ? null : dateText(last, { weekday: "short", day: "numeric", month: "short", ...(last.slice(0, 4) !== today.slice(0, 4) && { year: "numeric" }) }),

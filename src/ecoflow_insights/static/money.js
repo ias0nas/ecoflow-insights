@@ -1,3 +1,5 @@
+import { lacking, whole } from "./format.js";
+
 // Prices are stored in whole currency units per kWh. People often know them in pence or cents.
 const MINOR = { GBP: "p", EUR: "ct", USD: "¢", AUD: "c", CAD: "¢", NZD: "c", CHF: "Rp", DKK: "øre", NOK: "øre", SEK: "öre", PLN: "gr", CZK: "h" };
 const COMMONLY_MINOR = ["GBP", "USD", "AUD", "CAD", "NZD"];
@@ -43,8 +45,40 @@ export function pricing({ currency }) {
     axisRate: (value) => (value ? `${formatMoney(value, currency, value % 1 ? digits : 0)}/h` : "0"),
     // A cost that is not known is not zero, and £2+ says that part of it is missing
     total: (item) => (item.unpriced_kwh <= 0.005 ? format(price(item)) : price(item) ? `${format(price(item))}+` : "–"),
+    // The same for what the battery saved. It can have worked at a time without a price in which nothing was bought.
+    saved: ({ saved, saved_unpriced_kwh: unknown }) => (unknown <= 0.005 ? format(saved) : saved ? `${format(saved)}+` : "–"),
     rate: (amount) => (amount == null ? "–" : formatPrice(Number(amount.toFixed(3)), currency)), // per kWh, or per hour
   };
+}
+
+const withoutBattery = (sum) => ({ ...sum, cost: sum.cost + sum.saved - sum.saved_kept, unpriced_kwh: sum.unpriced_kwh + sum.saved_unpriced_kwh });
+
+// How much of the cost without the battery was saved, such as "40%". Empty if nothing was, or if that cost is not completely known.
+// With a part of a day it would depend on which part: the evening alone, when the battery is empty, says little.
+export function savedShare(sum, { sells }, money) {
+  const without = withoutBattery(sum);
+  const share = sum.saved / money.price(without);
+  const unknown = sells || without.unpriced_kwh > 0.005 || lacking(sum.recorded_seconds, sum.elapsed_seconds);
+  return unknown || sum.saved < money.unit / 2 || !(share >= 0.005 && share <= 1) ? "" : whole(share * 100);
+}
+
+// What the cost would have been without the battery, and what else is needed to make the figures add up
+export function savedParts(sum, data, money) {
+  const { saved_kept: kept } = sum;
+  const share = savedShare(sum, data, money);
+  // The charge at the start and the end says how much is really in the battery. The rest makes up for what is missing.
+  const unpriced = sum.saved_unpriced_kwh > 0.005;
+  const missing = unpriced ? "without a recording or price" : "not recorded";
+  const most = sum.gaps || unpriced ? data.stored_value ?? 0 : kept;
+  const stored = kept < 0 ? Math.max(kept, Math.min(most, 0)) : Math.min(kept, Math.max(most, 0));
+  const some = (amount) => amount >= money.unit / 2;
+  return [
+    data.sells ? "counting what you sell" : `${share && `${share} of `}${money.total(withoutBattery(sum))} without the battery`, // the cost leaves out what selling brings in
+    some(stored) && `including ${money.format(stored)} still in the battery`,
+    some(-stored) && `less ${money.format(-stored)} for power stored before`,
+    some(kept - stored) && `plus ${money.format(kept - stored)} for use ${missing}`,
+    some(stored - kept) && `less ${money.format(stored - kept)} for charging ${missing}`,
+  ].filter(Boolean);
 }
 
 // Colours for prices, by how many different ones there are: blue is wanted, orange is not.

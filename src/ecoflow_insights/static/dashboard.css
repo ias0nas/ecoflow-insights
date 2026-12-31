@@ -50,16 +50,22 @@ dt { color: var(--ink-2); font-size: 13px; }
 .when { flex: 0 1 12em; width: 12em; text-align: center; white-space: nowrap; font-weight: 600; }
 /* The totals wrap depending on fixed widths, never on the figures, so a longer figure cannot move anything */
 .figures { display: flex; flex-wrap: wrap; gap: 10px 14px; }
-.figures > div { flex: 1 0 155px; max-width: 220px; }
-.figures > :first-child { flex: 1 0 300px; max-width: 360px; min-height: 84px; } /* room for four lines, so that nothing moves between energy and cost */
-.figures:empty { min-height: 84px; } /* the same room before the first figures are there */
-.figures dd { display: flex; align-items: center; gap: 12px; font-size: 21px; white-space: nowrap; }
-.figures .legend { flex-direction: column; gap: 0; line-height: 1.25; font-weight: 400; }
+/* The figure and what it is, always on one line, and what it is made of below that */
+.figures > div { display: grid; grid-template-columns: auto 1fr; align-content: start; align-items: baseline; gap: 2px 8px; flex: 1 0 255px; min-width: max-content; max-width: 300px; white-space: nowrap; }
+.figures > :first-child { flex: 1 0 335px; max-width: 380px; min-height: 64px; } /* room for the details, so that nothing moves between energy and cost */
+.figures:empty { min-height: 64px; } /* the same room before the first figures are there */
+.figures dt { grid-area: 1 / 2; white-space: nowrap; }
+.figures dd { font-size: 21px; }
+.figures .legend { grid-column: 1 / -1; font-size: 13px; display: grid; grid-template-columns: repeat(2, max-content); gap: 0 16px; line-height: 1.35; font-weight: 400; }
+.figures .legend:has(:not([data-key])) { grid-template-columns: auto; }
+.figures > :nth-child(2) .legend:has(:not([data-key])) { min-height: 2.7em; } /* what was saved: two lines, as the second one comes and goes */
+.figures .legend :not([data-key])::before { display: none; } /* words instead of colours */
+.figures .legend:empty { display: none; }
 @container (max-width: 800px) {
-  .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
-  .figures > div, .figures > :first-child { max-width: none; }
+  .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr)); }
+  .figures > div, .figures > :first-child { min-width: 0; max-width: none; }
   .figures > :first-child { grid-column: 1 / -1; }
-  .figures dd { flex-wrap: wrap; row-gap: 0; }
+  .figures .legend:not(:has(:not([data-key]))) { display: flex; }
 }
 #charts figure { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; }
 #coverage { margin-top: 8px; }
@@ -85,7 +91,7 @@ figure.instead { display: flex; flex-direction: column; }
 .scroll th[scope="col"] { position: sticky; top: 0; background: var(--surface); }
 
 /* Charts take the height that is left in the window, within reason */
-#charts { --height: clamp(400px, 100vh - 591px - var(--bar), 1100px); }
+#charts { --height: clamp(400px, 100vh - 571px - var(--bar), 1100px); }
 #sources, #sources-days { height: calc(var(--height) * 0.63); }
 #soc, #soc-days { height: calc(var(--height) * 0.37); }
 @media (max-width: 1240px) {

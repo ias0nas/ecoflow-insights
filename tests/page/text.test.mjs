@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { request } from "../../src/ecoflow_insights/static/common.js";
 import { duration, kwh, lacking, percent, roughly, SPACE, watts } from "../../src/ecoflow_insights/static/format.js";
-import { currencySymbol, formatMoney, formatPrice, priceShade, pricing, toShown, toStored, units } from "../../src/ecoflow_insights/static/money.js";
+import { currencySymbol, formatMoney, formatPrice, priceShade, pricing, toShown, toStored, units, savedParts, savedShare } from "../../src/ecoflow_insights/static/money.js";
 import { clock, dateSince, dayName, dayOf, period, rounded, useTimezone } from "../../src/ecoflow_insights/static/time.js";
 
 const plain = (text) => text.replaceAll(SPACE, " ");
@@ -107,4 +107,35 @@ test("the reason of a refusal reaches the page", async () => {
   assert.equal((await answer(async () => new Response("<p>", { status: 500 }))).message, "Something went wrong.");
   assert.equal((await answer(async () => { throw new TypeError("no network"); })).offline, true);
   assert.equal((await answer(async () => new Response("{\"half", { status: 200 }))).offline, true);
+});
+
+test("what the battery saved adds up with the cost", () => {
+  const money = pricing({ currency: "GBP" });
+  const parts = (sum, data = {}) => savedParts({ cost: 1, standing_charge: 0.5, unpriced_kwh: 0, saved_unpriced_kwh: 0, gaps: false, recorded_seconds: 86400, elapsed_seconds: 86400, ...sum }, data, money);
+  assert.deepEqual(parts({ saved: 0.9, saved_kept: 0.004 }), ["38% of £2.40 without the battery"]);
+  assert.deepEqual(parts({ saved: 0.9, saved_kept: 0.1 }), ["39% of £2.30 without the battery", "including £0.10 still in the battery"]);
+  assert.deepEqual(parts({ saved: 0.9, saved_kept: -0.1 }), ["36% of £2.50 without the battery", "less £0.10 for power stored before"]);
+  assert.deepEqual(parts({ saved: 0.9, saved_kept: 0.1 }, { sells: true }), ["counting what you sell", "including £0.10 still in the battery"]);
+  // Only what the charge at the start and the end explains is in the battery
+  const half = { gaps: true };
+  assert.deepEqual(parts({ saved: 2, saved_kept: -7.06, ...half }, { stored_value: 0.2 }), ["19% of £10.56 without the battery", "less £7.06 for charging not recorded"]);
+  assert.deepEqual(parts({ saved: 2, saved_kept: -1, ...half }, { stored_value: -0.3 }), ["44% of £4.50 without the battery", "less £0.30 for power stored before", "less £0.70 for charging not recorded"]);
+  assert.deepEqual(parts({ saved: 6, saved_kept: 5.28, ...half }, { stored_value: 0.4 }), ["£2.22 without the battery", "including £0.40 still in the battery", "plus £4.88 for use not recorded"]);
+  assert.deepEqual(parts({ saved: 2, saved_kept: 6.35, saved_unpriced_kwh: 9 }, { stored_value: 0.35 }).slice(1), ["including £0.35 still in the battery", "plus £6.00 for use without a recording or price"]);
+  assert.deepEqual(parts({ saved: 2, saved_kept: 0.1, ...half }, { stored_value: null }), ["59% of £3.40 without the battery", "plus £0.10 for use not recorded"]);
+});
+
+test("what the battery did without a price is not left out silently", () => {
+  const { saved } = pricing({ currency: "GBP" });
+  assert.equal(saved({ saved: -0.012, saved_unpriced_kwh: 0 }), "-£0.01");
+  assert.equal(saved({ saved: 0.28, saved_unpriced_kwh: 2 }), "£0.28+");
+  assert.equal(saved({ saved: 0, saved_unpriced_kwh: 2 }), "–");
+  assert.equal(saved({ saved: 0, saved_unpriced_kwh: 0 }), "£0.00");
+});
+
+test("a share is only given of a cost that is known", () => {
+  const share = (sum, data = {}) => savedShare({ cost: 1, standing_charge: 0.5, unpriced_kwh: 0, saved: 0.64, saved_kept: 0.05, saved_unpriced_kwh: 0, recorded_seconds: 86400, elapsed_seconds: 86400, ...sum }, data, pricing({ currency: "GBP" }));
+  assert.equal(share({ cost: 0.5 }), "40%"); // 0.64 of 1.59
+  for (const sum of [{ unpriced_kwh: 1 }, { saved_unpriced_kwh: 1 }, { saved: 0 }, { saved: 0.005 }, { cost: 0, standing_charge: 0.4, saved: 0.004, saved_kept: 0 }, { saved: -0.1 }, { cost: -3 }, { recorded_seconds: 43200 }]) assert.equal(share(sum), "");
+  assert.equal(share({}, { sells: true }), "");
 });

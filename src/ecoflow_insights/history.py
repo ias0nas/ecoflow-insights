@@ -33,6 +33,10 @@ LIMIT_LATEST = 240       # only the latest readings count, so a changed limit is
 LIMIT_ENOUGH = 24
 LIMIT_CHARGE_PCT = 10    # this far above the floor, because a nearly empty battery may hold back
 
+SAVING_DAYS = 7          # what is in the battery was charged on one of this many days
+SAVING_KWH = 0.5         # with less than this, a day says nothing about the price of charging
+SAVING_STEP_PCT = 2      # no battery charges by more than this from one reading to the next
+
 CAPACITY_LAG = 90        # readings go on for this long after the capacity changed before that is noticed, at most
 TAKEOVER = 600           # a battery that is silent for this long can have been replaced by another in the meantime
 
@@ -171,7 +175,8 @@ def has_solar(conn, start, end, now, known=None):
 # Each sample with the number of seconds it stands for. Naming only the columns needed is much faster. Later ones than
 # now are from a clock that was ahead, and would stand for less than nothing.
 HELD = f"""
-    SELECT {{columns}}, min(lead(ts, 1, :now) OVER (ORDER BY ts) - ts, {MAX_HOLD}, :end - ts) AS seconds
+    SELECT {{columns}}, min(lead(ts, 1, :now) OVER (ORDER BY ts) - ts, {MAX_HOLD}, :end - ts) AS seconds,
+           CASE WHEN lead(ts) OVER (ORDER BY ts) - ts <= {MAX_HOLD} THEN lead(soc_pct) OVER (ORDER BY ts) - soc_pct END AS step
     FROM system_sample WHERE device_id IN ({{devices}}) AND ts >= :start AND ts < :end AND ts <= :now"""
 
 # Where each sample's power went. Solar is used by the home first, then the grid's share is whatever
@@ -213,15 +218,16 @@ def _split(batteries, cheap, solar):
                         from_grid * cheap AS cheap_to_home, from_grid * (1 - cheap) AS grid_to_home FROM shared)"""
 
 
-# Energy in kWh of every flow and every part of the split. The last one is a share of grid_to_battery, not another part.
+# Energy in kWh of every flow and every part of the split. The last two are what was cheap of a part, not other parts.
+CHEAP_SHARES = {"cheap_to_battery": "grid_to_battery", "cheap_from_battery": "battery_to_home"}
 SUMS = ", ".join(f"sum({power} * seconds) / 3600000.0 AS {name}" for name, power in
-                 [*FLOWS.items(), *zip(SPLIT, SPLIT), ("cheap_to_battery", "grid_to_battery * cheap")])
+                 [*FLOWS.items(), *zip(SPLIT, SPLIT), *((name, f"{part} * cheap") for name, part in CHEAP_SHARES.items())])
 
 
-def day(conn, start, end, now, periods=(), known=None):
+def day(conn, start, end, now, periods=(), known=None, selling=()):
     """Average power of every minute, plus the totals, between two moments.
 
-    periods are the prices of that day, from price_periods(). known: see has_solar().
+    periods and selling are the prices of that day, from price_periods(). known: see has_solar().
     """
     cheap, solar = cheap_times(periods), has_solar(conn, start, end, now, known)
     points = [dict(r) for r in conn.execute(f"""{_split(devices(conn, start, end), cheap, solar)}
@@ -232,23 +238,37 @@ def day(conn, start, end, now, periods=(), known=None):
         FROM held GROUP BY (ts - :start) / {BUCKET} ORDER BY 1""",
         {"start": start, "end": end, "now": max(now, start)})]
     return {"points": points, "cheap_rate": bool(cheap),
-            **totals(conn, start, end, now, periods or [(start, end, None)], cheap, solar)}
+            **totals(conn, start, end, now, periods or [(start, end, None)], cheap, solar, selling)}
 
 
-def price_periods(book, start, end):
+def charge_course(conn, start, end, now, count=96):
+    """The charge at this many moments of a day, None where there is no reading. Looking up single readings is quick."""
+    result = [None] * count
+    for device in devices(conn, start, end):
+        for i, soc in enumerate(conn.execute(f"""
+            WITH RECURSIVE moment(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM moment WHERE i < {int(count) - 1})
+            SELECT (SELECT soc_pct FROM system_sample WHERE device_id = :device AND ts >= :start + i * :step
+                    AND ts < :start + (i + 1) * :step AND ts <= :now AND soc_pct IS NOT NULL ORDER BY ts LIMIT 1) FROM moment""",
+                {"device": device, "start": start, "step": (end - start) / count, "now": now})):
+            if soc[0] is not None:
+                result[i] = round(soc[0])
+    return result
+
+
+def price_periods(book, start, end, direction="import"):
     """Yield (start, end, Price or None) for every stretch with the same price, in order."""
     def same(a, b):
         return (a and (a.per_kwh, a.label)) == (b and (b.per_kwh, b.label))
 
-    since, price, ts = start, book.at("import", start), start
+    since, price, ts = start, book.at(direction, start), start
     while ts < end:
         following = min(ts + PRICE_STEP, end)
-        new = book.at("import", following)
+        new = book.at(direction, following)
         if not same(price, new):
             low, high = ts, following
             while high - low > 1:
                 middle = (low + high) // 2
-                low, high = (middle, high) if same(price, book.at("import", middle)) else (low, middle)
+                low, high = (middle, high) if same(price, book.at(direction, middle)) else (low, middle)
             if high < end:
                 yield since, high, price
                 since, price = high, new
@@ -256,43 +276,96 @@ def price_periods(book, start, end):
     yield since, end, price
 
 
-def totals(conn, start, end, now, periods, cheap=(), solar=False):
+def _with_selling(periods, selling):
+    """[(end, buying price, selling price)] for every stretch in which neither changes."""
+    def at(prices, end):
+        return next((price for since, until, price in prices if since < end <= until), None)
+
+    ends = sorted({until for _, until, _ in (*periods, *selling) if until <= periods[-1][1]})
+    return [(end, at(periods, end), at(selling, end)) for end in ends]
+
+
+def totals(conn, start, end, now, periods, cheap=(), solar=False, selling=()):
     """Energy between two moments, and what the part bought from the grid cost.
 
-    periods comes from price_periods(), or is a single stretch with no price. cheap is cheap_times() of
-    the whole day, also of a day that is not over yet.
+    periods comes from price_periods(), or is a single stretch with no price, and selling is the same for what is sent to
+    the grid. cheap is cheap_times() of the whole day, also of a day that is not over yet.
+
+    "battery" is what savings() needs. Without the battery, the grid would have supplied or taken grid_w - battery_w.
     """
+    stretch = _with_selling(periods, selling)
     # Each reading belongs to the period it was taken in, so the parts add up to the day's total
     index = " ".join(["CASE WHEN ts < :start THEN 0",
-                      *(f"WHEN ts < {int(until)} THEN {i}" for i, (_, until, _) in enumerate(periods[:-1])),
-                      f"ELSE {len(periods) - 1} END"])
+                      *(f"WHEN ts < {int(until)} THEN {i}" for i, (until, _, _) in enumerate(stretch[:-1])),
+                      f"ELSE {len(stretch) - 1} END"])
     rows = conn.execute(f"""{_split(devices(conn, start, end), cheap, solar)}
         SELECT {index} AS period, {SUMS}, min(soc_pct) AS low, max(soc_pct) AS high,
                sum(CASE WHEN used + grid_w + battery_w IS NOT NULL THEN seconds END) AS recorded,
-               sum(CASE WHEN battery_w < -{IDLE_W} THEN seconds END) AS supplying
+               sum(CASE WHEN battery_w < -{IDLE_W} THEN seconds END) AS supplying,
+               sum((max(grid_w - battery_w, 0) - max(grid_w, 0)) * seconds) / 3600000.0 AS not_bought,
+               sum((max(battery_w - grid_w, 0) - max(-grid_w, 0)) * seconds) / 3600000.0 AS not_sold,
+               sum(CASE WHEN abs(step) <= {SAVING_STEP_PCT} THEN step END) AS rise_pct
         FROM held GROUP BY 1""", {"start": start, "end": end, "now": max(now, start)}).fetchall()
-    flows = dict.fromkeys([*FLOWS, *SPLIT, "cheap_to_battery"], 0)
+    flows = dict.fromkeys([*FLOWS, *SPLIT, *CHEAP_SHARES], 0)
     costs, unpriced = dict.fromkeys([*BOUGHT, "cheap_to_battery"], 0), 0
+    battery = {"saved": 0, "charged_kwh": 0, "charging_cost": 0, "rise_pct": 0, "unpriced_kwh": 0,
+               "lowest_price": min((price.per_kwh for _, price, _ in stretch if price), default=None)}
     for row in rows:
-        price = periods[row["period"]][2]
+        _, price, sold_at = stretch[row["period"]]
         for name in flows:
             flows[name] += row[name] or 0
         if price:
             for name in costs:
                 costs[name] += (row[name] or 0) * price.per_kwh
+            earned = sold_at.per_kwh if sold_at else 0  # nobody pays for it if there is no such price
+            charged, bought = row["battery_charge"] or 0, row["grid_to_battery"] or 0
+            battery["saved"] += (row["not_bought"] or 0) * price.per_kwh - (row["not_sold"] or 0) * earned
+            battery["charged_kwh"] += charged
+            battery["charging_cost"] += bought * price.per_kwh + max(charged - bought, 0) * earned
+            battery["rise_pct"] += row["rise_pct"] or 0
         else:  # an unknown price is not zero
             unpriced += row["grid_import"] or 0
+            battery["unpriced_kwh"] += (row["battery_charge"] or 0) + (row["battery_supply"] or 0)
     if not solar:
         flows["solar"] = 0  # stray readings, which would add up over a year
+    parts = stretches(conn, start, end, now)
+    battery["capacity_wh"] = parts[-1].capacity if parts else None
     return {
         "has_solar": solar, "flows": flows, "costs": costs, "cost": sum(costs[name] for name in BOUGHT), "unpriced_kwh": unpriced,
-        "stored_kwh": stored(stretches(conn, start, end, now)),
+        "stored_kwh": stored(parts), "battery": battery, "sells": any(price for _, _, price in stretch),
         "recorded_seconds": sum(row["recorded"] or 0 for row in rows),
         "supplying_seconds": sum(row["supplying"] or 0 for row in rows),
         "elapsed_seconds": max(0, min(now, end) - start),
         "low_pct": min((row["low"] for row in rows if row["low"] is not None), default=None),
         "high_pct": max((row["high"] for row in rows if row["high"] is not None), default=None),
     }
+
+
+def charging_price(battery):
+    """What a kWh in the battery cost on average on this day, or None if hardly any was charged."""
+    if battery["charged_kwh"] < SAVING_KWH:
+        return None
+    return max(battery["charging_cost"] / battery["charged_kwh"], 0)
+
+
+def savings(battery, price):
+    """What the battery saved: the cost of the same home use without it, minus the cost with it.
+
+    What was charged but not used yet counts at what it cost, or every day would begin with a loss. That goes by how far the
+    charge changed while it was recorded, so a night that was not recorded does not look like free charging. price comes from
+    charging_price() of this day or the last one before it with an answer. If there is none, charging was never recorded, and
+    probably happened at the lowest price.
+    """
+    if price is None:
+        price = max(battery["lowest_price"] or 0, 0)
+    kept = battery["rise_pct"] / 100 * (battery["capacity_wh"] or 0) / 1000 * price
+    return {"saved": battery["saved"] + kept, "saved_kept": kept, "saved_unpriced_kwh": battery["unpriced_kwh"], "stored_price": price}
+
+
+def stored_value(stored_kwh, price):
+    """What the change of the charge from the start to the end is worth, or None if it is not known."""
+    before, after = stored_kwh
+    return None if before is None or after is None else (after - before) * price
 
 
 # Some time in which the charge only changed by charging, supplying and losses. capacity is None if it is not known.

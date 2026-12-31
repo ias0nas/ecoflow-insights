@@ -23,6 +23,7 @@ FRESH_SECONDS = 90    # a sample this recent means recording is working
 SILENT_SECONDS = 180  # a logger quiet for this long is not running
 SETTLED_SECONDS = 3600  # readings can be saved late, but not this late
 MOST_DAYS = 3700        # ten years
+COURSE_DAYS = 92        # up to here, the page draws how the charge went up and down (see bars() in days.js)
 NOTICE_SECONDS = 7 * 86400  # how long to mention that the database was damaged
 
 
@@ -249,15 +250,48 @@ def create_app(path):
             "first_sample": history.first_reading(conn),
         }
 
+    def totals_of(conn, book, day, zone, now):
+        start, stop = history.day_bounds(day, zone)
+        until = max(start + 1, min(stop, now))
+        periods = tuple(history.price_periods(book, start, until)) if book else ((start, until, None),)
+        selling = tuple(history.price_periods(book, start, until, "export")) if book and book.sells() else ()
+        cheap = tuple(history.cheap_times(list(history.price_periods(book, start, stop)))) if book else ()
+        finished = kept["finished"]
+        with adding_up:
+            solar = history.has_solar(conn, start, stop, now, kept["sunshine"])
+            # With a full disk, readings can be saved much later. They are then the last ones of a day.
+            key = start, stop, periods, selling, cheap, solar, history.last_reading(conn, start, stop)
+            result, parts = finished.get(key) or (history.totals(conn, start, stop, now, periods, cheap, solar, selling),
+                                                  history.stretches(conn, start, stop, now))
+            if now - stop > SETTLED_SECONDS:
+                if len(finished) > 2 * MOST_DAYS:  # prices were edited many times
+                    finished.clear()
+                finished[key] = result, parts
+        return {**result, "start": start}, parts, periods, cheap
+
+    def with_savings(conn, book, day, zone, now, result):
+        """The same, with what the battery saved instead of the figures for that."""
+        battery = result.pop("battery")
+        price = history.charging_price(battery)
+        for back in range(1, history.SAVING_DAYS):
+            if price is not None or not battery["rise_pct"]:
+                break
+            price = history.charging_price(totals_of(conn, book, day - timedelta(days=back), zone, now)[0]["battery"])
+        found = history.savings(battery, price)
+        return {**result, **found, "stored_value": history.stored_value(result["stored_kwh"], found["stored_price"])}
+
     @app.get("/api/day/{day}")
     def get_day(day: date, conn=Depends(database)):
         if not 2000 <= day.year <= 2100:
             raise HTTPException(404, "There is nothing recorded for that date.")
-        start, end = history.day_bounds(day, history.timezone(conn))
+        zone = history.timezone(conn)
+        start, end = history.day_bounds(day, zone)
         home, book = prices(conn)
         periods = list(history.price_periods(book, start, end)) if book else ()
+        selling = list(history.price_periods(book, start, end, "export")) if book and book.sells() else ()
         now = int(time.time())
-        result = history.day(conn, start, end, now, periods, kept["sunshine"])
+        result = with_savings(conn, book, day, zone, now,
+                              history.day(conn, start, end, now, periods, kept["sunshine"], selling))
         return {"start": start, "end": end, "bucket": history.BUCKET, **result,
                 "running_w": history.running_power_in(conn, start, end, now),
                 "standing_charge": book and book.standing_charge(day),
@@ -273,33 +307,23 @@ def create_app(path):
         last = min(end or date.max, history.today(zone))
         if last.year < 2000:
             raise HTTPException(404, "There is nothing recorded for that date.")
-        finished, sunshine = kept["finished"], kept["sunshine"]
         days, charge, priced, varies = [], [], False, False
         for back in reversed(range(count)):
             day = last - timedelta(days=back)
-            start, stop = history.day_bounds(day, zone)
-            until = max(start + 1, min(stop, now))
-            periods = tuple(history.price_periods(book, start, until)) if book else ((start, until, None),)
-            cheap = tuple(history.cheap_times(list(history.price_periods(book, start, stop)))) if book else ()
+            result, parts, periods, cheap = totals_of(conn, book, day, zone, now)
             varies = varies or bool(cheap)
             priced = priced or any(price for _, _, price in periods)
-            with adding_up:
-                solar = history.has_solar(conn, start, stop, now, sunshine)
-                # With a full disk, readings can be saved much later. They are then the last ones of a day.
-                key = start, stop, periods, cheap, solar, history.last_reading(conn, start, stop)
-                result, parts = finished.get(key) or (history.totals(conn, start, stop, now, periods, cheap, solar),
-                                                      history.stretches(conn, start, stop, now))
-                if now - stop > SETTLED_SECONDS:
-                    if len(finished) > 2 * MOST_DAYS:  # prices were edited many times
-                        finished.clear()
-                    finished[key] = result, parts
             charge += parts
-            days.append({"day": day.isoformat(), "start": start, **result,
+            course = history.charge_course(conn, *history.day_bounds(day, zone), now) if count <= COURSE_DAYS else None
+            days.append({"day": day.isoformat(), "course": course, **with_savings(conn, book, day, zone, now, result),
                          "standing_charge": book and book.standing_charge(day)})
-        whole = days[0]["start"], stop
+        whole = days[0]["start"], history.day_bounds(last, zone)[1]
+        stored = history.stored(charge)
         return {"days": days, "running_w": history.running_power_in(conn, *whole, now),
-                "has_solar": any(day["has_solar"] for day in days), "stored_kwh": history.stored(charge),
-                "cheap_rate": varies, "currency": home["currency"] if priced else None}
+                "has_solar": any(day["has_solar"] for day in days), "stored_kwh": stored,
+                "stored_value": history.stored_value(stored, days[-1]["stored_price"]),
+                "cheap_rate": varies, "currency": home["currency"] if priced else None,
+                "sells": any(day["sells"] for day in days)}
 
     @app.get("/api/setup")
     def get_setup(conn=Depends(database), view_only=Depends(view_only)):

@@ -113,7 +113,7 @@
             <span class="legend" id="expected" hidden><span class="dashed">Expected</span></span>
           </figcaption>
           <div class="chart" id="soc" aria-label="Battery charge through the day. Use the left and right arrow keys to read it, with Shift for an hour at a time. The table view has the same figures."></div>
-          <div class="chart" id="soc-days" hidden aria-label="Lowest and highest battery charge over several days. Use the left and right arrow keys to read it, and Enter to open a bar. The table view has the same figures."></div>
+          <div class="chart" id="soc-days" hidden aria-label="Battery charge over several days. Use the left and right arrow keys to read the lowest and highest of each day, and Enter to open a bar. The table view has the same figures."></div>
         </figure>
         <figure class="instead" data-for="flow" hidden>
           <figcaption><strong id="flow-title"></strong><span class="note" id="flow-note"></span></figcaption>
@@ -187,6 +187,10 @@
         <li data-mode="money"><b class="fixed">Standing charge</b> You pay this whatever you use.</li>
       </ul>
     </section>
+    <section data-mode="energy">
+      <h3>Supplied by the battery</h3>
+      <p>The percentage is how much of your home use<span data-varies> outside the cheap rate</span> came from the battery. <span data-sun>What came straight from solar is left out. </span>The rest was bought<span data-varies> at a higher price</span>, so the closer to 100%, the better.</p>
+    </section>
     <section data-mode="energy" data-in="charts">
       <h3>One day</h3>
       <p>Power you store appears twice: in dark blue when you buy it, and in green when you use it. So do not add those two together.</p>
@@ -206,6 +210,12 @@
     <section data-mode="money" data-in="charts">
       <h3>Several days</h3>
       <p>Each bar is what those days cost, with the standing charge.</p>
+    </section>
+    <section data-mode="money">
+      <h3>Saved</h3>
+      <p>What the same home use would have cost without the battery, minus what you really paid. The percentage is how much of that cost it saved, with the standing charge. Everything lost on the way in and out is included.</p>
+      <p>Power still in the battery counts at what it cost to charge. Charging that was not recorded is taken off too. It assumes that you would have had the same prices without a battery.</p>
+      <p data-exports hidden>Solar power that you stored instead of selling counts at what selling it would have brought in.</p>
     </section>
     <section data-mode="money">
       <h3>Averages</h3>
@@ -230,7 +240,7 @@
     </section>
     <section data-in="charts">
       <h3>Battery charge</h3>
-      <p>For several days, the bars run from the lowest to the highest charge. Long periods have one bar for each week or month, with the average of each day’s low and high.</p>
+      <p>The line shows how the battery filled and emptied. If there is no room for that, bars run from the lowest to the highest charge. For a week or month, that is the average of each day’s low and high.</p>
     </section>
     <section>
       <h3>Recording</h3>

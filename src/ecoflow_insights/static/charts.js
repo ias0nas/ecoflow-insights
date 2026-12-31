@@ -14,8 +14,8 @@ const tooltip = (padding) => ({
 class Chart {
   // describe(index) gives what the tooltip and screen readers say about one position:
   // { title, rows: [{ color, value, text }], notes }, or null if there is nothing there
-  constructor(container, { describe, onOpen }) {
-    Object.assign(this, { container, describe, onOpen, at: null });
+  constructor(container, { describe, onOpen, onShape }) {
+    Object.assign(this, { container, describe, onOpen, onShape, at: null });
     container.tabIndex = 0;
     container.setAttribute("role", "group");
     this.canvas = container.appendChild(document.createElement("div"));
@@ -65,13 +65,15 @@ class Chart {
   // The axes, and what the tooltip goes by
   frame(option) {
     const label = { color: color("ink-2"), fontSize: 12, fontFamily: FONT };
+    const { xAxis2, ...rest } = option;
+    const xAxis = {
+      axisLine: { lineStyle: { color: color("axis") } }, axisTick: { show: false }, splitLine: { show: false },
+      ...option.xAxis, axisLabel: { ...label, ...option.xAxis.axisLabel },
+    };
     return {
-      ...option,
+      ...rest,
       grid: { left: 52, right: 16, top: 12, bottom: 22, ...option.grid },
-      xAxis: {
-        axisLine: { lineStyle: { color: color("axis") } }, axisTick: { show: false }, splitLine: { show: false },
-        ...option.xAxis, axisLabel: { ...label, ...option.xAxis.axisLabel },
-      },
+      xAxis: xAxis2 ? [xAxis, xAxis2] : xAxis,
       yAxis: {
         type: "value", axisLine: { show: false }, axisTick: { show: false }, splitNumber: 4,
         splitLine: { lineStyle: { color: color("grid") } },
@@ -336,9 +338,34 @@ export class DaysChart extends Chart {
   }
 }
 
-// How far the battery went down and up each day
+// How the charge went down and up over the days. If they are too narrow for that, or taken together by week or month, it is only
+// how far it went down and up.
 export class ChargeDaysChart extends DaysChart {
   option(data, width) {
+    const room = (width - 70) / data.days.length >= 8;
+    const line = room && data.days.some((day) => day.course);
+    this.onShape(line); // what it shows then, for its title
+    return line ? this.line(data, width) : this.range(data, width);
+  }
+
+  line(data, width) {
+    const { days } = data;
+    const option = super.option(data, width);
+    return {
+      ...option,
+      grid: { left: 62, top: 12, right: 8 },
+      xAxis2: { type: "value", min: 0, max: days.length, show: false, axisPointer: { show: false } }, // in days
+      yAxis: { min: 0, max: 100, interval: 25, axisLabel: { formatter: "{value}%" } },
+      series: [
+        { type: "bar", name: "Days", silent: true, data: days.map(() => 0) }, // for the tooltip, which is about a day
+        { type: "line", name: "Charge", xAxisIndex: 1, symbol: "none", silent: true, emphasis: { disabled: true }, tooltip: { show: false },
+          lineStyle: { width: days.length > 31 ? 1.25 : 2, color: color("battery"), cap: "round", join: "round" }, areaStyle: { color: color("battery"), opacity: 0.1 },
+          data: days.flatMap(({ course }, day) => (course ?? [null]).map((charge, i, all) => [day + i / all.length, charge])) },
+      ],
+    };
+  }
+
+  range(data, width) {
     const { days } = data;
     const bar = { type: "bar", stack: "charge", barMaxWidth: width > 560 ? 40 : 24, barCategoryGap: "25%", emphasis: { disabled: true } };
     return {
