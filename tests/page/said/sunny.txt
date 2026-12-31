@@ -596,6 +596,7 @@ Add cheap or peak hours
 Price at all other times: 0.31
 00:00 to 06:00, €0.19; 06:00 to 17:00, €0.31; 17:00 to 20:00, €0.42; 20:00 to 22:00, €0.31; 22:00 to 00:00, €0.19
 00:00 to 06:00, €0.19; 06:00 to 22:00, €0.31; 22:00 to 00:00, €0.19
+Delete these prices
 Selling to the grid
 I am paid for electricity I send to the grid: true
 Started on: 2026-01-01

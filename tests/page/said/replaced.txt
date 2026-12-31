@@ -666,6 +666,8 @@ Fri 17 Apr	£0.00	£0.00	£0.00	£0.00	0.00 kWh	58.4%
 Thu 16 Apr	£0.07	£0.07	£0.00	£0.00	0.22 kWh	100%
 Wed 15 Apr	£0.06	£0.06	£0.00	£0.00	0.19 kWh	58.3%
 == prices
+Octopus Energy
+Connect Octopus
 Basics
 Currency: GBP
 Timezone: Europe/London
@@ -692,6 +694,7 @@ Only part of the year: false
 Add cheap or peak hours
 Price at all other times: 30
 00:00 to 05:30, 8p; 05:30 to 23:30, 30p; 23:30 to 00:00, 8p
+Delete these prices
 Selling to the grid
 I am paid for electricity I send to the grid: false
 Undo changes

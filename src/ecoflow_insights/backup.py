@@ -199,7 +199,9 @@ def unpack(source, folder):
 
 
 def bring_back(path, source, progress=lambda part: None):
-    """Add what a backup has and the recording has not. Nothing that is there is changed or removed.
+    """Add what a backup has and the recording has not. No reading that is there is changed or removed.
+
+    Electricity prices come along if there are none here, and the currency and time zone with them.
 
     So it is safe to do while recording, and to do again if it was interrupted. Returns the number of readings added,
     and whether the electricity prices came along.
@@ -214,7 +216,11 @@ def bring_back(path, source, progress=lambda part: None):
 
         with conn:
             # A home that was filled in here is never mixed with an older one
-            setup = not any(conn.execute(f"SELECT 1 FROM main.{table} LIMIT 1").fetchone() for table in SETUP)
+            # A currency and a time zone alone are what stays after deleting all prices
+            filled = {place: [table for table in SETUP if conn.execute(f"SELECT 1 FROM {place}.{table} LIMIT 1").fetchone()] for place in ("main", "old")}
+            setup = "home" in filled["old"] and (not filled["main"] or filled["main"] == ["home"] != filled["old"])
+            if setup:
+                conn.execute("DELETE FROM main.home")
             for table in SETUP if setup else ():
                 names = ", ".join(columns(table))
                 conn.execute(f"INSERT INTO main.{table} ({names}) SELECT {names} FROM old.{table}")
@@ -307,13 +313,7 @@ class Backups:
     def _save(self, **changes):
         with self._lock:
             self._state = {"key": None, **self._state, **changes}
-            draft = self.file.with_name(f"{self.file.name}.new")
-            draft.unlink(missing_ok=True)
-            with os.fdopen(os.open(draft, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as file:
-                json.dump(self._state, file, indent=1)
-                file.flush()
-                os.fsync(file.fileno())  # or a power cut could leave an empty file under the right name
-            draft.replace(self.file)
+            db.write_private(self.file, self._state)
 
     def _save_for(self, google, **changes):
         """Save what was found out with this connection, unless it was ended or replaced meanwhile."""

@@ -188,7 +188,13 @@ def cheap_times(periods):
     known = {price.per_kwh for _, _, price in periods if price}
     if len(known) < 2:
         return []
-    return [(start, end) for start, end, price in periods if price and price.per_kwh == min(known)]
+    result = []
+    for start, end, price in periods:
+        if price and price.per_kwh == min(known):
+            if result and result[-1][1] == start:  # the same price under another name
+                start = result.pop()[0]
+            result.append((start, end))
+    return result
 
 
 def _split(batteries, cheap, solar):

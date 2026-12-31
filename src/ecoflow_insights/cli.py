@@ -12,7 +12,7 @@ from datetime import datetime
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-from . import backup, db, household, logger, service
+from . import backup, db, household, logger, octopus, service
 from .discovery import Announcer, discover
 from .modbus import Client, ModbusError
 from .profiles import identify
@@ -148,7 +148,8 @@ def cmd_web(args):
     db.connect(args.db).close()  # create it if this is the first run
     print(f"Open http://localhost:{args.web_port}", flush=True)
     app = create_app(args.db)
-    threading.Thread(target=app.state.backups.run, daemon=True).start()
+    for job in app.state.backups, app.state.octopus:
+        threading.Thread(target=job.run, daemon=True).start()
     serve(app, args.web_port)
 
 
@@ -171,6 +172,7 @@ def cmd_uninstall(args):
 def cmd_setup(args):
     conn = db.connect(args.db)
     data = household.read_setup(args.file)
+    octopus.Octopus(args.db).refuse_changes(conn, data)
     removed = household.removals(conn, data)
     if removed and not args.yes:
         print("This file would remove:\n  " + "\n  ".join(removed))
@@ -296,7 +298,7 @@ def main(argv=None):
         if "db" in args and args.db is None and not args.keep:  # the recording that the dashboard shows
             args.db = service.chosen_database() or DEFAULT_DB
         args.func(args)
-    except (backup.Problem, household.SetupError, LookupError, ModbusError, OSError, RuntimeError, sqlite3.Error) as error:
+    except (backup.Problem, octopus.Problem, household.SetupError, LookupError, ModbusError, OSError, RuntimeError, sqlite3.Error) as error:
         sys.exit(str(error))
     except subprocess.CalledProcessError:
         sys.exit("Stopped: a step that needs your password did not finish.")

@@ -52,14 +52,14 @@ class _Expired(DriveError):
     """The short-lived access ran out. That is normal, and says nothing about the connection."""
 
 
-class _NoRedirects(urllib.request.HTTPRedirectHandler):
-    """While uploading, Google says "308" for "go on", which is not a redirect."""
+class NoRedirects(urllib.request.HTTPRedirectHandler):
+    """A redirect would take the user's key along to wherever it leads. While uploading, "308" means "go on"."""
 
     def redirect_request(self, *args):
         return None
 
 
-_opener = urllib.request.build_opener(_NoRedirects)
+_opener = urllib.request.build_opener(NoRedirects)
 
 
 def _explain(status, body):

@@ -29,6 +29,35 @@
   <p id="problem" class="problem" role="alert" hidden></p>
   <p id="view-only" class="note" hidden></p>
 
+  <section class="card" id="octopus" hidden>
+    <div>
+      <h2>Octopus Energy</h2>
+      <p class="note" id="octopus-says"></p>
+      <p class="note" id="octopus-means" hidden>Your prices come from Octopus and follow your tariff by themselves. To change something yourself, disconnect first.</p>
+    </div>
+    <button type="button" class="text" id="octopus-end">Disconnect</button>
+    <button type="button" class="text" id="octopus-start">Connect Octopus</button>
+  </section>
+
+  <form id="choose" class="card" hidden>
+    <fieldset>
+      <legend>How do you want to add your electricity prices?</legend>
+      <div class="options">
+        <label><input type="radio" name="how" value="octopus" required> I’m with Octopus Energy</label>
+        <label><input type="radio" name="how" value="form"> I’ll enter them myself</label>
+      </div>
+    </fieldset>
+    <div class="next" id="choose-next">
+      <div>
+        <p data-how="octopus">Your prices are filled in for you, and follow your tariff when it changes. Next, you paste a key from the Octopus website. The app only uses it to read.</p>
+        <p data-how="form">Have your bill at hand. Next, you fill in what you pay per kWh, any cheaper hours and the standing charge. You can change them at any time.</p>
+        <div class="actions"><button class="primary">Continue</button></div>
+      </div>
+    </div>
+  </form>
+
+  <div id="shown" class="cards" tabindex="-1" hidden></div>
+
   <form id="form" class="cards" hidden>
     <section class="card" id="basics">
       <div class="title"><h2>Basics</h2></div>
@@ -46,6 +75,7 @@
           <button type="button" class="text" id="changed">My prices have changed</button>
         </div>
       </div>
+      <p class="note" id="emptied" hidden>Your prices are deleted when you save. Your recording stays, but its cost is not known until there are prices again.</p>
       <div class="tariffs"></div>
     </section>
 
@@ -56,12 +86,43 @@
     </section>
 
     <div class="save">
+      <button type="button" class="text" id="back" hidden>Back</button>
       <p id="saved" role="status"></p>
       <button type="button" class="text" id="undo" disabled>Undo changes</button>
       <button class="primary" id="save" disabled>Save</button>
     </div>
   </form>
 </main>
+
+<dialog id="octopus-key" aria-labelledby="octopus-title">
+  <form>
+    <h2 id="octopus-title">Connect Octopus</h2>
+    <div data-step="key">
+      <ol>
+        <li>Open <a href="https://octopus.energy/dashboard/new/accounts/personal-details/api-access" target="_blank" rel="noopener">your API key at Octopus</a>.</li>
+        <li>Copy the key. It starts with sk_live_.</li>
+        <li>Paste it here:</li>
+      </ol>
+      <label>Your key <input type="password" name="key" required autocomplete="off" spellcheck="false"></label>
+      <p class="note">With this key, others could get into your Octopus account, so treat it like a password. It is kept on this computer in a file that only you can read, and is never part of a backup. This app only uses it to read which tariffs you have and what you were billed for each half-hour.</p>
+    </div>
+    <div data-step="found" hidden>
+      <p>These are your prices at Octopus. From now on they are looked up once a day.</p>
+      <dl></dl>
+      <p class="note" id="octopus-replaces"></p>
+    </div>
+    <p class="bad" role="alert"></p>
+    <div class="actions"><button type="button" class="text" value="">Cancel</button><button class="primary"></button></div>
+  </form>
+</dialog>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <form method="dialog">
+    <h2 id="confirm-title">Disconnect Octopus?</h2>
+    <p>The prices stay, and you can change them yourself from then on. The key is deleted from this computer.</p>
+    <div class="actions"><button class="text" value="">Cancel</button><button class="primary" value="yes">Disconnect</button></div>
+  </form>
+</dialog>
 
 <template id="tariff">
   <article class="tariff">

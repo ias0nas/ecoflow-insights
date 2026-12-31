@@ -10,6 +10,10 @@ from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+DYNAMIC = "dynamic"  # the name of prices that are given one by one
+EXTRA = "Extra cheap"  # the night price at another hour, which only tariffs from Octopus have
+OCTOPUS = "octopus-"  # how the key of a tariff from Octopus begins
+
 DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 
 
@@ -76,7 +80,10 @@ class PriceBook:
                 continue
             i = bisect_right(starts, ts) - 1
             if i >= 0 and ts < prices[i][1]:
-                return Price(prices[i][2], "dynamic", tariff["key"])
+                if tariff["dynamic"] or not rates or not tariff["key"].startswith(OCTOPUS):
+                    return Price(prices[i][2], DYNAMIC, tariff["key"])
+                # At the night price of this tariff, also after someone corrected that
+                return Price(min(rate.price for rate in rates), EXTRA, tariff["key"])
             for rate in rates:
                 if rate.matches(day[5:], local.weekday(), local.hour * 60 + local.minute):
                     return Price(rate.price, rate.label, tariff["key"])
@@ -329,8 +336,19 @@ class Conflict(Exception):
     """The document changed since it was read."""
 
 
-def save(conn, data, expected=None):
-    """Make the database match the document. Imported dynamic prices are kept."""
+def same(a, b):
+    """Whether two documents mean the same, however they are written."""
+    def known(data):
+        home, tariffs, assets = parse(data)
+        return home, sorted(tariffs, key=lambda t: t["key"]), assets
+    return known(a) == known(b)
+
+
+def save(conn, data, expected=None, replace=False):
+    """Make the database match the document. Imported dynamic prices are kept.
+
+    replace: also remove a tariff that has them, because something better took its place.
+    """
     home, tariffs, assets = parse(data)
     with conn:
         conn.execute("BEGIN IMMEDIATE")
@@ -340,11 +358,11 @@ def save(conn, data, expected=None):
                      "name = excluded.name, timezone = excluded.timezone, currency = excluded.currency",
                      (home["name"], home["timezone"], home["currency"]))
         keep = {t["key"] for t in tariffs}
-        for row in conn.execute("SELECT id, key, EXISTS (SELECT 1 FROM tariff_price WHERE tariff_id = "
-                                "tariff.id) AS priced FROM tariff").fetchall():
+        for row in conn.execute("SELECT id, key, (dynamic OR key NOT LIKE ?) AND EXISTS (SELECT 1 FROM tariff_price WHERE tariff_id = "
+                                "tariff.id) AS priced FROM tariff", (OCTOPUS + "%",)).fetchall():
             if row["key"] in keep:
                 continue
-            if row["priced"]:
+            if row["priced"] and not replace:
                 raise SetupError(f"Tariff {row['key']} has imported prices but is not in the file. "
                                  "Put it back, with a valid_to if it has ended.")
             conn.execute("DELETE FROM tariff WHERE id = ?", (row["id"],))
@@ -365,10 +383,9 @@ def save(conn, data, expected=None):
 
 def import_prices(conn, tariff_key, path):
     """Load dynamic prices from CSV columns start, end, price_per_kwh. Repeats overwrite."""
-    row = conn.execute("SELECT id FROM tariff WHERE key = ?", (tariff_key,)).fetchone()
-    if row is None:
+    if conn.execute("SELECT 1 FROM tariff WHERE key = ?", (tariff_key,)).fetchone() is None:
         raise SetupError(f"No tariff with the key {tariff_key!r}")
-    rows = []
+    prices = []
     with open(path, newline="", encoding="utf-8-sig") as f:
         for line, record in enumerate(csv.DictReader(f), 2):
             try:
@@ -380,7 +397,14 @@ def import_prices(conn, tariff_key, path):
                 raise SetupError(f"{path} line {line}: times need a UTC offset, e.g. 2026-01-31T14:00+01:00")
             if end <= start:
                 raise SetupError(f"{path} line {line}: end must be after start")
-            rows.append((row["id"], int(start.timestamp()), int(end.timestamp()), price))
+            prices.append((int(start.timestamp()), int(end.timestamp()), price))
+    return store_prices(conn, tariff_key, prices)
+
+
+def store_prices(conn, tariff_key, prices):
+    """Keep these prices, as [(start, end, price)], for a tariff that is already there. Repeats overwrite."""
+    row = conn.execute("SELECT id FROM tariff WHERE key = ?", (tariff_key,)).fetchone()
+    rows = [(row["id"], *price) for price in prices]
     with conn:
         conn.executemany("INSERT OR REPLACE INTO tariff_price (tariff_id, start_ts, end_ts, price_per_kwh) "
                          "VALUES (?, ?, ?, ?)", rows)

@@ -508,6 +508,8 @@ Mon 14 Dec	£1.57	£0.99	£0.14	£0.44	0.00 kWh	10.5 kWh	100%
 Sun 13 Dec	–	£0.00	£0.00	£0.00	10.6 kWh	10.6 kWh	100%
 Sat 12 Dec	–	£0.00	£0.00	£0.00	5.24 kWh	5.24 kWh	62.5%
 == prices
+Octopus Energy
+Connect Octopus
 Basics
 Currency: GBP
 Timezone: Europe/London
@@ -534,6 +536,7 @@ Only part of the year: false
 Add cheap or peak hours
 Price at all other times: 30
 00:00 to 05:30, 8p; 05:30 to 23:30, 30p; 23:30 to 00:00, 8p
+Delete these prices
 Selling to the grid
 I am paid for electricity I send to the grid: false
 Undo changes

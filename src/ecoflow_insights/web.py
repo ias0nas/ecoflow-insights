@@ -15,7 +15,7 @@ from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import backup, db, discovery, history, household
+from . import backup, db, discovery, history, household, octopus
 from .logger import CLOCK_SECONDS
 
 FRESH_SECONDS = 90    # a sample this recent means recording is working
@@ -151,6 +151,7 @@ def create_app(path):
     backups = backup.Backups(path, past_changed)
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.backups = backups
+    supplier = app.state.octopus = octopus.Octopus(path)
 
     @app.middleware("http")
     async def guard(request: Request, call_next):
@@ -311,7 +312,8 @@ def create_app(path):
         except (sqlite3.Error, RuntimeError, OSError):
             raise HTTPException(503, "The database is not ready. Please try again.") from None
         try:
-            household.save(conn, document, revision)
+            supplier.refuse_changes(conn, document)
+            household.save(conn, document, revision, replace=True)  # what is no longer on the page was deleted there
             saved = household.document(conn)
             return {"document": saved, "revision": household.revision(saved)}
         except household.SetupError as error:
@@ -324,9 +326,33 @@ def create_app(path):
         finally:
             conn.close()
 
+    @app.get("/api/octopus")
+    def get_octopus(view_only=Depends(view_only)):
+        status = supplier.status()
+        if view_only:
+            status["account"] = None  # whose it is concerns nobody else
+        return {**status, "view_only": view_only}
+
+    @app.post("/api/octopus/look")
+    def look_at_octopus(key: str = Body(embed=True)):
+        return supplier.look(key)
+
+    @app.post("/api/octopus/connect")
+    def connect_octopus(key: str = Body(embed=True)):
+        supplier.connect(key)
+        return supplier.status()
+
+    @app.post("/api/octopus/disconnect")
+    def disconnect_octopus():
+        supplier.disconnect()
+        return supplier.status()
+
+    @app.exception_handler(octopus.Problem)
+    @app.exception_handler(household.SetupError)
+    @app.exception_handler(household.Conflict)
     @app.exception_handler(backup.Problem)
     async def cannot(request, error):
-        return JSONResponse({"detail": str(error)}, 409)
+        return JSONResponse({"detail": str(error) or "Your prices were changed at the same time. Please try again."}, 409)
 
     @app.get("/api/backup")
     def get_backup(view_only=Depends(view_only)):

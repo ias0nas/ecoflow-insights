@@ -1,4 +1,5 @@
 """Opening the database, keeping its schema up to date, and allowing only one logger."""
+import json
 import os
 import sqlite3
 import time
@@ -154,6 +155,20 @@ def _back_up(conn, target):
     finally:
         partial.unlink(missing_ok=True)  # half a copy would only help to fill the disk
     return target
+
+
+def write_private(file, data):
+    """Save this as JSON, readable only by the user, completely or not at all."""
+    draft = file.with_name(f"{file.name}.new")
+    draft.unlink(missing_ok=True)
+    try:
+        with os.fdopen(os.open(draft, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as out:
+            json.dump(data, out, indent=1)
+            out.flush()
+            os.fsync(out.fileno())  # or a power cut could leave an empty file under the right name
+        draft.replace(file)
+    finally:
+        draft.unlink(missing_ok=True)  # there is a key in it
 
 
 def is_damage(error):

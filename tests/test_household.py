@@ -160,6 +160,21 @@ def test_malformed_input_is_a_setup_error(change):
         household.parse({"home": {"timezone": "UTC", "currency": "EUR"}} | change)
 
 
+def test_imported_prices_stay_what_they_are_after_loading_the_file_again(conn, tmp_path):
+    """A file that does not say dynamic makes the tariff an ordinary one again, but its imported prices are still its own."""
+    data = {"home": {"timezone": "UTC", "currency": "EUR"}, "tariff": [{"key": "mine", "direction": "import", "valid_from": "2026-01-01", "rate": [
+        {"label": "night", "price_per_kwh": 0.1, "from": "00:00", "to": "06:00"}, {"label": "day", "price_per_kwh": 0.3}]}]}
+    household.save(conn, data)
+    file = tmp_path / "prices.csv"
+    file.write_text("start,end,price_per_kwh\n2026-12-15T12:00+00:00,2026-12-15T13:00+00:00,0.55\n")
+    import_prices(conn, "mine", file)
+    household.save(conn, data)
+    found = PriceBook(conn).at("import", int(datetime(2026, 12, 15, 12, tzinfo=ZoneInfo("UTC")).timestamp()))
+    assert (found.per_kwh, found.label) == (0.55, household.DYNAMIC)
+    with pytest.raises(SetupError, match="imported prices"):
+        household.save(conn, {**data, "tariff": []})
+
+
 def test_dynamic_is_remembered_before_prices_arrive(conn, tmp_path):
     setup(conn, tmp_path, tariff([DAY], extra="valid_from = 2026-01-01\ndynamic = true"))
     assert household.document(conn)["tariff"][0]["dynamic"] is True

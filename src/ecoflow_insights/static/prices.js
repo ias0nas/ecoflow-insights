@@ -1,11 +1,11 @@
-import { $, dateText, request, shift, showViewOnly, watchStatus } from "./common.js";
+import { $, dateText, request, setText, shift, showViewOnly, watchStatus } from "./common.js";
 import { formatPrice, priceShade, toShown, toStored, units } from "./money.js";
 import { coversEverything, DAYS, matches, minutes } from "./tariffs.js";
 
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-const state = { document: null, revision: null, since: null, unit: null, chosen: null, dirty: false, outdated: false };
+const state = { document: null, revision: null, since: null, unit: null, chosen: null, dirty: false, outdated: false, octopus: null, typing: false, offered: false };
 
 const pad = (n) => String(n).padStart(2, "0");
 const isoDay = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -117,6 +117,9 @@ function addTariff(tariff) {
   node.querySelector(".standing").hidden = tariff.direction === "export";
   fill(field(node, "standing"), tariff.standing_charge_per_day || null);
   node.querySelector(".imported").hidden = !tariff.dynamic;
+  if (tariff.key?.startsWith("octopus-")) {
+    setText(node.querySelector(".imported"), "These prices came from Octopus, for every half-hour until you disconnected. Enter a price below for the time after that.");
+  }
 
   const rates = [...(tariff.rate ?? [])];
   const last = rates.at(-1);
@@ -186,10 +189,14 @@ function arrange(direction, move = true) {
         .setCustomValidity("Other prices start on this day too. Edit those instead, or choose another date.");
     }
     const today = isoDay(new Date());
-    const when = start(node) > today ? "Future prices" : end && end < today ? "Earlier prices" : "Current prices";
+    const when = timing({ valid_from: start(node), valid_to: end }, today);
     node.querySelector(".period-of-use").textContent = end ? `${when}, until ${longDay(end)}` : ordered.length > 1 ? when : "";
-    node.querySelector(".remove-tariff").hidden = direction === "import" && ordered.length === 1;
+    node.querySelector(".remove-tariff").hidden = direction === "import" && ordered.length === 1 && !node.original.key; // nothing was saved yet
   });
+  if (direction === "import") {
+    $("emptied").hidden = ordered.length > 0;
+    if (!ordered.length) $("changed").hidden = true;
+  }
 }
 
 // ---- What a day looks like
@@ -201,13 +208,15 @@ function readableOn(name) {
 }
 
 function preview(node) {
-  const box = node.querySelector(".preview");
-  const { rate, valid_from } = readTariff(node);
+  drawDay(node.querySelector(".preview"), readTariff(node), $("currency").value, state.unit);
+}
+
+function drawDay(box, { rate, valid_from, valid_to }, currency, unit) {
   const usable = rate.filter((r) => Number.isFinite(r.price_per_kwh) && !(r.from === "" || r.to === ""));
   if (!usable.length) return box.replaceChildren();
   const cuts = [...new Set([0, ...usable.flatMap((r) => (r.from ? [minutes(r.from), minutes(r.to)] : []))])].sort((a, b) => a - b);
   const today = isoDay(new Date());
-  const date = valid_from > today ? valid_from : today;
+  const date = valid_from > today ? valid_from : valid_to && valid_to < today ? valid_to : today; // a day on which they count
   const levels = [...new Set(usable.map((r) => r.price_per_kwh))].sort((a, b) => a - b);
   const shade = (price) => {
     const name = priceShade(levels.indexOf(price), levels.length);
@@ -225,17 +234,16 @@ function preview(node) {
     const id = JSON.stringify(parts.map((p) => [usable.indexOf(p.rate), p.from, p.to]));
     patterns.set(id, { parts, days: [...(patterns.get(id)?.days ?? []), name] });
   });
-  const currency = $("currency").value;
   const time = (m) => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
   const rows = [...patterns.values()].map(({ parts, days }) => {
     const strip = make("div", { className: "strip" }, ...parts.map(({ rate, from, to }) => {
-      const price = rate ? formatPrice(rate.price_per_kwh, currency, state.unit) : "No price";
+      const price = rate ? formatPrice(rate.price_per_kwh, currency, unit) : "No price";
       const block = make("span", { textContent: (to - from) >= 180 ? price : "", title: `${time(from)}–${time(to)} ${rate?.label ?? ""} ${price}` });
       if (rate) [block.style.background, block.style.color] = shade(rate.price_per_kwh);
       else block.className = "missing";
       return block;
     }));
-    const text = parts.map(({ rate, from, to }) => `${time(from)} to ${time(to)}, ${rate ? formatPrice(rate.price_per_kwh, currency, state.unit) : "no price"}`).join("; ");
+    const text = parts.map(({ rate, from, to }) => `${time(from)} to ${time(to)}, ${rate ? formatPrice(rate.price_per_kwh, currency, unit) : "no price"}`).join("; ");
     strip.style.gridTemplateColumns = parts.map(({ from, to }) => `minmax(0, ${to - from}fr)`).join(" ");
     strip.setAttribute("role", "img");
     strip.setAttribute("aria-label", text);
@@ -248,7 +256,15 @@ function preview(node) {
 
 // ---- The whole form
 function read() {
-  const tariff = ["import", "export"].flatMap((d) => (d === "export" && !$("exports").checked ? [] : cards(d).map(readTariff)));
+  const sells = $("exports").checked && cards("export").length > 0;
+  // Whoever only sells need not fill in what they pay
+  const blankCard = (node) => !node.original.key && ![...node.querySelectorAll("input:not([type=date], [type=checkbox])")].some((input) => input.value.trim());
+  const left = (node) => {
+    if (!sells || node.original.direction !== "import" || !blankCard(node)) return true;
+    field(node, "base").setCustomValidity(""); // drawing it had asked for a price
+    return false;
+  };
+  const tariff = ["import", "export"].flatMap((d) => (d === "export" && !$("exports").checked ? [] : cards(d).filter(left).map(readTariff)));
   const taken = new Set();
   for (const t of tariff) {
     const generated = !t.key;
@@ -267,6 +283,7 @@ function setDirty(dirty, message = "") {
   state.dirty = dirty;
   $("save").disabled = $("undo").disabled = !dirty;
   $("saved").textContent = message;
+  $("octopus-start").disabled = $("octopus-end").disabled = dirty; // it changes the same prices
 }
 
 function changed(node) {
@@ -283,13 +300,13 @@ function showUnits() {
 
 // Only changes how prices are shown and typed, so there is nothing to save. The real price stays: 7p becomes £0.07.
 function setUnit(unit) {
-  const inputs = [...document.querySelectorAll("main .money input")];
+  const inputs = [...document.querySelectorAll("#form .money input")];
   const values = state.unit?.symbol ? inputs.map(typed) : []; // no currency yet: keep what was typed
   state.unit = unit;
   values.forEach((value, i) => { if (value != null && !Number.isNaN(value)) fill(inputs[i], value); });
   showUnits();
   for (const button of $("unit").children) button.setAttribute("aria-pressed", String(button.value === unit.id));
-  document.querySelectorAll("main .tariff").forEach(preview);
+  document.querySelectorAll("#form .tariff").forEach(preview);
 }
 
 function setCurrency(currency) {
@@ -314,13 +331,13 @@ function render() {
   const data = state.document;
   const names = new Intl.DisplayNames("en", { type: "currency" });
   const currencies = Intl.supportedValuesOf("currency").map((c) => [c, `${names.of(c)} (${c})`]).sort((a, b) => a[1].localeCompare(b[1]));
-  options($("currency"), [["", "Choose…"], ...currencies], data?.home.currency ?? "");
+  options($("currency"), [["", "Choose…"], ...currencies], data?.home.currency ?? (state.offered ? "GBP" : ""));
   const zone = data?.home.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   options($("timezone"), [...new Set([zone, ...Intl.supportedValuesOf("timeZone")])].sort().map((z) => [z, z.replaceAll("_", " ")]), zone);
 
   state.unit = null;
-  document.querySelectorAll("main .tariffs").forEach((list) => list.replaceChildren());
-  setCurrency(data?.home.currency);
+  document.querySelectorAll("#form .tariffs").forEach((list) => list.replaceChildren());
+  setCurrency($("currency").value);
   const tariffs = data?.tariff.length ? data.tariff : [blank("import")];
   const nodes = tariffs.map((t) => addTariff(structuredClone(t)));
   for (const direction of ["import", "export"]) {
@@ -335,7 +352,79 @@ function render() {
   showUnits();
   nodes.forEach(preview);
   setDirty(false);
-  $("form").hidden = false;
+}
+
+// ---- Prices that are only to look at: they come from Octopus, or this is another device
+function whenText({ from, to, days, season_from: first, season_to: last }) {
+  const date = (monthDay) => dateText(`2028-${monthDay}`, { day: "numeric", month: "long" });
+  const until = to?.replace("24:00", "00:00");
+  return [from && (from === "00:00" && until === "00:00" ? "all day" : `${from}–${until}`), days && days.map((day) => DAY_NAMES[DAYS.indexOf(day)]).join(", "),
+    first && `${date(first)} until ${date(last)}`].filter(Boolean).join(", ");
+}
+
+const timing = ({ valid_from: from, valid_to: until }, today = isoDay(new Date())) => (from > today ? "Future prices" : until && until < today ? "Earlier prices" : "Current prices");
+
+function shownTariff(tariff, currency) {
+  const { name, key, direction, valid_from: from, valid_to: until, rate, dynamic, standing_charge_per_day: standing } = tariff;
+  const levels = [...new Set(rate.map((r) => r.price_per_kwh))].sort((a, b) => a - b);
+  const figure = (label, when, price, per, color) => {
+    const term = make("dt", { textContent: label });
+    if (color) { term.dataset.key = ""; term.style.setProperty("--key", `var(--${color})`); }
+    return make("div", {}, term, make("dd", {}, make("b", { textContent: formatPrice(price, currency) }), ` ${per}`), make("dd", { className: "note", textContent: when }));
+  };
+  const day = make("div", { className: "preview" });
+  if (rate.length && !dynamic) drawDay(day, tariff, currency, units(currency)[0]);
+  return make("article", { className: "tariff" },
+    make("h3", { textContent: name && name !== key ? name : "Your prices" }),
+    make("p", { className: "note", textContent: `${timing(tariff)}, from ${longDay(from)}${until ? ` until ${longDay(until)}` : ""}` }),
+    ...(dynamic ? [make("p", { className: "note", textContent: "These prices change all the time, so they are not listed here. The dashboard uses the right one for every moment."
+      + (rate.length ? " The prices below only fill any gaps." : "") })] : []),
+    make("dl", { className: "figures" },
+      ...rate.map((r) => figure(r.label, whenText(r) || (rate.length > 1 ? "at all other times" : "at any time"), r.price_per_kwh, "per kWh", priceShade(levels.indexOf(r.price_per_kwh), levels.length))),
+      ...(direction === "import" && standing ? [figure("Standing charge", "", standing, "per day")] : [])),
+    day);
+}
+
+function show() {
+  const { home, tariff: all } = state.document ?? { tariff: [] };
+  const made = [["import", "What you pay"], ["export", "Selling to the grid"]].flatMap(([direction, title]) => {
+    const list = all.filter((t) => t.direction === direction).sort((a, b) => (a.valid_from < b.valid_from ? 1 : -1));
+    if (!list.length) return [];
+    const cardsFor = (part) => part.map((t) => shownTariff(t, home.currency));
+    const [current, future, earlier] = ["Current", "Future", "Earlier"].map((when) => list.filter((t) => timing(t).startsWith(when)));
+    const none = current.length ? [] : [make("p", { className: "note", textContent: "There are no prices for today." })];
+    // Folded away, or an old tariff next to the current one looks like a mistake
+    const old = earlier.length ? [make("details", {}, make("summary", { textContent: earlier.length > 1 ? `${earlier.length} earlier tariffs` : "1 earlier tariff" }), ...cardsFor(earlier))] : [];
+    return [make("section", { className: "card" }, make("div", { className: "title" }, make("h2", { textContent: title })), ...none, ...cardsFor(current), ...cardsFor(future.reverse()), ...old)];
+  });
+  $("shown").replaceChildren(...(made.length ? made : [make("p", { className: "card", textContent: "No prices have been filled in yet." })]));
+}
+
+// One of three: a choice if there is nothing yet, the form, or prices to look at
+function showPage() {
+  const { connected, view_only: elsewhere } = state.octopus;
+  const { home, tariff } = state.document ?? {};
+  // Octopus is only in Great Britain
+  state.offered = !elsewhere && (home?.currency ? home.currency === "GBP" : Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/London");
+  const page = connected || elsewhere ? "shown" : state.offered && !tariff?.length && !state.typing ? "choose" : "form";
+  if (page === "form") render();
+  else setDirty(false);
+  if (page === "shown") show();
+  for (const id of ["choose", "shown", "form"]) $(id).hidden = id !== page;
+  showOctopus();
+  // It is one of the choices, and whoever fills in the form for the first time has just made that choice
+  const first = page === "choose" || page === "form" && state.offered && !tariff?.length;
+  if (first) $("octopus").hidden = true;
+  $("back").hidden = page === "choose" || !first;
+  if (page === "choose") choice();
+}
+
+// What the chosen way means, and how it goes on. Nothing is said before there is a choice.
+function choice() {
+  const { value = "" } = $("choose").elements.how;
+  $("choose-next").toggleAttribute("data-open", Boolean(value));
+  $("choose-next").inert = !value;
+  for (const text of $("choose-next").querySelectorAll("[data-how]")) text.hidden = value ? text.dataset.how !== value : text.dataset.how !== "octopus";
 }
 
 // Disabled fields are not checked, so a half-filled hidden section cannot block saving.
@@ -353,11 +442,10 @@ function fail(message) {
 const explain = (error) => fail(error.offline ? `${error.message} Please try again.` : error.message);
 
 async function load() {
-  const { document: data, revision, recording_since, view_only: elsewhere } = await request("/api/setup");
-  Object.assign(state, { document: data, revision, since: recording_since, outdated: false });
-  render();
+  const [{ document: data, revision, recording_since, view_only: elsewhere }, octopus] = await Promise.all([request("/api/setup"), request("/api/octopus")]);
+  Object.assign(state, { document: data, revision, since: recording_since, outdated: false, octopus });
+  showPage();
   showViewOnly(elsewhere);
-  if (elsewhere) for (const field of $("form").querySelectorAll("input, select")) field.disabled = true;
 }
 
 // What is typed while the answer is on its way would be lost, so nothing can be. The button that was used is
@@ -372,7 +460,7 @@ async function busy(task, message) {
     explain(error);
   } finally {
     $("form").inert = false;
-    (state.dirty ? $("save") : $("pay")).focus({ preventScroll: true });
+    ($("form").hidden ? $("choose").elements.how[0] : state.dirty ? $("save") : $("pay")).focus({ preventScroll: true });
   }
 }
 
@@ -387,11 +475,12 @@ $("form").addEventListener("submit", (event) => {
         body: JSON.stringify({ document: data, revision: state.revision }),
       });
       Object.assign(state, { document: saved.document, revision: saved.revision });
+      if (!saved.document.tariff.length) state.typing = false; // as if there had never been any
     } catch (error) {
       state.outdated ||= error.status === 409; // saved somewhere else in the meantime
       throw error;
     }
-    render();
+    showPage();
   }, "Saved");
 });
 $("form").noValidate = true; // validity is checked after our own rules have run
@@ -423,6 +512,124 @@ $("changed").addEventListener("click", () => {
   field(node, "valid_from").focus();
 });
 addEventListener("beforeunload", (event) => { if (state.dirty) event.preventDefault(); });
+
+// ---- Prices from Octopus, for those who are with them
+const extraText = (extra) => (extra == null ? "" : ` ${extra || "No"} extra cheap half-hour${extra === 1 ? "" : "s"} so far.`);
+function showOctopus() {
+  const { connected, account, tariff, extra, checked_at: checked, error, view_only: elsewhere } = state.octopus;
+  const again = connected && error?.reconnect;
+  const day = checked && isoDay(new Date(checked * 1000));
+  const when = !day ? "" : day === isoDay(new Date()) ? `today at ${new Date(checked * 1000).toTimeString().slice(0, 5)}` : `on ${longDay(day)}`;
+  setText($("octopus-says"), !connected ? "If they are your supplier, your prices can fill themselves in."
+    : `${[tariff ?? "No electricity from them at the moment", account].filter(Boolean).join(", account ")}. Last looked up ${when}.${extraText(extra)}${error ? ` ${error.text}${again ? "" : " It tries again every hour."}` : ""}`);
+  $("octopus").toggleAttribute("data-bad", Boolean(error));
+  $("octopus-end").hidden = !connected || Boolean(elsewhere);
+  $("octopus-start").hidden = connected && !again || Boolean(elsewhere);
+  setText($("octopus-start"), again ? "Connect again" : "Connect Octopus");
+  $("octopus-means").hidden = !connected || Boolean(elsewhere);
+  $("octopus").hidden = !connected && !state.offered;
+}
+
+const post = (path, body = {}) => request(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const dialog = $("octopus-key");
+const input = field(dialog, "key");
+
+function step(name) {
+  dialog.dataset.step = name;
+  for (const part of dialog.querySelectorAll("[data-step]")) part.hidden = part.dataset.step !== name;
+  dialog.querySelector(".primary").textContent = name === "key" ? "Continue" : "Use these prices";
+  dialog.querySelector(".bad").textContent = "";
+}
+
+function showFound({ tariffs, replaced, notes }) {
+  const money = (price) => formatPrice(price, "GBP");
+  dialog.querySelector("dl").replaceChildren(...tariffs.toReversed().flatMap((t) => [
+    make("dt", {}, make("b", { textContent: t.name }), ` ${t.direction === "export" ? "for selling, " : ""}from ${longDay(t.valid_from)}${t.valid_to ? ` until ${longDay(t.valid_to)}` : ""}`),
+    make("dd", { textContent: [
+      ...(t.dynamic ? ["prices that change all the time"] : t.rate.map((r) => `${r.label} ${money(r.price_per_kwh)}${r.from ? ` (${r.from}–${r.to})` : ""}`)),
+      ...(t.direction === "import" ? [`standing charge ${money(t.standing_charge_per_day)} a day`] : [])].join(", ") }),
+  ]));
+  const first = tariffs.map((t) => t.valid_from).sort()[0];
+  setText($("octopus-replaces"), [...(replaced.length ? [`They replace the prices that are there now for the time from ${longDay(first)}: ${replaced.join(", ")}.`] : []),
+    ...(state.dirty ? ["What you typed and did not save is dropped."] : []), ...notes].join(" "));
+}
+
+let opening = 0; // an answer that comes after the dialog was closed is not for the next time
+function askForKey() {
+  opening++;
+  input.value = "";
+  step("key");
+  dialog.querySelector("form").removeAttribute("aria-busy");
+  for (const button of dialog.querySelectorAll("button")) button.disabled = false;
+  dialog.showModal();
+  input.focus();
+}
+$("octopus-start").addEventListener("click", askForKey);
+$("choose").addEventListener("change", choice);
+$("choose").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if ($("choose").elements.how.value === "octopus") return askForKey();
+  state.typing = true;
+  // What was typed before going back is still there
+  if (state.dirty) for (const [id, hidden] of [["choose", true], ["form", false]]) $(id).hidden = hidden;
+  else showPage();
+  $("back").hidden = false;
+  $("pay").focus();
+});
+$("back").addEventListener("click", () => {
+  state.typing = false;
+  for (const [id, hidden] of [["choose", false], ["form", true]]) $(id).hidden = hidden;
+  choice();
+  $("choose").elements.how.value ||= "form";
+  $("choose").querySelector(":checked").focus();
+});
+dialog.querySelector("[value='']").addEventListener("click", () => dialog.close());
+dialog.addEventListener("close", () => { input.value = ""; }); // it is not kept in the page
+dialog.querySelector("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.target;
+  const key = input.value.trim();
+  const asked = opening;
+  const buttons = dialog.querySelectorAll("button");
+  form.setAttribute("aria-busy", "true");
+  for (const button of buttons) button.disabled = true;
+  dialog.querySelector(".bad").textContent = "";
+  try {
+    if (dialog.dataset.step === "key") {
+      const found = await post("/api/octopus/look", { key });
+      if (!dialog.open || asked !== opening) return;
+      showFound(found);
+      step("found");
+    } else {
+      await post("/api/octopus/connect", { key });
+      dialog.close();
+      load().then(() => $("shown").focus({ preventScroll: true }), explain); // the button that was used is gone
+    }
+  } catch (error) {
+    if (asked === opening) dialog.querySelector(".bad").textContent = error.message;
+  } finally {
+    if (asked === opening) ready();
+  }
+  function ready() {
+    form.removeAttribute("aria-busy");
+    for (const button of buttons) button.disabled = false;
+    if (dialog.open) (dialog.dataset.step === "found" ? dialog.querySelector(".primary") : input).focus();
+  }
+});
+$("octopus-end").addEventListener("click", () => {
+  $("confirm").returnValue = "";
+  $("confirm").showModal();
+});
+$("confirm").addEventListener("close", async () => {
+  if ($("confirm").returnValue !== "yes") return;
+  try {
+    await post("/api/octopus/disconnect");
+    await load();
+    ($("form").hidden ? $("choose").elements.how[0] : $("pay")).focus({ preventScroll: true });
+  } catch (error) {
+    explain(error);
+  }
+});
 
 load().catch(explain);
 

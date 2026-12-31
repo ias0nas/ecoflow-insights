@@ -9,7 +9,7 @@ h3 { margin: 18px 0 8px; }
 fieldset { min-width: 0; padding: 0; border: 0; }
 
 label { display: block; font-size: 13px; color: var(--ink-2); }
-input:not([type="checkbox"]), select {
+input:not([type="checkbox"], [type="radio"]), select {
   display: block; width: 100%; height: 38px; margin-top: 4px; padding: 0 10px; font: inherit; font-size: 15px;
   color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 8px;
 }
@@ -45,6 +45,51 @@ input:user-invalid { border-color: var(--critical); }
 .base { max-width: 260px; margin-top: 16px; }
 .remove-tariff { margin-top: 20px; color: var(--critical); }
 
+/* The first time: one question, and only then what the answer means */
+#choose { max-width: 620px; margin: min(9vh, 90px) auto 0; padding: 26px 28px; }
+#choose legend { padding: 0; font-size: 19px; font-weight: 600; }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.options label { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border: 1px solid var(--axis); border-radius: 10px; font-size: 15px; color: var(--ink); cursor: pointer; transition: border-color 0.15s; }
+.options label:hover, .options label:has(:checked) { border-color: var(--ink); }
+.options label:has(:focus-visible) { outline: 2px solid var(--link); outline-offset: 2px; }
+.options input[type="radio"] { flex: none; width: 17px; height: 17px; margin: 0; padding: 0; accent-color: var(--ink); outline: none; }
+/* It only grows at the bottom, so nothing that is there moves */
+.next { display: grid; grid-template-rows: 0fr; margin: 0 -4px; opacity: 0; transition: grid-template-rows 0.2s ease-out, opacity 0.2s; }
+.next[data-open] { grid-template-rows: 1fr; opacity: 1; }
+.next > div { overflow: hidden; }
+.next p { min-height: 66px; padding: 18px 4px 0; color: var(--ink-2); }
+.next .actions { padding: 14px 4px 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .next, .options label { transition: none; }
+}
+
+/* Prices that are only to look at */
+#shown:focus { outline: none; }
+#shown .tariff h3 { margin: 0; font-size: 15px; }
+#shown .preview h3 { margin: 18px 0 8px; font-size: 13px; }
+#shown .tariff > .note { margin-top: 2px; }
+.figures { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 16px 0 4px; }
+.figures > div { min-width: 130px; }
+.figures dt { color: var(--ink-2); font-size: 13px; }
+.figures dd { margin: 2px 0 0; }
+.figures b { font-size: 22px; font-weight: 600; }
+#shown details { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+#shown summary { width: fit-content; color: var(--ink-2); font-size: 13px; cursor: pointer; }
+#shown details .tariff { margin-top: 14px; }
+
+/* The connection with Octopus */
+#octopus { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: var(--gap); }
+#octopus > div { flex: 1 1 300px; }
+#octopus .note { margin-top: 4px; }
+#octopus[data-bad] .note, .bad { color: var(--critical); }
+#octopus-key ol { margin: 0 0 12px; padding-left: 20px; font-size: 14px; }
+#octopus-key li + li { margin-top: 6px; }
+#octopus-key label + .note { margin-top: 12px; }
+#octopus-key dl { margin: 14px 0; font-size: 14px; }
+#octopus-key dd { margin: 2px 0 12px; color: var(--ink-2); }
+#octopus-key .bad { min-height: 21px; margin-top: 8px; }
+#octopus-key form[aria-busy] { cursor: progress; }
+
 /* What a day looks like */
 .preview .row { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: center; margin-bottom: 6px; font-size: 13px; color: var(--ink-2); }
 .strip { display: grid; gap: 2px; height: 30px; }
@@ -56,11 +101,11 @@ input:user-invalid { border-color: var(--critical); }
 .save { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 14px 0; background: var(--page); border-top: 1px solid var(--border); }
 .save p { margin-right: 4px; color: var(--ink-2); font-size: 13px; }
 .save button { height: 40px; }
+#back { margin-right: auto; }
 
-/* Only to look at, from another device */
-[data-view-only] :is(.save, .add, .remove, .remove-tariff, #changed) { display: none; }
-[data-view-only] :is(input:not([type="checkbox"]), select):disabled { opacity: 1; color: var(--ink-2); }
-
+@media (max-width: 700px) {
+  .options { grid-template-columns: 1fr; }
+}
 @container (max-width: 480px) {
   .period { position: relative; padding-top: 34px; }
   .period .remove { position: absolute; top: 2px; right: 4px; }

@@ -61,8 +61,8 @@ try {
     }
   }
 
-  await open("/prices.html", visible("#form"));
-  await part("prices", `[...document.querySelectorAll("main :is(h2, .period-of-use, label, .strip, button)")].filter((n) => n.checkVisibility({ visibilityProperty: true })).map((n) => {
+  await open("/prices.html", `["choose", "shown", "form"].some((id) => document.getElementById(id).checkVisibility())`);
+  await part("prices", `[...document.querySelectorAll("main :is(h2, .period-of-use, legend, label, .strip, button, #shown :is(h3, p, dt, dd))")].filter((n) => n.checkVisibility({ visibilityProperty: true })).map((n) => {
     const field = n.matches("label") && n.querySelector("input, select");
     if (!field) return n.getAttribute("aria-label") ?? n.innerText;
     return n.innerText.split("\\n")[0] + ": " + (field.type === "checkbox" ? field.checked : field.value);

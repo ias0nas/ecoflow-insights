@@ -4,13 +4,14 @@ import stat
 import threading
 import time
 from collections import Counter
+from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 
 import fake_google
 import pytest
 from fastapi.testclient import TestClient
 
-from ecoflow_insights import backup, cli, db, drive, logger
+from ecoflow_insights import backup, cli, db, drive, household, logger
 from ecoflow_insights.web import create_app
 
 NOW = 1_798_500_000  # 28 December 2026, 21:20 UTC
@@ -459,6 +460,21 @@ def test_looking_never_keeps_anyone_waiting(client, google, monkeypatch):
     go.set()
     wait(backups)
     assert backups._state["success_at"] and len(google.backups()) == 1
+
+
+@pytest.mark.parametrize("here, back", [(None, True), ([], True), (["mine"], False)])
+def test_prices_come_back_unless_there_are_others(tmp_path, here, back):
+    document = lambda *keys, currency="GBP": {"home": {"timezone": "Europe/London", "currency": currency}, "tariff": [
+        {"key": key, "direction": "import", "valid_from": f"202{n}-01-01", "valid_to": f"202{n}-12-31", "rate": [{"label": "all", "price_per_kwh": 0.2}]} for n, key in enumerate(keys)]}
+    old, new = tmp_path / "old.db", tmp_path / "new.db"
+    with closing(db.connect(old)) as conn:
+        household.save(conn, document("a", "b"))
+    with closing(db.connect(new)) as conn:
+        if here is not None:
+            household.save(conn, document(*here, currency="EUR"))
+    assert backup.bring_back_file(new, old) == (0, back)
+    found = household.document(db.connect(new))
+    assert [t["key"] for t in found["tariff"]] == (["a", "b"] if back else here) and found["home"]["currency"] == ("GBP" if back else "EUR")
 
 
 def test_totals_are_right_after_a_restore_that_stopped(client, google, monkeypatch):

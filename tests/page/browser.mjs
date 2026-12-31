@@ -6,7 +6,8 @@ const [, , chrome, url] = process.argv;
 const wrong = [];
 let where = "";
 const check = (ok, text) => { if (!ok) wrong.push(`${where}: ${text}`); };
-const browser = await openChrome(chrome, (text) => check(false, text));
+const expected = /\b409\b.*\/api\/octopus\/look/; // a wrong key, on purpose
+const browser = await openChrome(chrome, (text) => check(expected.test(text), text));
 const { run } = browser;
 const until = async (code, text) => check(await browser.until(code), text);
 async function click(query) {
@@ -61,6 +62,112 @@ async function newPrices() {
   check(old.rate.at(-1).price_per_kwh === 0.16 && now.rate.at(-1).price_per_kwh === 0.4, "a price ended up with the wrong dates");
 }
 
+// Prices that fill themselves in: with a wrong key, with the right one, and without it again
+async function fromOctopus() {
+  where = "prices from Octopus";
+  await open("/prices.html", "#octopus-start");
+  const type = (key) => run(`document.querySelector("#octopus-key [name=key]").value = ${JSON.stringify(key)}`);
+  const names = () => run("fetch('/api/setup').then((r) => r.json()).then(({ document: d }) => d.tariff.map((t) => t.name).join())");
+  const before = await names();
+  await click("#octopus-start");
+  await type("something else");
+  await click("#octopus-key .primary");
+  await until("/does not look like a key/.test(document.querySelector('#octopus-key .bad').textContent)", "a wrong key is not refused");
+  await type("sk_test_abcdefgh");
+  await click("#octopus-key .primary");
+  await until(visible("#octopus-key [data-step=found]"), "the prices are not shown first");
+  check(await run("document.activeElement === document.querySelector('#octopus-key .primary')"), "the keyboard does not go on with the prices that were found");
+  const found = await run("document.querySelector('#octopus-key dl').innerText.replaceAll(String.fromCharCode(160), ' ')");
+  check(/Intelligent Octopus Go from \d+ \w+ \d{4}\s+Night 8p \(23:30–05:30\), Day 30p, standing charge 50p a day/.test(found), `it found ${found}`);
+  check(await names() === before, "the prices were changed before anyone agreed");
+  await click("#octopus-key .primary");
+  await until("!document.getElementById('octopus-key').open && document.getElementById('shown').checkVisibility()", "the prices are not used");
+  check(!(await run("document.querySelector('#octopus-key [name=key]').value")), "the key is still in the page");
+  check(/^Intelligent Octopus Go, account A-1234ABCD\. Last looked up today at \d\d:\d\d\. No extra cheap half-hours so far\.$/.test(await run("document.getElementById('octopus-says').textContent")), "it does not say so");
+  await onlyToLookAt();
+  check(await run("[...document.querySelectorAll('main button')].filter((n) => n.checkVisibility()).map((n) => n.id).join()") === "octopus-end", "there is more to press than Disconnect");
+  const shown = await run("document.querySelector('#shown .tariff').innerText.replaceAll(String.fromCharCode(160), ' ')");
+  check(/^Intelligent Octopus Go\s+Current prices, from [\s\S]*Night\s+8p per kWh\s+23:30–05:30\s+Day\s+30p per kWh\s+at all other times\s+Standing charge\s+50p per day/.test(shown), `it shows ${shown}`);
+  check(/^\d+ earlier tariffs?$/.test(await run("document.querySelector('#shown summary').textContent")) && !(await run("document.querySelector('#shown details').open")), "earlier prices are not folded away");
+  await click("#octopus-end");
+  await click('#confirm [value=""]');
+  check(await run("fetch('/api/octopus').then((r) => r.json()).then(({ connected }) => connected)"), "Cancel did something");
+  await click("#octopus-end");
+  await click("#confirm [value=yes]");
+  await until(visible("#form"), "Disconnect does nothing");
+  await until("document.activeElement.id === 'pay'", "the keyboard is lost after disconnecting");
+  check(/Intelligent/.test(await names()) && await run("document.querySelectorAll('#import .tariff input:enabled').length > 5"), "the prices are gone, or cannot be changed now");
+  await run("{ const i = document.querySelector('#import [name=name]'); i.value = 'Changed'; i.dispatchEvent(new Event('input', { bubbles: true })); }");
+  check(await run("document.getElementById('octopus-start').disabled"), "it can be connected while something is not saved");
+  await click("#save");
+  await until("document.getElementById('saved').textContent === 'Saved'", "the prices cannot be saved");
+  check(/Changed/.test(await names()), `it saved ${await names()}`);
+}
+
+const onlyToLookAt = async () => check(await run("!document.getElementById('form').checkVisibility() && ![...document.querySelectorAll('main :is(input, select)')].some((n) => n.checkVisibility())"), "prices look as if they can be changed");
+
+// Without any prices there is a choice first
+async function choosing() {
+  where = "prices for the first time";
+  await open("/prices.html", "#form");
+  const saved = () => run("fetch('/api/setup').then((r) => r.json()).then(({ document: d }) => d.tariff.length)");
+  const before = await saved();
+  const removeAll = async () => { while (await run("document.querySelectorAll('#import .tariff').length > 0")) await click("#import .remove-tariff"); };
+  await removeAll();
+  check(await run(visible("#emptied")) && !(await run(visible("#changed"))), "it does not say what will happen");
+  await click("#undo");
+  check(await run("document.querySelectorAll('#import .tariff').length") === before && !(await run(visible("#emptied"))), "deleting is not undone");
+  await removeAll();
+  await click("#save");
+  await until(visible("#choose"), "after deleting everything there is no choice");
+  check(await saved() === 0, "the prices are still there");
+  check(await run("document.activeElement.name") === "how", "the keyboard is lost after deleting everything");
+  // An answer that comes after the dialog was closed and opened again
+  await run("document.querySelector('#choose [value=octopus]').click(); document.querySelector('#choose .primary').click(); document.querySelector('#octopus-key [name=key]').value = 'sk_test_abcdefgh'; document.querySelector('#octopus-key .primary').click(); document.getElementById('octopus-key').close(); document.querySelector('#choose .primary').click()");
+  await wait(1500);
+  check(await run("document.getElementById('octopus-key').dataset.step === 'key' && !document.querySelector('#octopus-key .primary').disabled"), "an old answer is shown");
+  await click('#octopus-key .actions [value=""]');
+  await run("document.getElementById('choose').reset(); document.getElementById('choose').dispatchEvent(new Event('change'))");
+  const place = () => run("JSON.stringify([...document.querySelectorAll('#choose legend, #choose label')].map((n) => n.getBoundingClientRect().toJSON()))");
+  const texts = () => run("[...document.querySelectorAll('#choose p')].filter((n) => n.checkVisibility() && n.closest('[data-open]')).map((n) => n.dataset.how).join()");
+  const at = await place();
+  check(!(await run(visible("#form"))) && !(await run(visible("#octopus"))), "there is more than the choice");
+  check(!(await run("document.querySelector('#choose :checked')")) && await texts() === "" && await run("document.getElementById('choose-next').inert"), "something is chosen or explained already");
+  for (const how of ["octopus", "form"]) {
+    await click(`#choose [value=${how}]`);
+    await wait(300);
+    check(await texts() === how, `with ${how} it explains ${await texts()}`);
+    check(await place() === at, "the choices move");
+  }
+  await click("#choose [value=octopus]");
+  await click("#choose .primary");
+  check(await run("document.getElementById('octopus-key').open"), "Octopus cannot be chosen");
+  await click('#octopus-key .actions [value=""]');
+  await click("#choose [value=form]");
+  await click("#choose .primary");
+  check(await run(visible("#form")) && !(await run(visible("#choose"))) && !(await run(visible("#octopus"))), "the form does not open");
+  await run("{ const i = document.querySelector('#import [name=name]'); i.value = 'Typed'; i.dispatchEvent(new Event('input', { bubbles: true })); }");
+  await click("#back");
+  check(await run(visible("#choose")) && !(await run(visible("#form"))) && await texts() === "form", "there is no way back");
+  await click("#choose .primary");
+  check(await run("document.querySelector('#import [name=name]').value") === "Typed", "going back loses what was typed");
+  await run("{ const i = document.querySelector('#import [name=base]'); i.value = '25'; i.dispatchEvent(new Event('input', { bubbles: true })); }");
+  await click("#save");
+  await until("document.getElementById('saved').textContent === 'Saved'", "the first prices are not saved");
+  check(!(await run(visible("#back"))) && await run(visible("#octopus")), "it still looks like the first time");
+  // Someone who only sells
+  await click("#exports");
+  await run("{ const i = document.querySelector('#export [name=base]'); i.value = '12'; i.dispatchEvent(new Event('input', { bubbles: true })); }");
+  await click("#import .remove-tariff");
+  for (const price of ["12", "13"]) {
+    await run(`{ const i = document.querySelector('#export [name=base]'); i.value = '${price}'; i.dispatchEvent(new Event('input', { bubbles: true })); }`);
+    await click("#save");
+    await until("document.getElementById('saved').textContent === 'Saved'", "selling prices alone are not saved");
+    check(await saved() === 1, "there is more than the selling price");
+  }
+  await open("/prices.html", "#form");
+}
+
 // Someone who says no gets nothing
 async function cancelling() {
   where = "backups with a connection";
@@ -87,6 +194,18 @@ async function cancelling() {
   await until(visible("#without"), "Disconnect does nothing");
 }
 
+// Prices for now, for later, for before, for the whole day and that change all the time, in the right order and words
+async function manyPrices() {
+  where = "many prices on another device";
+  await run("fetch('/test/many-prices')");
+  await open("/prices.html", "#shown");
+  const said = await run("[...document.querySelectorAll('#shown .tariff')].map((n) => n.textContent.replaceAll(String.fromCharCode(160), ' '))");
+  for (const [n, part] of [[0, /^NowCurrent prices, from .*Weekend.*all day, Sat, Sun.*How this looks/], [1, /^SoonFuture prices, from /], [2, /^LaterFuture prices, from /],
+    [3, /^WinterEarlier prices, from 1 March 2024 until 15 January 2025.*How this looks on 15 January 2025/], [4, /^ChangingEarlier prices, .*only fill any gaps\.Usual28p/]]) check(part.test(said[n]), `tariff ${n} says ${said[n]}`);
+  check(!/How this looks/.test(said[4]), "one day is drawn for prices that change all the time");
+  check(/There are no prices for today/.test(await run("document.querySelectorAll('#shown > section')[1].textContent")), "it does not say that nothing is paid for selling today");
+}
+
 // From another device everything can be seen, and nothing can be changed or looks as if it could
 async function visiting() {
   await run("fetch('/test/visitor')");
@@ -95,7 +214,8 @@ async function visiting() {
     where = `dashboard on another device at ${width}`;
     await open("/", "#totals dd");
     await click('[data-view="table"]');
-    for (const [path, ready] of [["/prices.html", "#form"], ["/backups.html", "#plan label"]]) {
+    if (width === 1600) await manyPrices();
+    for (const [path, ready] of [["/prices.html", "#shown"], ["/backups.html", "#plan label"]]) {
       where = `${path} on another device at ${width}`;
       await open(path, ready);
       const told = await run("document.getElementById('view-only').innerText");
@@ -176,6 +296,8 @@ try {
     await click('#plan input[value="balanced"]');
     await explanations(width);
   }
+  await fromOctopus();
+  await choosing();
   await cancelling();
   await visiting();
 } catch (error) {

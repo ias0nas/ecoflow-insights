@@ -11,17 +11,18 @@ import subprocess
 import threading
 import time
 from contextlib import contextmanager
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 import fake_google
+import fake_octopus
 import pytest
 import situations
 import uvicorn
 
-from ecoflow_insights import backup, db, drive, history, household, logger, web
+from ecoflow_insights import backup, db, drive, history, household, logger, octopus, web
 
 PAGE = Path(__file__).parent / "page"
 CHROMES = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser",
@@ -128,6 +129,11 @@ def test_in_a_browser(tmp_path, monkeypatch):
     google = fake_google.start()
     monkeypatch.setattr(drive, "URLS", google.urls)
     monkeypatch.setattr(drive, "CLIENT_ID", "client")
+    supplier = fake_octopus.start()
+    monkeypatch.setattr(octopus, "URL", supplier.url)
+    supplier.sell("IOG-1", "Intelligent Octopus Go", "between 23:30 - 05:30 every night", day_unit_rates=[fake_octopus.rate(30, "2026-01-01T00:00:00Z")],
+                  night_unit_rates=[fake_octopus.rate(8, "2026-01-01T00:00:00Z")], standing_charges=[fake_octopus.rate(50, "2026-01-01T00:00:00Z")])
+    supplier.agree(("IOG-1", "2026-06-01T00:00:00Z", None))
     path = tmp_path / "x.db"
     conn = db.connect(path)
     device = record_two_days(conn, int(time.time()))
@@ -153,6 +159,21 @@ def test_in_a_browser(tmp_path, monkeypatch):
             monkeypatch.setattr(web, "is_here", lambda request: False)
             monkeypatch.setattr(web.discovery, "computer", lambda: "attic")
             return web.JSONResponse({})
+        if request.url.path == "/test/many-prices":
+            writer = db.connect(path)
+            today = datetime.now().date()
+            soon, later = (today + timedelta(days=n) for n in (40, 80))
+            day = lambda moment: (moment - timedelta(days=1)).isoformat()
+            tariff = lambda name, start, end, *rates, **more: {"key": name.lower(), "name": name, "direction": "import", "valid_from": start, **({"valid_to": end} if end else {}), "rate": list(rates), **more}
+            usual = {"label": "Usual", "price_per_kwh": 0.28}
+            household.save(writer, {**household.document(writer), "tariff": [
+                tariff("Later", later.isoformat(), None, usual), tariff("Soon", soon.isoformat(), day(later), usual),
+                tariff("Now", "2025-01-16", day(soon), {"label": "Weekend", "price_per_kwh": 0.2, "from": "00:00", "to": "24:00", "days": ["sat", "sun"]}, usual),
+                tariff("Winter", "2024-03-01", "2025-01-15", {"label": "Cold", "price_per_kwh": 0.4, "season_from": "11-01", "season_to": "02-28"}, usual),
+                tariff("Changing", "2023-01-01", "2024-02-29", usual, dynamic=True),
+                {**tariff("Sold", "2023-01-01", "2024-01-01", usual), "direction": "export"}]}, replace=True)
+            writer.close()
+            return web.JSONResponse({})
         if request.url.path == "/test/requests":
             return web.JSONResponse([path for _, path in google.log])
         return await call_next(request)
@@ -177,6 +198,7 @@ def test_in_a_browser(tmp_path, monkeypatch):
         stop.set()
         recording.join()
         conn.close()
-        google.shutdown()
-        google.server_close()
+        for server in google, supplier:
+            server.shutdown()
+            server.server_close()
     assert done.returncode == 0, done.stdout + done.stderr

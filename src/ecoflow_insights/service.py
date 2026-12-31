@@ -226,7 +226,7 @@ def uninstall(on, database, app):
         on.remove(name)
     if app and Path(app).expanduser().resolve() == Path(sys.prefix).resolve():
         shutil.rmtree(sys.prefix)
-    print(f"Removed. Your recordings are still in {Path(database).expanduser().parent}, and so is the connection to "
-          "Google Drive if you made one.")
+    print(f"Removed. Your recordings are still in {Path(database).expanduser().parent}, and so are the connections to "
+          "Google Drive and Octopus if you made them.")
     if stays := on.leftover():
         print(stays)

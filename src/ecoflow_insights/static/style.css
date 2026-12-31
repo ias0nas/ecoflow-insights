@@ -205,6 +205,12 @@ dialog h3 { margin-bottom: 6px; font-size: 14px; }
 dialog p { color: var(--ink-2); font-size: 14px; }
 dialog p + p, dialog p + .key { margin-top: 8px; }
 dialog .close { position: absolute; top: 14px; right: 14px; color: var(--ink-2); }
+/* One that asks something: what to do is at the bottom right */
+.actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: auto; padding-top: 14px; }
+dialog > form { padding: 20px 24px; }
+dialog > form h2 { padding: 0; margin-bottom: 10px; }
+#confirm { width: min(460px, calc(100vw - 32px)); }
+#confirm p { min-height: 60px; }
 .key { display: grid; gap: 8px; padding: 0; list-style: none; font-size: 14px; color: var(--ink-2); }
 .key b { display: block; color: var(--ink); font-weight: 600; }
 .key li { position: relative; padding-left: 24px; }

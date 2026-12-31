@@ -236,19 +236,10 @@ Day	Home use	Battery to home	Grid to home	Into battery	Out of battery	Lowest cha
 Today so far	3.86 kWh	2.43 kWh	1.43 kWh	4.84 kWh	2.43 kWh	12%	100%	96.7%
 Tue 15 Dec	0.88 kWh	0.76 kWh	0.12 kWh	0.60 kWh	0.76 kWh	1%	20%	16.7%
 == prices
-Basics
-Currency:
-Timezone: Europe/London
-What you pay
-Started on: 2026-12-16
-Standing charge per day:
-Tariff name (optional):
-Add cheap or peak hours
-Price at all other times:
-Selling to the grid
-I am paid for electricity I send to the grid: false
-Undo changes
-Save
+How do you want to add your electricity prices?
+I’m with Octopus Energy: octopus
+I’ll enter them myself: form
+Continue
 == backups
 Google Drive
 Not connected

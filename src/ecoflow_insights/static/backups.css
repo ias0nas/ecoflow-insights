@@ -17,7 +17,6 @@
 .free { --key: var(--grid); }
 
 /* What it is doing has its own room beside the buttons, so that nothing moves */
-.actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: auto; padding-top: 14px; }
 #doing { flex: 1; min-width: 0; min-height: 38px; align-content: center; font-size: 13px; line-height: 1.3; color: var(--ink-2); }
 #doing[data-bad] { color: var(--critical); }
 progress { appearance: none; display: block; width: 100%; max-width: 260px; height: 4px; margin-top: 5px; border: 0; border-radius: 2px; background: var(--grid); overflow: hidden; }
@@ -67,10 +66,6 @@ td button.text { height: 30px; }
 [data-view-only] :is(#run, #connect, #disconnect, #list tr > :last-child) { display: none; }
 [data-view-only] .plans label { cursor: default; }
 
-#confirm { width: min(460px, calc(100vw - 32px)); }
-#confirm form { padding: 20px 24px; }
-#confirm h2 { padding: 0; margin-bottom: 10px; }
-#confirm p { min-height: 60px; }
 
 @container (max-width: 640px) {
   .plans > * { column-gap: 12px; padding: 0 12px; }

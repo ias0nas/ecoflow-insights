@@ -8,7 +8,7 @@ And where it all went, over a day, a week or longer:
 
 <img src="docs/flow-dark.png" alt="A week as a flow: from the grid at the cheap and the higher rate, through the battery or straight to the home, with what the battery lost on the way. The readings are made up.">
 
-- **Local.** It talks to the battery over your home network. It needs no EcoFlow account, API key or cloud. Backups in your own Google Drive are optional.
+- **Local.** It talks to the battery over your home network. It needs no EcoFlow account, API key or cloud. Backups in your own Google Drive and prices from Octopus Energy are optional.
 - **Read-only.** It only ever sends Modbus "read" requests, so it cannot change your battery's settings.
 - **Yours.** Your prices, currency and timezone are data you enter, and nothing about your home is in the code.
 
@@ -83,6 +83,12 @@ The run-out time assumes that you keep using as much as in the last 30 minutes, 
 
 Enter them under **Electricity prices** in the dashboard. When they change, choose **My prices have changed** instead of editing the old ones, so past days keep the price you paid at the time.
 
+**With Octopus Energy** (Great Britain), choose **I'm with Octopus Energy** the first time, or **Connect Octopus** if there are prices already, and paste your API key. Your tariff, its prices and the standing charge are then filled in, and looked up again once a day. While you are connected, prices are only shown and cannot be changed, on the page or with a file. **Disconnect** to do that. Tariffs that ended before your recording began are left out. What you entered for the time before stays. Some things to know:
+
+- It works for tariffs with one price, with set hours and with prices that change all the time, such as Go, Flexible, Cosy, Agile and Tracker. For Economy 7 you have to enter the prices yourself, because Octopus does not say when the night begins for your meter.
+- With Intelligent Octopus Go, your home also gets the night price for every half-hour in which Octopus charges your car at another time. The app takes over which ones Octopus really billed that way, so a boost and the six hours a day are taken into account. They are known a day later: until then such a half-hour is shown at the day price. Octopus does not have this list for older versions of the tariff, and the app goes back 200 days at most.
+- The key is in `~/.ecoflow-insights/insights-octopus.json`, which only your user account can read, and is never part of a backup. Treat it like a password. The app only uses it to read which tariffs you have, and which half-hours were billed at the night price. Disconnecting deletes it, and the prices stay.
+
 You can also keep everything in a file, which is needed for dynamic prices and for what your equipment cost:
 
 ```sh
@@ -114,11 +120,11 @@ A gap in your recording cannot be filled in later, so keep a copy somewhere else
 
 Every backup is the whole recording with your prices, checked before it is sent and after it arrived. Only then are older ones removed that you no longer need. If there are several from one day, only the newest stays. If a backup fails, nothing is removed. You can also delete backups in Google Drive yourself. If your recording ever has fewer readings than its last backup, new ones go to another folder and those from before stay.
 
-**Restore** adds the readings of a backup that are missing here, and changes nothing else. On another computer, install this first and connect the same Google account: its backups are in the list. You can also download a file from your Drive and run `~/.ecoflow-insights/app/bin/ecoflow-insights restore FILE`.
+**Restore** adds the readings of a backup that are missing here, and changes none that are there. If you have no electricity prices here, those of the backup come back too, with their currency and time zone. On another computer, install this first and connect the same Google account: its backups are in the list. You can also download a file from your Drive and run `~/.ecoflow-insights/app/bin/ecoflow-insights restore FILE`.
 
 The app asks Google for access to the files it makes itself, not to the rest of your Drive. The key to that is in `~/.ecoflow-insights/insights-backup.json`, which only your user account can read, and is never part of a backup. The backups themselves are not encrypted, so do not share their folder. Before you uninstall, choose **Disconnect** if you want that key to be gone: like your recordings, the file stays.
 
-If the page says that older readings are damaged, new readings are still saved, but there are no more backups. To repair it, run `./uninstall.sh`, rename `insights.db` in `~/.ecoflow-insights` together with `insights.db-wal` if it is there, run `./install.sh` (with the same `--db` as before, if you chose one), and restore the newest backup from before the damage.
+If the page says that older readings are damaged, new readings are still saved, but there are no more backups. To repair it, choose **Disconnect** under **Electricity prices** if you use Octopus, run `./uninstall.sh`, rename `insights.db` in `~/.ecoflow-insights` together with `insights.db-wal` if it is there, run `./install.sh` (with the same `--db` as before, if you chose one), and restore the newest backup from before the damage. Connect Octopus again after that.
 
 <details>
 <summary>If you publish your own version</summary>
@@ -149,7 +155,7 @@ ssh -L 8420:localhost:8420 pi@raspberrypi.local
 
 Only one computer can record at a time, so stop the old one first. Do this before you enter your prices on the new one, because then they come along.
 
-1. On the old computer, choose **Disconnect** under **Backups** if you use those, and run `./uninstall.sh`. Keep its recordings until step 4 has worked.
+1. On the old computer, choose **Disconnect** under **Backups** and **Electricity prices** if you use Google Drive or Octopus, and run `./uninstall.sh`. Keep its recordings until step 4 has worked.
 2. On the new computer, run `./install.sh`.
 3. Copy `insights.db` from the old computer to the new one, for example to Downloads. It is in `~/.ecoflow-insights`, which is a hidden folder (in the Finder of a Mac, press Cmd+Shift+. to see it), or where you put it with `--db`. Do not copy it into that folder on the new computer: it would get mixed up with the recording that is already there.
 4. On the new computer, add it to the new recording and then restart the dashboard:
@@ -231,7 +237,7 @@ If the file is ever damaged, the logger keeps it as `insights-damaged-DATE.db` a
 
 The dashboard has no password. Everyone on your home network can see it, including your history. That is the network the computer is on, so this is meant for one that stays at home, not for a laptop you take along. Only programs and people on the computer itself can change something. Other websites can do neither. Visitors from the internet are refused, but do not make its port reachable from there, and do not put another web server such as nginx in front of it: everyone would then seem to be on the computer itself.
 
-Nothing leaves your home unless you connect Google Drive for backups.
+Nothing leaves your home unless you connect Google Drive for backups. If you connect Octopus Energy, the app asks them for your tariffs and extra cheap half-hours with your key. They get none of your readings.
 
 The database shows when people are home, and contains your battery's serial number. Do not share it publicly. Databases and `my-home.toml` are ignored by git, and `probe` hides most of the serial, unless it has to ask which of several batteries you mean.
 
@@ -268,4 +274,4 @@ It comes with copies of:
 
 The name beside the logo uses letter shapes of [Poppins](https://github.com/itfoundry/Poppins). The list of what the battery can report comes from EcoFlow's [Local API guide](https://developer.ecoflow.com/local-api/).
 
-EcoFlow is a trademark of its owner. This project is not made, supported or endorsed by EcoFlow, and only uses the name to say which batteries it works with.
+EcoFlow, Google Drive and Octopus Energy are trademarks of their owners. This project is not made, supported or endorsed by any of them, and only uses the names to say what it works with.

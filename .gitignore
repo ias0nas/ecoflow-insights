@@ -12,6 +12,7 @@ dist/
 *.db.lock
 *.db.swap
 *.db.xz
-*-backup.json
+*-backup.json*
+*-octopus.json*
 /my-home.toml
 .env
