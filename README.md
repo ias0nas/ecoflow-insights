@@ -72,14 +72,15 @@ The top shows how full the battery is, when it will run out or be full, and whet
 
 - **Where your electricity came from**: battery, solar and grid, for one day, 7, 30 or 90 days, or since you started recording. Choose a day to open it.
 - **How much the battery covered**, as a share of what your home used outside the cheap rate, without what came straight from solar. The rest was bought at a higher price, so the closer to 100%, the better.
+- **How long the battery was empty** while your home bought at a higher price. For several days, that is the average of the days that were recorded completely.
 - **Where it went**, with the second of the three small buttons: how much went through the battery, what was lost on the way and what is kept for later. The third shows everything as a table.
 - **What it cost**, in the same place, if you have entered your prices: the button with your currency shows money instead of energy, with the standing charge in the total.
 - **What the battery saved**, next to the cost: what the same home use would have cost without it, minus what you paid. Everything lost on the way in and out is included, and so is what selling solar power would have brought in. Power still in the battery counts at what it cost to charge, so a day begins with hardly any loss. Charging that was not recorded is taken off as well, as far as the battery's charge shows it.
-- **Battery charge**, continued to the time it is expected to run out. For several days, how it went up and down.
+- **Battery charge**, continued to the time it is expected to run out. For several days, how it went up and down, and for longer times how many hours a day it was empty.
 
 Orange is grid power your home used at a higher price. Blue is grid power you probably wanted: used at the day's lowest price, or stored in the battery.
 
-The run-out time assumes that you keep using as much as in the last 30 minutes, so it moves when that changes. A second estimate assumes a typical day instead: your home use at each time of day, averaged over up to the last seven days. It appears once the hours it needs have been recorded on an earlier day. Both include the energy the battery itself loses, and the second also respects the battery's output limit, which is worked out from the recording. If a backup reserve is set, the battery is expected to stop there, unless it has recently gone below it. The "i" on each card explains its figures.
+The run-out time assumes that you keep using as much as in the last 30 minutes, so it moves when that changes. A second estimate assumes a typical day instead: your home use at each time of day, averaged over up to the last seven days. It appears once the hours it needs have been recorded on an earlier day. Both include the energy the battery itself loses, and the second also respects the battery's output limit, which is worked out from the recording. If a backup reserve is set, the battery is expected to stop there, unless it has recently gone below it. The "i" on each card explains its figures. After a week of recording, a hint points at the small buttons if you have not seen everything they can show together. It comes once in each browser.
 
 ## Payback
 

@@ -10,11 +10,12 @@
 #result h2:focus { outline: none; }
 
 #figures > * { flex-grow: 1; max-width: none; }
-@container (max-width: 400px) {
-  #figures .legend { white-space: normal; }
+@container (min-width: 790px) and (max-width: 1080px) { /* side by side, or the last figure would be on a row of its own */
+  #figures { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); }
+  #figures > div { grid-column: auto; min-width: 0; }
 }
-@container (max-width: 300px) {
-  #figures dt { white-space: normal; } /* only on the very smallest phones */
+@container (max-width: 1080px) {
+  #figures dt, #figures .legend { white-space: normal; } /* a long one takes a second line */
 }
 
 /* How much of the cost is there already: measured, and estimated */

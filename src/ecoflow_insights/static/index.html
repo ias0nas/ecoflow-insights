@@ -98,6 +98,14 @@
           </div>
           <span class="info"><button data-about="about-day" aria-label="About these charts" aria-haspopup="dialog">i</button></span>
         </div>
+        <div id="hint" role="status">
+          <div hidden>
+            <strong>There is more to see here</strong>
+            <p></p>
+            <p></p>
+            <button>Got it</button>
+          </div>
+        </div>
       </div>
       <dl class="figures" id="totals"></dl>
       <div id="charts">
@@ -115,7 +123,7 @@
             <span class="legend" id="expected" hidden><span class="dashed">Expected</span></span>
           </figcaption>
           <div class="chart" id="soc" aria-label="Battery charge through the day. Use the left and right arrow keys to read it, with Shift for an hour at a time. The table view has the same figures."></div>
-          <div class="chart" id="soc-days" hidden aria-label="Battery charge over several days. Use the left and right arrow keys to read the lowest and highest of each day, and Enter to open a bar. The table view has the same figures."></div>
+          <div class="chart" id="soc-days" hidden aria-label="Battery charge over several days. Use the left and right arrow keys to read each bar or day, and Enter to open it. The table view has the same figures."></div>
         </figure>
         <figure class="instead" data-for="flow" hidden>
           <figcaption><strong id="flow-title"></strong><span class="note" id="flow-note"></span></figcaption>
@@ -242,11 +250,16 @@
     </section>
     <section data-in="charts">
       <h3>Battery charge</h3>
-      <p>The line shows how the battery filled and emptied. If there is no room for that, bars run from the lowest to the highest charge. For a week or month, that is the average of each day’s low and high.</p>
+      <p>The line shows how the battery filled and emptied. If there is no room for that, bars show how many hours a day it was empty.</p>
+    </section>
+    <section>
+      <h3>Empty</h3>
+      <p>How long the battery was used up, or down to its backup reserve, while your home had to buy from the grid<span data-varies> at a higher price</span>. <span data-varies>The cheap rate is left out. </span>An average only counts days that are over and were recorded completely.</p>
+      <p>This says how long, not how much. Four hours at night can need less than one busy hour, so more empty hours alone do not mean that a bigger battery pays off.</p>
     </section>
     <section>
       <h3>Recording</h3>
-      <p data-in="charts">Days with a shaded background were not recorded completely, so the real figures are higher.</p>
+      <p data-in="charts">Days with a shaded background were not recorded completely, so the real totals are higher.</p>
       <p>The split is calculated from the battery’s own readings.</p>
       <p id="about-start"></p>
     </section>

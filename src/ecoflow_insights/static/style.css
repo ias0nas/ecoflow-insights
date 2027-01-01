@@ -115,11 +115,15 @@ nav a[aria-current] { background: var(--grid); color: var(--ink); font-weight: 6
 @media (min-width: 1400px) and (prefers-reduced-motion: no-preference) {
   body { transition: grid-template-columns 0.2s ease; }
 }
-@media (max-width: 620px) {
-  header { flex-wrap: wrap; gap: 4px 10px; }
+@media (max-width: 920px) {
+  header { flex-wrap: wrap; } /* if there is something to say about the recording, and no room for it beside the menu */
+}
+/* Both of these begin a little before the menu gets too wide, as a scroll bar can take some of the width */
+@media (max-width: 720px) {
+  header { gap: 4px 10px; }
   .name { display: none; } /* its sign is enough, and the name is still read out */
 }
-@media (max-width: 470px) {
+@media (max-width: 580px) {
   nav { flex-wrap: wrap; gap: 2px; }
   nav a { padding: 7px; font-size: 13px; }
   nav .symbol { display: none; }
@@ -164,17 +168,18 @@ button.primary:hover:not(:disabled) { background: var(--ink); opacity: 0.85; }
 .choice { display: flex; gap: 8px; }
 .choice button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
 .views { display: flex; gap: 2px; }
-.views button { display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 6px; font-size: 15px; font-weight: 600; line-height: 1; color: var(--ink-2); }
+.views button { display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 6px; border-radius: 7px; font-size: 19px; font-weight: 600; line-height: 1; color: var(--ink-2); }
 .views button[aria-pressed="true"] { background: var(--grid); color: var(--ink); }
+.views .symbol { width: 20px; height: 20px; }
 .info { display: flex; }
-.info button { position: relative; min-width: 22px; width: 22px; height: 22px; padding: 0; border: 1.5px solid var(--axis); border-radius: 50%; color: var(--ink-2); font-size: 13px; font-weight: 600; line-height: 1; }
+.info button { position: relative; min-width: 24px; width: 24px; height: 24px; padding: 0; border: 1.5px solid var(--axis); border-radius: 50%; color: var(--ink-2); font-size: 14px; font-weight: 600; line-height: 1; }
 .info button::after { content: ""; position: absolute; inset: -10px; } /* easier to hit */
 .info button:hover { border-color: var(--ink-2); color: var(--ink); }
 /* In a narrow card the small buttons go below the title, and only the explanation stays beside it */
-@container (max-width: 580px) {
+@container (max-width: 600px) {
   .title:has(.views) .tools { --between: 21px; display: contents; }
-  .title:has(.views) > :first-child { flex: 1 1 calc(100% - 30px); } /* leaves room for the explanation's button */
-  .title:has(.views) .info { order: 1; align-self: start; margin-top: 7px; }
+  .title:has(.views) > :first-child { flex: 1 1 calc(100% - 32px); } /* leaves room for the explanation's button */
+  .title:has(.views) .info { order: 1; align-self: start; margin-top: 6px; }
   .title:has(.views) .info::before { display: none; }
   .title:has(.views) .views { order: 2; }
   .title:has(.views) .views + .views { margin: 0 auto 0 13px; }

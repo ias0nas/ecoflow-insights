@@ -1,10 +1,11 @@
 import { ChargeChart, ChargeDaysChart, DaysChart, FlowChart, Ring, SourceChart } from "./charts.js";
 import { Clock } from "./clock.js";
 import { $, dateText, openExplanations, request, setText, shift, showStatus } from "./common.js";
-import { bars, batteryShare, together } from "./days.js";
+import { bars, batteryShare, emptyADay, emptyOn, howLong, SHORT, together } from "./days.js";
 import { fit, legend, setKey, tiles } from "./figures.js";
 import { costFlow, energyFlow } from "./flow.js";
 import { axisKwh, axisWatts, kwh, lacking, number, percent, roughly, SPACE, watts, whole } from "./format.js";
+import { makeHint } from "./hint.js";
 import { BOUGHT, flows, heading, IDLE, parts, problems, SOME, Steady } from "./live.js";
 import { currencySymbol, formatPrice, pricing, savedParts, savedShare } from "./money.js";
 import { ahead, estimate, expected, outlook } from "./outlook.js";
@@ -242,12 +243,17 @@ function showTotals(days, data) {
     return;
   }
   const share = batteryShare({ ...sum, flows, recorded_seconds, elapsed_seconds }, data);
+  const average = days.length > 1;
+  const empty = average ? emptyADay(days, { today: now.today, first: firstDay(), cheap: data.cheap_rate }) : emptyOn(days[0], data.cheap_rate);
+  const emptied = ["battery empty" + (average ? " a day" : ""), empty.seconds == null ? "–" : empty.seconds ? howLong(empty.seconds) : `0${SPACE}min`,
+    [empty.why ?? (empty.partly ? "or longer, as some time is missing" : data.cheap_rate && "outside the cheap rate")].filter(Boolean).map((name) => ({ name }))];
   const of = data.has_solar ? `use left after solar${data.cheap_rate ? " and cheap rate" : ""}` : `home use${data.cheap_rate ? " outside the cheap rate" : ""}`;
   tiles($("totals"), [
     ["bought from the grid", kwh(flows.grid_import), home.map(({ name, key, color }) => ({ name: `${kwh(flows[key])} ${name}`, color }))],
     ["used at home", kwh(flows.home)],
     ["put into the battery", kwh(flows.battery_charge)],
     ["supplied by the battery", kwh(flows.battery_supply), share ? [{ name: `${share} of ${of}` }] : []],
+    emptied,
     ...(data.has_solar ? [["produced by solar", kwh(flows.solar)]] : []),
     // A little always slips out when something switches off. That adds up over the days, but is not worth a figure.
     ...(data.has_solar || flows.grid_export >= Math.max(0.05, 0.02 * flows.grid_import) ? [["sent to the grid", kwh(flows.grid_export)]] : []),
@@ -286,6 +292,7 @@ function showUnit(data) {
   for (const node of document.querySelectorAll("dialog :is([data-mode], [data-in], [data-varies], [data-sun], [data-exports])")) {
     node.hidden = !Object.keys(node.dataset).every((name) => shown[name](node));
   }
+  hint.update(`${money ? "money" : "energy"} ${state.view}`, { money: Boolean(currency || state.now.price), cost: Boolean(currency), days: daysFrom(firstDay(), state.now.today) - 1 });
   setText($("about-start"), `Recording started on ${dateText(firstDay(), { day: "numeric", month: "long", year: "numeric" })}.`);
 }
 
@@ -361,7 +368,7 @@ function showSeveral() {
   const { days } = several;
   const first = days[0].day;
   const money = inMoney(several);
-  const list = bars(days, { today: now.today, first: firstDay() }).map((bar) => ({ ...bar, size: money ? money.price(bar) : bar.flows.home ?? 0 }));
+  const list = bars(days, { today: now.today, first: firstDay(), cheap: several.cheap_rate }).map((bar) => ({ ...bar, size: money ? money.price(bar) : bar.flows.home ?? 0 }));
   const each = list.some(({ length }) => length > 1);
   power.showHeading(first);
   showCharts(false);
@@ -385,7 +392,7 @@ function showSeveral() {
   legend($("legend"), split);
   charts.sourceDays.show({ days: list, stacks: split, axis: money?.axis ?? axisKwh, unit: money?.unit,
     total: (bar) => (bar.before || !bar.recorded_seconds ? "" : money ? money.total(bar) : number(bar.size, 1)) });
-  charts.socDays.show({ days: list, stacks: [], axis: axisKwh, total: () => "" });
+  charts.socDays.show({ days: list, stacks: [], axis: axisKwh, total: () => "", never: neverEmpty(list, each && emptyADay(since, { today: now.today, first: firstDay(), cheap: several.cheap_rate })) });
   const amount = (bar, value) => (money ? money.format(value) : kwh(value));
   const columns = [
     ...(money ? [["Total", money.total]] : [["Home use", (bar) => kwh(bar.size)]]),
@@ -396,10 +403,25 @@ function showSeveral() {
     ] : [
       ["Into battery", (bar) => kwh(bar.flows.battery_charge)], ["Out of battery", (bar) => kwh(bar.flows.battery_supply)],
       ["Lowest charge", (bar) => whole(bar.low)], ["Highest charge", (bar) => whole(bar.high)],
+      [each ? "Empty a day" : "Empty", ({ empty }) => (empty.seconds == null ? "–" : (empty.partly && empty.seconds ? "at least " : "") + howLong(empty.seconds))],
     ]),
   ];
   table($("table"), [each ? "Days" : "Day", ...columns.map(([name]) => name), "Recorded"],
     list.filter((bar) => !bar.before).reverse().map((bar) => [bar.short, ...columns.map(([, value]) => value(bar)), percent(bar.share)]));
+}
+
+// What the chart of the empty hours says if there is nothing to draw. average: that of all days, if the bars are averages too.
+function neverEmpty(list, average) {
+  const shown = list.filter(({ before }) => !before);
+  const past = shown.filter(({ last, recorded_seconds: recorded }) => last < state.now.today && recorded);
+  // Today so far is not enough to say "never" if nothing is known about the days before it
+  const known = shown.filter(({ empty, last }) => empty.seconds != null && (average || last < state.now.today || empty.seconds >= SHORT || !past.length || past.some((bar) => bar.empty.seconds != null)));
+  const most = Math.max(0, ...known.map(({ empty }) => empty.seconds));
+  if (most >= SHORT) return "";
+  if (!known.length) return `Not known, because ${(average || (past.at(-1) ?? shown.at(-1))?.empty)?.why ?? "nothing was recorded"}`;
+  if (most) return "Hardly ever empty: under 5 minutes a day";
+  if (!average) return shown.some(({ incomplete, empty }) => incomplete || empty.why) ? "Never empty, as far as it is known" : "The battery was never empty";
+  return `Never empty on ${average.days === 1 ? "the only complete day" : `${average.days} complete days`}`;
 }
 
 const PARTIAL = "The first and last bars can cover less time than the others.";
@@ -424,7 +446,14 @@ const describeDays = describeBar((bar) => {
     ...(bar.unpriced_kwh > 0.005 ? [{ color: "axis", value: kwh(bar.unpriced_kwh), text: "price not known" }] : []),
     { value: money.saved(bar), text: ["saved by the battery", savedShare(bar, state.several, money)].filter(Boolean).join(", ") }];
 });
-const describeLevels = describeBar((bar) => [{ color: "battery-area", value: whole(bar.high), text: "highest" }, { color: "battery-area", value: whole(bar.low), text: "lowest" }]);
+const describeLevels = describeBar((bar) => {
+  const { empty, high, low, length } = bar;
+  const average = empty.days != null;
+  return [
+    { color: "critical", value: empty.seconds == null ? "–" : howLong(empty.seconds),
+      text: empty.why ? `empty (${empty.why})` : `empty${average && empty.seconds ? " a day" : ""}${empty.partly && empty.seconds ? ", or longer" : ""}${average && empty.days < length ? `, from ${empty.days} complete ${empty.days === 1 ? "day" : "days"}` : ""}` },
+    { color: "battery-area", value: whole(high), text: "highest" }, { color: "battery-area", value: whole(low), text: "lowest" }];
+});
 
 function describeSources(index) {
   const { slots, split, all, rate } = state.slots;
@@ -492,9 +521,13 @@ const charts = {
   sourceDays: new DaysChart($("sources-days"), { describe: describeDays, onOpen: (i) => power.openBar(state.bars.list[i]) }),
   flow: new FlowChart($("flow"), { describe: (i) => charts.flow.data.nodes[i]?.about }),
   socDays: new ChargeDaysChart($("soc-days"), { describe: describeLevels,
-    onShape: (line) => setText($("soc-title"), line ? "Battery charge" : `Battery charge, ${state.bars.list.some(({ length }) => length > 1) ? "average daily low to high" : "lowest to highest"}`),
+    onShape: (line) => {
+      setText($("soc-title"), line ? "Battery charge" : `Hours a day the battery was empty${state.several.cheap_rate ? ", outside the cheap rate" : ""}`);
+      $("soc-days").setAttribute("aria-label", `${line ? "Battery charge over several days" : "Hours a day the battery was empty"}. Use the left and right arrow keys to read each bar or day, and Enter to open it. The table view has the same figures.`);
+    },
     onOpen: (i) => power.openBar(state.bars.list[i]) }),
 };
+const hint = makeHint();
 const power = new Period($("history"), {
   charts: ["sources", "soc", "sourceDays", "socDays", "flow"],
   path: (end, span) => (span === 1 ? `/api/day/${end}` : `/api/days?count=${howMany(span)}&end=${end}`),

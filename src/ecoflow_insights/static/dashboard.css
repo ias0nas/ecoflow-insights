@@ -38,12 +38,31 @@
 /* One day, or several: everything about them is on one card, divided by lines */
 /* Only when another day is opened, and only if it takes long enough to notice */
 .loading { opacity: 0.55; transition: opacity 0.1s 0.2s; }
-#history .title { margin-bottom: 10px; }
+#history .title { position: relative; margin-bottom: 10px; }
+/* Points at the small buttons above it, once. hint.js gives it its place. */
+#hint { position: absolute; z-index: 5; width: min(310px, 100%); }
+#hint > div { position: relative; padding: 14px 16px; border-radius: 10px; background: var(--charging-area); color: #ffffff; font-size: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3); }
+#hint > div::before { content: ""; position: absolute; top: -6px; left: var(--arrow); width: 14px; height: 14px; margin-left: -7px; border-radius: 3px 0 0; background: inherit; rotate: 45deg; }
+#hint p { margin-top: 6px; }
+#hint button { display: block; height: 32px; margin: 12px 0 0 auto; padding: 0 16px; background: #ffffff; color: #1b64be; font-size: 14px; font-weight: 600; }
+#hint button:hover { background: #e4eefb; }
+#hint button:focus-visible { outline-color: #ffffff; }
 /* What sets the time is on the left. The button for today is last, so that nothing moves when it appears. */
 .dates { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; flex: 1 1 0; min-width: 0; }
 .days { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .when { flex: 0 1 12em; width: 12em; text-align: center; white-space: nowrap; font-weight: 600; }
 #totals > :nth-child(2) .legend:has(:not([data-key])) { min-height: 2.7em; } /* what was saved: two lines, as the second one comes and goes */
+/* If they do not all fit next to each other, the home has the first row and the battery the second one */
+@container (max-width: 1500px) {
+  #totals dt, #totals .legend :not([data-key]) { white-space: normal; } /* a long one takes a second line */
+}
+@container (min-width: 790px) and (max-width: 1500px) { /* from where three columns fit, which is a little before the narrow layout ends */
+  #totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #totals > div { min-width: 0; max-width: none; }
+  #totals > :first-child { grid-column: span 2; }
+  #totals > :first-child .legend { display: flex; flex-wrap: wrap; }
+}
+#totals > :is(:nth-child(4), :nth-child(5)) { min-height: 48px; } /* one line for how much the battery covered, and for when it was empty */
 #charts figure { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; }
 #coverage { margin-top: 8px; }
 /* The flow or the table takes the place of the charts, which keep their room so that nothing moves */

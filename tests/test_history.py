@@ -924,6 +924,68 @@ def test_how_long_the_battery_supplied_power(conn, device):
     assert total["supplying_seconds"] == pytest.approx(4 * history.WINDOW, abs=10)
 
 
+DUSK = NOON + 6 * 3600
+
+
+def empty_hours(conn, device, *, soc=10, battery=0, grid=400, solar=0, prices=None, sun=False, hours=3):
+    """Hours counted as empty of a day with this evening."""
+    samples(conn, device, DUSK, DUSK + hours * 3600, home=grid + solar - battery, grid=grid, solar=solar, battery=battery, soc=soc)
+    start, end = NOON - 43200, NOON + 43200
+    periods = list(history.price_periods(prices, start, end)) if prices else [(start, end, None)]
+    seconds = history.totals(conn, start, end, end + 1, periods, history.cheap_times(periods), sun)["empty_seconds"]
+    return None if seconds is None else round(seconds / 3600, 1)
+
+
+@pytest.mark.parametrize("reading, hours", [
+    ({}, 3), ({"soc": 9}, 3), ({"soc": 11}, 0),         # at its lowest charge, below it, or with something left
+    ({"battery": -300}, 0), ({"battery": 1200}, 0),     # it still supplies, or it charges
+    ({"battery": 8}, 3), ({"grid": 20}, 0),             # a few watts are nothing, for the battery and for the home
+    ({"solar": 900, "grid": -500, "sun": True}, 0), ({"solar": 200, "sun": True}, 3)])
+def test_when_the_battery_is_empty(conn, device, reading, hours):
+    battery(conn, device)
+    assert empty_hours(conn, device, **reading) == hours
+
+
+def test_the_cheap_rate_does_not_count_as_empty(conn, device):
+    battery(conn, device)
+    assert empty_hours(conn, device, prices=tariff(conn), hours=6) == 5.5  # 18:00 to 23:30
+    assert empty_hours(conn, device, prices=tariff(conn, [{"label": "always", "price_per_kwh": 0.3}]), hours=6) == 6
+
+
+def test_a_reserve_that_is_kept_counts_as_empty(conn, device):
+    battery(conn, device, reserve=40)
+    assert empty_hours(conn, device, soc=40) == 3
+    samples(conn, device, NOON, NOON + 600, home=300, battery=-300, soc=39)  # the charge is only known to 1%
+    samples(conn, device, NOON + 3600, NOON + 3620, home=300, battery=-300, soc=30)  # a few odd readings
+    assert empty_hours(conn, device, soc=40) == 3
+    samples(conn, device, NOON, NOON + 600, home=300, battery=-300, soc=38)
+    assert empty_hours(conn, device, soc=40) == 0  # it is not kept, so the battery waited for another reason
+    assert empty_hours(conn, device, soc=10) == 3
+
+
+@pytest.mark.parametrize("before, after, hours", [(20, 10, 1), (10, 20, 2)])
+def test_a_lowest_charge_that_changes_counts_from_then_on(conn, device, before, after, hours):
+    battery(conn, device)
+    store(conn, device, "soc_min_pct", (0, before), (DUSK + 3600, after))
+    assert empty_hours(conn, device, soc=15) == hours
+
+
+def test_an_unknown_lowest_charge_is_not_never_empty(conn, device, new_battery):
+    assert empty_hours(conn, device) is None
+    battery(conn, device)
+    assert empty_hours(conn, device) == 3
+    samples(conn, new_battery, NOON - 7200, NOON - 3600, home=300, battery=-300)
+    assert empty_hours(conn, device) is None  # one of two is not enough
+    store(conn, new_battery, "soc_min_pct", (DUSK, 5))  # read later than the first readings
+    assert empty_hours(conn, device) == 3
+
+
+def test_a_gap_is_not_empty(conn, device):
+    battery(conn, device)
+    samples(conn, device, NOON, NOON + 600, home=400, grid=400, soc=10)
+    assert empty_hours(conn, device) == 3.2
+
+
 def test_what_was_stored_before_the_capacity_was_known(conn, device, days, yesterday):
     _, start = yesterday
     samples(conn, device, start, start + 600, soc=40)

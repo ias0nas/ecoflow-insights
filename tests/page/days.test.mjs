@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { shift } from "../../src/ecoflow_insights/static/common.js";
-import { bars, batteryShare, together } from "../../src/ecoflow_insights/static/days.js";
+import { bars, batteryShare, emptyADay, emptyOn, howLong, together } from "../../src/ecoflow_insights/static/days.js";
 import { costFlow, energyFlow } from "../../src/ecoflow_insights/static/flow.js";
 
 const day = (name, more = {}) => ({ day: name, flows: { home: 9 }, costs: { grid_to_home: 1 }, cost: 1, standing_charge: 0.5, unpriced_kwh: 0, saved: 0.9, saved_kept: 0.1, saved_unpriced_kwh: 0.2,
@@ -28,6 +28,38 @@ test("the battery's share leaves out what was cheap", () => {
   assert.equal(share({ battery_to_home: 4, grid_to_home: 0 }), "100%");
   assert.equal(share(usual, { recorded_seconds: 43200 }), "");
   for (const more of [{ unpriced_kwh: 1 }, { saved_unpriced_kwh: 1 }]) assert.deepEqual([share(usual, more), share(usual, more, { cheap_rate: false })], ["", "80%"]);
+});
+
+test("how long the battery was empty", () => {
+  const options = { today: "2026-12-29", first: "2026-12-20", cheap: true };
+  const empty = (hours, more = {}) => ({ empty_seconds: hours * 3600, ...more });
+  assert.deepEqual(emptyOn(day("2026-12-28", empty(2)), true), { seconds: 7200, partly: false });
+  assert.deepEqual(emptyOn(day("2026-12-28", empty(2, { recorded_seconds: 40000 })), true), { seconds: 7200, partly: true });
+  assert.ok(emptyOn(day("2026-12-28", { empty_seconds: null }), true).why);
+  for (const seconds of [0, 155]) assert.match(emptyOn(day("2026-12-28", { empty_seconds: seconds, recorded_seconds: 40000 }), true).why, /recorded/); // the evening may be missing
+  assert.equal(emptyOn(day("2026-12-29", { empty_seconds: 0, recorded_seconds: 40000, elapsed_seconds: 40000 }), true).seconds, 0); // so far
+  assert.match(emptyOn(day("2026-12-28", { empty_seconds: null, recorded_seconds: 0 }), true).why, /nothing/);
+  const noPrice = day("2026-12-28", empty(2, { unpriced_kwh: 1 }));
+  assert.deepEqual([Boolean(emptyOn(noPrice, true).why), emptyOn(noPrice, false).seconds], [true, 7200]);
+  // Not the day the recording began, one with a gap, one without a price, or today
+  const days = [day("2026-12-20", empty(9)), day("2026-12-24", empty(9, { recorded_seconds: 40000 })), day("2026-12-25", empty(9, { unpriced_kwh: 1 })),
+    day("2026-12-26", empty(0)), day("2026-12-27", empty(3)), day("2026-12-29", empty(9))];
+  assert.deepEqual(emptyADay(days, options), { seconds: 5400, days: 2 });
+  assert.match(emptyADay([days[1], days[5]], options).why, /complete/);
+  assert.match(emptyADay([days[5]], options).why, /over/);
+  assert.match(emptyADay([days[2]], options).why, /price/);
+  assert.deepEqual([0, 5, 299, 300, 14940].map(howLong), ["never", "under 5 min", "under 5 min", "5 min", "4 h 10 min"]);
+});
+
+test("each bar knows how long the battery was empty", () => {
+  const today = "2026-12-29";
+  const list = (count) => until(today, count).map((one, i) => ({ ...one, empty_seconds: i % 2 ? 0 : 7200 }));
+  const options = { today, first: "2020-01-01", cheap: false };
+  assert.deepEqual(bars(list(30), options)[0].empty, { seconds: 7200, partly: false });
+  const weeks = bars(list(100), options);
+  assert.equal(weeks[3].empty.days, 7);
+  assert.equal(weeks.at(-1).empty.days, 1); // yesterday, as today is not over
+  assert.deepEqual(bars(list(100), { ...options, first: today })[0].empty, {});
 });
 
 test("many days become weeks, and years become months", () => {

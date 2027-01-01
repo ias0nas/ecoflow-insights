@@ -66,6 +66,9 @@ put into the battery
 supplied by the battery
 1.86 kWh
 100% of use left after solar and cheap rate
+battery empty
+0 min
+outside the cheap rate
 produced by solar
 6.26 kWh
 sent to the grid
@@ -196,6 +199,9 @@ put into the battery
 supplied by the battery
 3.54 kWh
 91% of use left after solar and cheap rate
+battery empty
+0 min
+outside the cheap rate
 produced by solar
 32.1 kWh
 sent to the grid
@@ -353,6 +359,9 @@ put into the battery
 supplied by the battery
 8.76 kWh
 91% of use left after solar and cheap rate
+battery empty a day
+0 min
+outside the cheap rate
 produced by solar
 90.2 kWh
 sent to the grid
@@ -376,7 +385,7 @@ live-ring: pie 1 values, 1300
 sources-days: bar 7 values, 13.896; bar 7 values, 8.7564; bar 7 values, 0.41793; bar 7 values, 0; bar 7 values, 0
 soc-days: bar 7 values, 0; line 248 values, 17355
 sources-days: Tuesday 16 June, 8.34 kWh home use, 4.66 kWh solar, 3.54 kWh battery, 0.14 kWh grid to your home, 0.00 kWh grid to your home, cheap rate, €0.37 cost / Monday 15 June, 8.43 kWh home use, 5.24 kWh solar, 3.08 kWh battery, 0.12 kWh grid to your home, 0.00 kWh grid to your home, cheap rate, €0.36 cost / Sunday 14 June, 6.30 kWh home use, 3.99 kWh solar, 2.14 kWh battery, 0.16 kWh grid to your home, 0.00 kWh grid to your home, cheap rate, €0.36 cost, Only 58.3% was recorded / Saturday 13 June, Before recording started / Friday 12 June, Before recording started
-soc-days: Tuesday 16 June, 100% highest, 20% lowest / Monday 15 June, 100% highest, 17% lowest / Sunday 14 June, 100% highest, 30% lowest, Only 58.3% was recorded / Saturday 13 June, Before recording started / Friday 12 June, Before recording started
+soc-days: Tuesday 16 June, never empty, 100% highest, 20% lowest / Monday 15 June, never empty, 100% highest, 17% lowest / Sunday 14 June, – empty (part of the day was not recorded), 100% highest, 30% lowest, Only 58.3% was recorded / Saturday 13 June, Before recording started / Friday 12 June, Before recording started
 == 7 days, energy, flow
 Where your electricity came from and went
 charge-ring: pie 2 values, 100
@@ -384,10 +393,10 @@ live-ring: pie 1 values, 1300
 flow: sankey 8 values, 103.53
 flow: Your home: 23.1 kWh, 8.76 kWh from: Battery (38%), 13.9 kWh from: Solar (60%), 0.42 kWh from: Grid, higher rate (2%) / Sent to the grid: 63.5 kWh, 63.5 kWh from: Solar (100%) / Kept for later: 1.25 kWh, 1.25 kWh from: Battery (100%) / Running the battery: about 1.3 kWh, about 1.3 kWh from: Battery (100%) / Lost or not recorded: about 1.5 kWh, about 1.5 kWh from: Battery (100%)
 == 7 days, energy, table
-Day	Home use	Solar to home	Battery to home	Grid to home, other	Grid to home, cheap	Into battery	Out of battery	Lowest charge	Highest charge	Recorded
-Tue 16 Jun	8.34 kWh	4.66 kWh	3.54 kWh	0.14 kWh	0.00 kWh	4.40 kWh	3.54 kWh	20%	100%	100%
-Mon 15 Jun	8.43 kWh	5.24 kWh	3.08 kWh	0.12 kWh	0.00 kWh	4.61 kWh	3.08 kWh	17%	100%	100%
-Sun 14 Jun	6.30 kWh	3.99 kWh	2.14 kWh	0.16 kWh	0.00 kWh	3.86 kWh	2.14 kWh	30%	100%	58.3%
+Day	Home use	Solar to home	Battery to home	Grid to home, other	Grid to home, cheap	Into battery	Out of battery	Lowest charge	Highest charge	Empty	Recorded
+Tue 16 Jun	8.34 kWh	4.66 kWh	3.54 kWh	0.14 kWh	0.00 kWh	4.40 kWh	3.54 kWh	20%	100%	never	100%
+Mon 15 Jun	8.43 kWh	5.24 kWh	3.08 kWh	0.12 kWh	0.00 kWh	4.61 kWh	3.08 kWh	17%	100%	never	100%
+Sun 14 Jun	6.30 kWh	3.99 kWh	2.14 kWh	0.16 kWh	0.00 kWh	3.86 kWh	2.14 kWh	30%	100%	–	58.3%
 == 7 days, money, charts
 ‹
 10 – 16 Jun
@@ -434,7 +443,7 @@ live-ring: pie 1 values, 1300
 sources-days: bar 7 values, 0.93; bar 7 values, 0.15757; bar 7 values, 0; bar 7 values, 0; bar 7 values, 0
 soc-days: bar 7 values, 0; line 248 values, 17355
 sources-days: Tuesday 16 June, €0.37 in total, €0.31 standing charge, €0.06 grid to your home, 0.14 kWh, €0.00 grid to your home, cheap rate, 0.00 kWh, €0.00 grid into the battery, 0.00 kWh, €0.58 saved by the battery / Monday 15 June, €0.36 in total, €0.31 standing charge, €0.05 grid to your home, 0.12 kWh, €0.00 grid to your home, cheap rate, 0.00 kWh, €0.00 grid into the battery, 0.00 kWh, €0.50 saved by the battery / Sunday 14 June, €0.36 in total, €0.31 standing charge, €0.05 grid to your home, 0.16 kWh, €0.00 grid to your home, cheap rate, 0.00 kWh, €0.00 grid into the battery, 0.00 kWh, €0.36 saved by the battery, Only 58.3% was recorded / Saturday 13 June, Before recording started / Friday 12 June, Before recording started
-soc-days: Tuesday 16 June, 100% highest, 20% lowest / Monday 15 June, 100% highest, 17% lowest / Sunday 14 June, 100% highest, 30% lowest, Only 58.3% was recorded / Saturday 13 June, Before recording started / Friday 12 June, Before recording started
+soc-days: Tuesday 16 June, never empty, 100% highest, 20% lowest / Monday 15 June, never empty, 100% highest, 17% lowest / Sunday 14 June, – empty (part of the day was not recorded), 100% highest, 30% lowest, Only 58.3% was recorded / Saturday 13 June, Before recording started / Friday 12 June, Before recording started
 == 7 days, money, flow
 What the cost is made of
 charge-ring: pie 2 values, 100
@@ -469,6 +478,9 @@ put into the battery
 supplied by the battery
 10.6 kWh
 91% of use left after solar and cheap rate
+battery empty a day
+0 min
+outside the cheap rate
 produced by solar
 96.5 kWh
 sent to the grid
@@ -492,7 +504,7 @@ live-ring: pie 1 values, 1300
 sources-days: bar 4 values, 15.063; bar 4 values, 10.615; bar 4 values, 0.41793; bar 4 values, 0; bar 4 values, 0
 soc-days: bar 4 values, 0; line 289 values, 18715
 sources-days: Today so far, 3.03 kWh home use, 1.17 kWh solar, 1.86 kWh battery, 0.00 kWh grid to your home, 0.00 kWh grid to your home, cheap rate, €0.31 cost / Tuesday 16 June, 8.34 kWh home use, 4.66 kWh solar, 3.54 kWh battery, 0.14 kWh grid to your home, 0.00 kWh grid to your home, cheap rate, €0.37 cost / Monday 15 June, 8.43 kWh home use, 5.24 kWh solar, 3.08 kWh battery, 0.12 kWh grid to your home, 0.00 kWh grid to your home, cheap rate, €0.36 cost / Sunday 14 June, 6.30 kWh home use, 3.99 kWh solar, 2.14 kWh battery, 0.16 kWh grid to your home, 0.00 kWh grid to your home, cheap rate, €0.36 cost, Only 58.3% was recorded
-soc-days: Today so far, 66% highest, 10% lowest / Tuesday 16 June, 100% highest, 20% lowest / Monday 15 June, 100% highest, 17% lowest / Sunday 14 June, 100% highest, 30% lowest, Only 58.3% was recorded
+soc-days: Today so far, never empty, 66% highest, 10% lowest / Tuesday 16 June, never empty, 100% highest, 20% lowest / Monday 15 June, never empty, 100% highest, 17% lowest / Sunday 14 June, – empty (part of the day was not recorded), 100% highest, 30% lowest, Only 58.3% was recorded
 == all, energy, flow
 Where your electricity came from and went
 charge-ring: pie 2 values, 100
@@ -500,11 +512,11 @@ live-ring: pie 1 values, 1300
 flow: sankey 8 values, 112.86
 flow: Your home: 26.1 kWh, 10.6 kWh from: Battery (41%), 15.1 kWh from: Solar (58%), 0.42 kWh from: Grid, higher rate (2%) / Sent to the grid: 65.5 kWh, 65.5 kWh from: Solar (100%) / Kept for later: 1.80 kWh, 1.80 kWh from: Battery (100%) / Running the battery: about 1.6 kWh, about 1.6 kWh from: Battery (100%) / Lost or not recorded: about 1.9 kWh, about 1.9 kWh from: Battery (100%)
 == all, energy, table
-Day	Home use	Solar to home	Battery to home	Grid to home, other	Grid to home, cheap	Into battery	Out of battery	Lowest charge	Highest charge	Recorded
-Today so far	3.03 kWh	1.17 kWh	1.86 kWh	0.00 kWh	0.00 kWh	3.08 kWh	1.86 kWh	10%	66%	100%
-Tue 16 Jun	8.34 kWh	4.66 kWh	3.54 kWh	0.14 kWh	0.00 kWh	4.40 kWh	3.54 kWh	20%	100%	100%
-Mon 15 Jun	8.43 kWh	5.24 kWh	3.08 kWh	0.12 kWh	0.00 kWh	4.61 kWh	3.08 kWh	17%	100%	100%
-Sun 14 Jun	6.30 kWh	3.99 kWh	2.14 kWh	0.16 kWh	0.00 kWh	3.86 kWh	2.14 kWh	30%	100%	58.3%
+Day	Home use	Solar to home	Battery to home	Grid to home, other	Grid to home, cheap	Into battery	Out of battery	Lowest charge	Highest charge	Empty	Recorded
+Today so far	3.03 kWh	1.17 kWh	1.86 kWh	0.00 kWh	0.00 kWh	3.08 kWh	1.86 kWh	10%	66%	never	100%
+Tue 16 Jun	8.34 kWh	4.66 kWh	3.54 kWh	0.14 kWh	0.00 kWh	4.40 kWh	3.54 kWh	20%	100%	never	100%
+Mon 15 Jun	8.43 kWh	5.24 kWh	3.08 kWh	0.12 kWh	0.00 kWh	4.61 kWh	3.08 kWh	17%	100%	never	100%
+Sun 14 Jun	6.30 kWh	3.99 kWh	2.14 kWh	0.16 kWh	0.00 kWh	3.86 kWh	2.14 kWh	30%	100%	–	58.3%
 == all, money, charts
 ‹
 Since 14 Jun
@@ -550,7 +562,7 @@ live-ring: pie 1 values, 1300
 sources-days: bar 4 values, 1.24; bar 4 values, 0.15757; bar 4 values, 0; bar 4 values, 0; bar 4 values, 0
 soc-days: bar 4 values, 0; line 289 values, 18715
 sources-days: Today so far, €0.31 in total, €0.31 standing charge, €0.00 grid to your home, 0.00 kWh, €0.00 grid to your home, cheap rate, 0.00 kWh, €0.00 grid into the battery, 0.00 kWh, €0.16 saved by the battery / Tuesday 16 June, €0.37 in total, €0.31 standing charge, €0.06 grid to your home, 0.14 kWh, €0.00 grid to your home, cheap rate, 0.00 kWh, €0.00 grid into the battery, 0.00 kWh, €0.58 saved by the battery / Monday 15 June, €0.36 in total, €0.31 standing charge, €0.05 grid to your home, 0.12 kWh, €0.00 grid to your home, cheap rate, 0.00 kWh, €0.00 grid into the battery, 0.00 kWh, €0.50 saved by the battery / Sunday 14 June, €0.36 in total, €0.31 standing charge, €0.05 grid to your home, 0.16 kWh, €0.00 grid to your home, cheap rate, 0.00 kWh, €0.00 grid into the battery, 0.00 kWh, €0.36 saved by the battery, Only 58.3% was recorded
-soc-days: Today so far, 66% highest, 10% lowest / Tuesday 16 June, 100% highest, 20% lowest / Monday 15 June, 100% highest, 17% lowest / Sunday 14 June, 100% highest, 30% lowest, Only 58.3% was recorded
+soc-days: Today so far, never empty, 66% highest, 10% lowest / Tuesday 16 June, never empty, 100% highest, 20% lowest / Monday 15 June, never empty, 100% highest, 17% lowest / Sunday 14 June, – empty (part of the day was not recorded), 100% highest, 30% lowest, Only 58.3% was recorded
 == all, money, flow
 What the cost is made of
 charge-ring: pie 2 values, 100

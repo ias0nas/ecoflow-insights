@@ -64,7 +64,7 @@ class Chart {
 
   // The axes, and what the tooltip goes by
   frame(option) {
-    const label = { color: color("ink-2"), fontSize: 12, fontFamily: FONT };
+    const label = { show: true, color: color("ink-2"), fontSize: 12, fontFamily: FONT };
     const { xAxis2, ...rest } = option;
     const xAxis = {
       axisLine: { lineStyle: { color: color("axis") } }, axisTick: { show: false }, splitLine: { show: false },
@@ -76,7 +76,7 @@ class Chart {
       xAxis: xAxis2 ? [xAxis, xAxis2] : xAxis,
       yAxis: {
         type: "value", axisLine: { show: false }, axisTick: { show: false }, splitNumber: 4,
-        splitLine: { lineStyle: { color: color("grid") } },
+        splitLine: { show: !option.title?.show, lineStyle: { color: color("grid") } }, // no lines through a text
         ...option.yAxis, axisLabel: { ...label, ...option.yAxis.axisLabel },
       },
       trigger: { trigger: "axis", axisPointer: { type: "line", lineStyle: { color: color("axis"), type: "solid" }, ...option.pointer } },
@@ -338,14 +338,14 @@ export class DaysChart extends Chart {
   }
 }
 
-// How the charge went down and up over the days. If they are too narrow for that, or taken together by week or month, it is only
-// how far it went down and up.
+// How the charge went down and up over the days. If they are too narrow for that, or taken together by week or month, it is how many
+// hours a day the battery was empty.
 export class ChargeDaysChart extends DaysChart {
   option(data, width) {
     const room = (width - 70) / data.days.length >= 8;
     const line = room && data.days.some((day) => day.course);
     this.onShape(line); // what it shows then, for its title
-    return line ? this.line(data, width) : this.range(data, width);
+    return line ? this.line(data, width) : this.hours(data, width);
   }
 
   line(data, width) {
@@ -353,6 +353,7 @@ export class ChargeDaysChart extends DaysChart {
     const option = super.option(data, width);
     return {
       ...option,
+      title: { show: false },
       grid: { left: 62, top: 12, right: 8 },
       xAxis2: { type: "value", min: 0, max: days.length, show: false, axisPointer: { show: false } }, // in days
       yAxis: { min: 0, max: 100, interval: 25, axisLabel: { formatter: "{value}%" } },
@@ -365,18 +366,22 @@ export class ChargeDaysChart extends DaysChart {
     };
   }
 
-  range(data, width) {
-    const { days } = data;
-    const bar = { type: "bar", stack: "charge", barMaxWidth: width > 560 ? 40 : 24, barCategoryGap: "25%", emphasis: { disabled: true } };
+  hours(data, width) {
+    const { days, never } = data;
+    const hours = days.map(({ empty }) => (never || empty.seconds == null ? null : empty.seconds / 3600));
+    const top = [4, 8, 12, 24].find((most) => most >= Math.max(...hours)) ?? 25; // a day can have 25
     return {
       ...super.option(data, width),
+      title: {
+        show: Boolean(never), text: never, left: "center", top: "middle",
+        textStyle: { color: color("ink-2"), fontSize: 14, fontWeight: "normal", fontFamily: FONT, width: width - 90, overflow: "break" },
+      },
       grid: { left: 62, top: 12, right: 8 },
-      yAxis: { min: 0, max: 100, interval: 25, axisLabel: { formatter: "{value}%" } },
-      series: [
-        { ...bar, name: "Lowest", itemStyle: { color: "transparent" }, data: days.map((day) => day.low) },
-        { ...bar, name: "Highest", itemStyle: { color: color("battery-area"), borderRadius: 4 },
-          data: days.map((day) => (day.low == null ? null : Math.max(day.high - day.low, 1))) }, // a steady charge still shows
-      ],
+      yAxis: { min: 0, max: top, interval: top / 4, axisLabel: { show: !never, formatter: (value) => (value ? `${value} h` : "0") } },
+      series: [{
+        type: "bar", name: "Empty", barMaxWidth: width > 560 ? 40 : 24, barCategoryGap: "25%", emphasis: { disabled: true },
+        itemStyle: { color: color("critical"), borderRadius: [4, 4, 0, 0] }, data: hours,
+      }],
     };
   }
 }

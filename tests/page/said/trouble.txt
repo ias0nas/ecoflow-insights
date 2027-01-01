@@ -47,6 +47,9 @@ put into the battery
 4.84 kWh
 supplied by the battery
 2.43 kWh
+battery empty
+–
+the battery’s lowest charge is missing
 Where your electricity came from
 Battery
 Grid to your home
@@ -108,6 +111,9 @@ put into the battery
 0.60 kWh
 supplied by the battery
 0.76 kWh
+battery empty
+–
+the battery’s lowest charge is missing
 Where your electricity came from
 Battery
 Grid to your home
@@ -158,6 +164,9 @@ put into the battery
 0.60 kWh
 supplied by the battery
 0.76 kWh
+battery empty
+–
+the battery’s lowest charge is missing
 What powered your home
 Battery
 Grid to your home
@@ -172,7 +181,7 @@ live-ring: pie 1 values, 1
 sources-days: bar 7 values, 0.7645; bar 7 values, 0.1155; bar 7 values, 0
 soc-days: bar 7 values, 0; line 16 values, 163
 sources-days: Tuesday 15 December, 0.88 kWh home use, 0.76 kWh battery, 0.12 kWh grid to your home, Only 16.7% was recorded / Monday 14 December, Before recording started / Sunday 13 December, Before recording started / Saturday 12 December, Before recording started / Friday 11 December, Before recording started
-soc-days: Tuesday 15 December, 20% highest, 1% lowest, Only 16.7% was recorded / Monday 14 December, Before recording started / Sunday 13 December, Before recording started / Saturday 12 December, Before recording started / Friday 11 December, Before recording started
+soc-days: Tuesday 15 December, – empty (the battery’s lowest charge is missing), 20% highest, 1% lowest, Only 16.7% was recorded / Monday 14 December, Before recording started / Sunday 13 December, Before recording started / Saturday 12 December, Before recording started / Friday 11 December, Before recording started
 == 7 days, energy, flow
 Where your electricity came from and went
 charge-ring: pie 2 values, 100
@@ -180,8 +189,8 @@ live-ring: pie 1 values, 1
 flow: sankey 4 values, 1.6445
 flow: Your home: 0.88 kWh, 0.76 kWh from: Battery (87%), 0.12 kWh from: Grid (13%) / Battery: 0.76 kWh, 0.16 kWh from: Used from earlier (22%), 0.60 kWh from: Grid (78%), 0.76 kWh to: Your home (100%) / Grid: 0.72 kWh, 0.60 kWh to: Battery (84%), 0.12 kWh to: Your home (16%) / Used from earlier: 0.16 kWh, 0.16 kWh to: Battery (100%)
 == 7 days, energy, table
-Day	Home use	Battery to home	Grid to home	Into battery	Out of battery	Lowest charge	Highest charge	Recorded
-Tue 15 Dec	0.88 kWh	0.76 kWh	0.12 kWh	0.60 kWh	0.76 kWh	1%	20%	16.7%
+Day	Home use	Battery to home	Grid to home	Into battery	Out of battery	Lowest charge	Highest charge	Empty	Recorded
+Tue 15 Dec	0.88 kWh	0.76 kWh	0.12 kWh	0.60 kWh	0.76 kWh	1%	20%	–	16.7%
 == all, energy, charts
 ‹
 Since 15 Dec
@@ -202,6 +211,9 @@ put into the battery
 5.44 kWh
 supplied by the battery
 3.19 kWh
+battery empty a day
+–
+no complete day was recorded
 What powered your home
 Battery
 Grid to your home
@@ -216,7 +228,7 @@ live-ring: pie 1 values, 1
 sources-days: bar 2 values, 3.1912; bar 2 values, 1.5455; bar 2 values, 0
 soc-days: bar 2 values, 0; line 76 values, 4300
 sources-days: Today so far, 3.86 kWh home use, 2.43 kWh battery, 1.43 kWh grid to your home, Only 96.7% was recorded / Tuesday 15 December, 0.88 kWh home use, 0.76 kWh battery, 0.12 kWh grid to your home, Only 16.7% was recorded
-soc-days: Today so far, 100% highest, 12% lowest, Only 96.7% was recorded / Tuesday 15 December, 20% highest, 1% lowest, Only 16.7% was recorded
+soc-days: Today so far, – empty (the battery’s lowest charge is missing), 100% highest, 12% lowest, Only 96.7% was recorded / Tuesday 15 December, – empty (the battery’s lowest charge is missing), 20% highest, 1% lowest, Only 16.7% was recorded
 == all, energy, flow
 Where your electricity came from and went
 charge-ring: pie 2 values, 100
@@ -224,9 +236,9 @@ live-ring: pie 1 values, 1
 flow: sankey 4 values, 12.425
 flow: Your home: 4.74 kWh, 3.19 kWh from: Battery (67%), 1.55 kWh from: Grid (33%) / Lost or still stored: about 2.2 kWh, about 2.2 kWh from: Battery (100%) / Battery: 5.44 kWh, 5.44 kWh from: Grid (100%), about 2.2 kWh to: Lost or still stored (41%), 3.19 kWh to: Your home (59%) / Grid: 6.99 kWh, 5.44 kWh to: Battery (78%), 1.55 kWh to: Your home (22%)
 == all, energy, table
-Day	Home use	Battery to home	Grid to home	Into battery	Out of battery	Lowest charge	Highest charge	Recorded
-Today so far	3.86 kWh	2.43 kWh	1.43 kWh	4.84 kWh	2.43 kWh	12%	100%	96.7%
-Tue 15 Dec	0.88 kWh	0.76 kWh	0.12 kWh	0.60 kWh	0.76 kWh	1%	20%	16.7%
+Day	Home use	Battery to home	Grid to home	Into battery	Out of battery	Lowest charge	Highest charge	Empty	Recorded
+Today so far	3.86 kWh	2.43 kWh	1.43 kWh	4.84 kWh	2.43 kWh	12%	100%	–	96.7%
+Tue 15 Dec	0.88 kWh	0.76 kWh	0.12 kWh	0.60 kWh	0.76 kWh	1%	20%	–	16.7%
 == prices
 How do you want to add your electricity prices?
 I’m with Octopus Energy: octopus

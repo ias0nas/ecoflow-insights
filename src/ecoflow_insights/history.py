@@ -20,6 +20,9 @@ RUNNING_HISTORY = 7 * 86400
 RUNNING_ENOUGH = 4       # half-hours
 RUNNING_LINE = 12        # the same, to draw a line through them
 RESERVE_HISTORY = 7 * 86400
+EMPTY_GRID_W = 30        # with less than this from the grid, the home is not short of power
+RESERVE_BROKEN = 60      # seconds of supplying below the reserve on a day, after which it is clear that it is not kept. By more
+                         # than 1%, because a battery at its reserve can read a little lower
 
 SLOT = 1800              # a typical day is made of half-hours
 TYPICAL_DAYS = 7         # averaged over at most this many days
@@ -285,6 +288,17 @@ def _with_selling(periods, selling):
     return [(end, at(periods, end), at(selling, end)) for end in ends]
 
 
+def _setting(conn, batteries, key, start, end):
+    """SQL for the value of a setting at each reading, or None if one of these batteries never told it."""
+    cases = []
+    for device in batteries:
+        values = _values(conn, device, key, start, end)
+        if values[0][1] is None:
+            return None
+        cases += [f"WHEN device_id = {int(device)} AND ts >= {int(since)} THEN {float(value)}" for since, value in reversed(values)]
+    return f"CASE {' '.join(cases)} END" if cases else None
+
+
 def totals(conn, start, end, now, periods, cheap=(), solar=False, selling=()):
     """Energy between two moments, and what the part bought from the grid cost.
 
@@ -292,16 +306,26 @@ def totals(conn, start, end, now, periods, cheap=(), solar=False, selling=()):
     the grid. cheap is cheap_times() of the whole day, also of a day that is not over yet.
 
     "battery" is what savings() needs. Without the battery, the grid would have supplied or taken grid_w - battery_w.
+
+    "empty_seconds" is how long the battery had nothing left to give while the home needed the grid, without the time at the
+    cheapest price. None if the lowest charge allowed is not known. The backup reserve also counts as empty, unless the
+    battery supplied power below it on this day: then it is not kept, and a battery that waits there is not empty.
     """
+    batteries = devices(conn, start, end)
+    lowest, reserve = (_setting(conn, batteries, key, start, end) for key in ("soc_min_pct", "backup_reserve_pct"))
+    short = f"abs(battery_w) <= {IDLE_W} AND grid_to_home > {EMPTY_GRID_W}"  # the part at the cheapest price is not in this
     stretch = _with_selling(periods, selling)
     # Each reading belongs to the period it was taken in, so the parts add up to the day's total
     index = " ".join(["CASE WHEN ts < :start THEN 0",
                       *(f"WHEN ts < {int(until)} THEN {i}" for i, (until, _, _) in enumerate(stretch[:-1])),
                       f"ELSE {len(stretch) - 1} END"])
-    rows = conn.execute(f"""{_split(devices(conn, start, end), cheap, solar)}
+    rows = conn.execute(f"""{_split(batteries, cheap, solar)}
         SELECT {index} AS period, {SUMS}, min(soc_pct) AS low, max(soc_pct) AS high,
                sum(CASE WHEN used + grid_w + battery_w IS NOT NULL THEN seconds END) AS recorded,
                sum(CASE WHEN battery_w < -{IDLE_W} THEN seconds END) AS supplying,
+               sum(CASE WHEN {short} AND soc_pct <= {lowest or "NULL"} THEN seconds END) AS at_lowest,
+               sum(CASE WHEN {short} AND soc_pct <= max({lowest or "NULL"}, {reserve or 0}) THEN seconds END) AS at_reserve,
+               sum(CASE WHEN soc_pct < {reserve or 0} - 1 AND battery_w < -{IDLE_W} THEN seconds END) AS below_reserve,
                sum((max(grid_w - battery_w, 0) - max(grid_w, 0)) * seconds) / 3600000.0 AS not_bought,
                sum((max(battery_w - grid_w, 0) - max(-grid_w, 0)) * seconds) / 3600000.0 AS not_sold,
                sum(CASE WHEN abs(step) <= {SAVING_STEP_PCT} THEN step END) AS rise_pct
@@ -328,6 +352,7 @@ def totals(conn, start, end, now, periods, cheap=(), solar=False, selling=()):
             battery["unpriced_kwh"] += (row["battery_charge"] or 0) + (row["battery_supply"] or 0)
     if not solar:
         flows["solar"] = 0  # stray readings, which would add up over a year
+    kept = sum(row["below_reserve"] or 0 for row in rows) < RESERVE_BROKEN
     parts = stretches(conn, start, end, now)
     battery["capacity_wh"] = parts[-1].capacity if parts else None
     return {
@@ -335,6 +360,7 @@ def totals(conn, start, end, now, periods, cheap=(), solar=False, selling=()):
         "stored_kwh": stored(parts), "battery": battery, "sells": any(price for _, _, price in stretch),
         "recorded_seconds": sum(row["recorded"] or 0 for row in rows),
         "supplying_seconds": sum(row["supplying"] or 0 for row in rows),
+        "empty_seconds": sum(row["at_reserve" if kept else "at_lowest"] or 0 for row in rows) if lowest else None,
         "elapsed_seconds": max(0, min(now, end) - start),
         "low_pct": min((row["low"] for row in rows if row["low"] is not None), default=None),
         "high_pct": max((row["high"] for row in rows if row["high"] is not None), default=None),
@@ -372,16 +398,16 @@ def stored_value(stored_kwh, price):
 Stretch = namedtuple("Stretch", "device capacity first last first_pct last_pct")
 
 
-def _capacities(conn, device_id, start, end):
-    """The capacity from the start on, and each time it became another: [(moment, Wh or None)]."""
+def _values(conn, device_id, key, start, end):
+    """What was measured from the start on, and each time it became another: [(moment, value or None)]."""
     query = ("SELECT ts, value FROM measurement WHERE device_id = ? AND metric_id = "
-             "(SELECT id FROM metric WHERE key = 'capacity_wh') AND ts > ? ")
-    value = latest_value(conn, device_id, "capacity_wh", start)
+             "(SELECT id FROM metric WHERE key = ?) AND ts > ? ")
+    value = latest_value(conn, device_id, key, start)
     if value is None:  # it can come later than the first readings
-        first = conn.execute(query + "ORDER BY ts LIMIT 1", (device_id, start)).fetchone()
+        first = conn.execute(query + "ORDER BY ts LIMIT 1", (device_id, key, start)).fetchone()
         value = first and first["value"]
     result = [(start, value)]
-    for row in conn.execute(query + "AND ts < ? ORDER BY ts", (device_id, start, end)):
+    for row in conn.execute(query + "AND ts < ? ORDER BY ts", (device_id, key, start, end)):
         if row["value"] != result[-1][1]:
             result.append((row["ts"], row["value"]))
     return result
@@ -396,7 +422,7 @@ def stretches(conn, start, end, now):
     batteries, result = devices(conn, start, end), []
     query = "SELECT ts, soc_pct FROM system_sample WHERE device_id = ? AND ts >= ? AND ts < ? AND soc_pct IS NOT NULL ORDER BY ts "
     for device in batteries:
-        capacities = _capacities(conn, device, start, end)
+        capacities = _values(conn, device, "capacity_wh", start, end)
         for i, (since, capacity) in enumerate(capacities):
             until = capacities[i + 1][0] if i + 1 < len(capacities) else end
             last = conn.execute("SELECT max(ts) FROM system_sample WHERE device_id = ? AND ts >= ? AND ts < ?",

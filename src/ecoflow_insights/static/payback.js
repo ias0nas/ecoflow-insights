@@ -109,7 +109,7 @@ function when(found) {
   if (outcome === "never" && missing) return ["Too early", "to say when it is paid back", ["so far it saves nothing on an average day"]];
   if (outcome === "never") return ["Not at this rate", "will it be paid back", ["because it saves nothing on an average day"]];
   if (outcome === "month") return [dueText(found), "when it is paid back", ["going by your last 12 months"]];
-  return [span(found.low, found.high), "until it is paid back", [missing ? guess : "if it goes on like this", recorded < 365 && "after a full year you see a month here"]];
+  return [span(found.low, found.high), "until it is paid back", [missing ? guess : "if it goes on like this", recorded < 365 && "after a full seasons cycle (aka one year) prediction becomes more accurate"]];
 }
 
 // With one decimal while it is small, or nothing would seem to happen for weeks

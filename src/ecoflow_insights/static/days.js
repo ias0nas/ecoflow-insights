@@ -1,6 +1,6 @@
 // Several days, or the bars they are drawn as, taken together
 import { dateText, shift, weekday } from "./common.js";
-import { lacking, whole } from "./format.js";
+import { duration, lacking, whole } from "./format.js";
 import { daysFrom, period } from "./time.js";
 
 // Energy, cost and so on of several days or bars together
@@ -25,8 +25,34 @@ export function batteryShare(sum, { cheap_rate: cheap }) {
   return share === "100%" && flows.grid_to_home > 0.005 ? "over 99%" : share;
 }
 
-// Days as they are drawn: one bar each, or one for each week or month when there are many. first: when the recording began.
-export function bars(days, { today, first }) {
+export const SHORT = 300; // seconds of being empty that are not worth a figure
+const unpriced = (day, cheap) => cheap && day.unpriced_kwh > 0.005; // it is not known then when it was cheap, and that does not count
+
+// How long the battery was empty on one day: { seconds, partly }, or { why } if that is not known. cheap: whether there is a cheap rate.
+export function emptyOn(day, cheap) {
+  if (!day.recorded_seconds) return { why: "nothing was recorded" };
+  if (day.empty_seconds == null) return { why: "the battery’s lowest charge is missing" };
+  if (unpriced(day, cheap)) return { why: "a price is missing" };
+  const partly = lacking(day.recorded_seconds, day.elapsed_seconds);
+  if (partly && day.empty_seconds < SHORT) return { why: "part of the day was not recorded" }; // maybe just the evening
+  return { seconds: day.empty_seconds, partly };
+}
+
+// The same for an average day: { seconds, days }. Only days that are over and complete count, because the battery is mostly empty in
+// the evening, and a day without one would make it look better than it is. first: when the recording began.
+export function emptyADay(days, { today, first, cheap }) {
+  if (days.every(({ day }) => day >= today)) return { why: "no day is over yet" };
+  const complete = days.filter((day) => day.day > first && day.day < today && !lacking(day.recorded_seconds, day.elapsed_seconds));
+  if (!complete.length) return { why: "no complete day was recorded" };
+  const known = complete.map((day) => emptyOn(day, cheap)).filter(({ why }) => !why);
+  if (!known.length) return emptyOn(complete.at(-1), cheap);
+  return { seconds: known.reduce((sum, { seconds }) => sum + seconds, 0) / known.length, days: known.length };
+}
+
+export const howLong = (seconds) => (seconds >= SHORT ? duration(seconds) : seconds > 0 ? "under 5 min" : "never");
+
+// Days as they are drawn: one bar each, or one for each week or month when there are many. first: when the recording began. cheap: see emptyOn().
+export function bars(days, { today, first, cheap }) {
   const by = days.length <= 92 ? null : days.length <= 800 ? "week" : "month";
   const groups = new Map();
   for (const day of days) {
@@ -46,6 +72,7 @@ export function bars(days, { today, first }) {
       share: sum.elapsed_seconds ? sum.recorded_seconds / sum.elapsed_seconds : 1,
       low: mean(list.map((day) => day.low_pct)), high: mean(list.map((day) => day.high_pct)),
       course: by ? null : list[0]?.course,
+      empty: !list.length ? {} : by ? emptyADay(list, { today, first, cheap }) : emptyOn(list[0], cheap),
       label: by === "month" ? dateText(last, { month: "short", year: "numeric" })
         : dateText(by ? start : last, days.length > 7 ? { day: "numeric", month: "short" } : { weekday: "short", day: "numeric" }),
       short: by || last === today ? null : dateText(last, { weekday: "short", day: "numeric", month: "short", ...(last.slice(0, 4) !== today.slice(0, 4) && { year: "numeric" }) }),

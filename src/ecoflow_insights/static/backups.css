@@ -84,3 +84,8 @@ td button.text { height: 30px; }
   .actions { flex-wrap: wrap; }
   #doing { flex-basis: 100%; }
 }
+@container (max-width: 330px) {
+  .plans > * { column-gap: 8px; padding: 0 8px; }
+  .dots { gap: 2px; }
+  .dots i { width: 5px; height: 5px; }
+}
