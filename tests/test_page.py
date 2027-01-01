@@ -139,6 +139,8 @@ def test_in_a_browser(tmp_path, monkeypatch):
     path = tmp_path / "x.db"
     conn = db.connect(path)
     device = record_two_days(conn, int(time.time()))
+    with conn:  # so that the payback page offers another module
+        situations.store(conn, device, "capacity_wh", [(int(time.time()) - 2 * 86400, 5000)])
     logger.set_state(conn, "recording")
     household.save(conn, {"home": {"timezone": "UTC", "currency": "GBP"}, "tariff": [{
         "key": "t", "direction": "import", "valid_from": "2020-01-01", "standing_charge_per_day": 0.5,

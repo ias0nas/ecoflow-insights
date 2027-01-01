@@ -24,6 +24,8 @@
   --charging-area: #2370cd;
   --cheap-area: #6aabf1;     /* home use at the lowest price: wanted too, but not stored */
   --solar: #f2a600;
+  --dearer: #8a4fd0;         /* only next to green there */
+  --both: #c2379a;           /* on the payback page, next to green, blue and orange. Checked for people who see colours differently */
   --price-1: #fd9f77;
   --price-2: #f6712f;
   --price-3: #d15300;
@@ -54,6 +56,8 @@
     --charging-area: #1b64be;
     --cheap-area: #519ced;
     --solar: #d28e05;
+    --dearer: #a06be0;
+    --both: #b8328c;
     --price-1: #873502;
     --price-2: #a64307;
     --price-3: #d15300;

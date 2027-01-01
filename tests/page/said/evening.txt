@@ -641,10 +641,21 @@ after a full seasons cycle (aka one year) prediction becomes more accurate
 saved on an average day
 £0.82
 over 5 complete days
-What it saved, up to what it cost
+What if?
+One more 5 kWh module
+more hours, not more power
+£
+Electricity prices go up
+every year. See past prices
+%
+day rate
+%
+night rate
+Tick something to compare it with what you have now.
+What it saved, up to what it cost (a first guess from 5 days)
 Saved so far
 Estimated, before the recording
-Expected, a first guess
+Expected
 Possible range
 chart: line 72 values, 47025; line 72 values, 75564; line 63 values, 33448; line 63 values, 19151; line 2 values, 6.5646; line 8 values, 75.761; line 38 values, 20717
 == backups

@@ -396,31 +396,128 @@ export class PaybackChart extends Chart {
     return 0;
   }
 
-  option({ points, cost, name, axis }) {
+  // lines: what is compared, [{ key, name, color, names, end: { day, value }, late, when }]. late: it goes on past the chart. names and when: texts,
+  // the longest first. The last one is what the range belongs to. Empty if there is
+  // nothing to compare with.
+  option({ points, cost, name, axis, lines = [] }, width) {
     this.leap = 30; // about a month, for the keyboard
     const line = (title, value, more) => ({ type: "line", name: title, symbol: "none", silent: true, emphasis: { disabled: true }, lineStyle: { width: 0 },
       data: points.map((point, i) => [Date.parse(point.day), value(point, i) ?? null]), ...more });
     const drawn = { color: color("battery"), width: 2, cap: "round", join: "round" };
+    const chosen = color(lines.at(-1)?.color ?? "battery");
+    const least = Math.min(0, ...points.map((point) => point.saved ?? 0));
+    // Each text goes a little below its end, because the other lines go on above it, and further down if there is another one already.
+    // At the edge of the chart it goes above the line, and ends there.
+    // The axis is rounded up, so its top is not known here. With a high guess the texts are at least far enough apart.
+    const tall = (this.canvas.clientHeight - 46) / (1.4 * Math.max(cost, ...lines.map(({ end }) => end.value)));
+    const place = new Map();
+    const ends = lines.filter(({ late }) => !late).sort((a, b) => a.end.day.localeCompare(b.end.day));
+    // Also above it if it ends so low that the texts at the years are in the way
+    // Or if another one ends at the same height after it, so that each name is on its own side
+    const above = ({ late, end }) => Boolean(late) || end.value * tall < 30 + 19 * ends.length || ends.some((other) => other.end.value === end.value && other.end.day > end.day);
+    for (const up of [false, true]) {
+      const way = up ? -1 : 1;
+      let free = -Infinity;
+      for (const { end, name: of } of lines.filter((one) => above(one) === up).sort((a, b) => way * (b.end.value - a.end.value))) {
+        const at = Math.max(12 - way * end.value * tall, free);
+        place.set(of, way * (at + way * end.value * tall));
+        free = at + 17;
+      }
+    }
+    // The longest of its texts with which everything fits beside its line, the same for all
+    const [start, stop] = [points[0], points.at(-1)].map(({ day }) => Date.parse(day));
+    const x = (day) => 62 + ((Date.parse(day) - start) / (stop - start)) * (width - 82);
+    const beside = ({ end }, words) => x(end.day) + 16 + echarts.format.getTextRect(words, `13px ${FONT}`).width <= width;
+    const fitting = (texts) => {
+      const count = Math.max(0, ...ends.map((one) => texts(one).length));
+      const fits = (i) => ends.every((one) => beside(one, texts(one)[i]));
+      return Array.from({ length: count }, (_, i) => i).find(fits) ?? count - 1;
+    };
+    const named = fitting(({ names }) => names), told = fitting(({ when }) => when);
+    const text = { show: true, color: color("ink"), fontFamily: FONT, textBorderColor: color("surface"), textBorderWidth: 4 };
+    const dot = ({ end, name, names, when, late, color: key }) => {
+      let left = above({ end, late }) || !beside({ end }, names[named]);
+      const roomy = (words) => x(end.day) - 16 - echarts.format.getTextRect(words, `12px ${FONT}`).width > 62;
+      const called = left && !late ? names.find(roomy) ?? names[named] : names[named];
+      if (left && !late && !roomy(called)) left = false; // it would be over the axis
+      return {
+      type: "scatter", name: `End ${name}`, silent: true, symbolSize: late ? 0 : 9, z: 5, data: [[Date.parse(end.day), end.value]],
+      itemStyle: { color: color(key), borderColor: color("surface"), borderWidth: 2 },
+      label: { ...text, position: left ? "left" : "right", offset: [late ? 4 : left ? -2 : 2, place.get(name)], fontSize: 12, formatter: late ? `${names[width < 640 ? 1 : 0]}: ${when[0]}` : called },
+      };
+    };
+    // At the years, when that is: the first one on top
+    const foot = ({ end, name, when }, i) => ({
+      type: "scatter", name: `Foot ${name}`, silent: true, symbolSize: 0, z: 6, data: [[Date.parse(end.day), 0]],
+      label: { ...text, position: beside({ end }, when[told]) ? "right" : "left", offset: [2, -12 - 19 * (ends.length - 1 - i)], fontSize: 13, formatter: when[told] },
+    });
+    const several = lines.length > 1;
     return {
       useUTC: true,
       grid: { left: 62, right: 20, top: 24 },
       xAxis: { type: "time", min: Date.parse(points[0].day), max: Date.parse(points.at(-1).day), axisLabel: { hideOverlap: true, formatter: { year: "{yyyy}", month: "{MMM}", day: "{d} {MMM}" } } },
-      yAxis: { min: Math.min(0, ...points.map((point) => point.saved ?? 0)) < 0 ? null : 0, max: null, axisLabel: { formatter: axis } },
+      // A small loss on the first day is no reason for a large empty part below zero
+      yAxis: { min: least < -0.1 * cost ? null : 0, max: null, axisLabel: { formatter: axis } },
       series: [
         // For the tooltip, which needs one that is always there. It also keeps the cost in view.
         line("All", (point) => point.saved ?? point.expected ?? point.estimated, {
           markLine: {
             silent: true, symbol: "none", animation: false, lineStyle: { color: color("ink-2"), type: [6, 4], width: 1.5 },
-            label: { color: color("ink-2"), fontSize: 12, fontFamily: FONT, position: "insideStartTop", formatter: name }, data: [{ yAxis: cost }],
+            label: { color: color("ink-2"), fontSize: 12, fontFamily: FONT, position: "insideStartTop", formatter: name },
+            data: several ? [] : [{ yAxis: cost }], // each line has a cost of its own
           },
         }),
         line("Cost", () => cost),
-        line("Least", (point) => point.low, { stack: "range" }),
-        line("Most", (point) => (point.high == null ? null : point.high - point.low), { stack: "range", areaStyle: { color: color("battery"), opacity: 0.16 } }),
+        line("Least", (point) => (several ? null : point.low), { stack: "range" }),
+        line("Most", (point) => (several || point.high == null ? null : point.high - point.low), { stack: "range", areaStyle: { color: chosen, opacity: 0.16 } }),
         line("Estimated", (point) => point.estimated, { lineStyle: { ...drawn, opacity: 0.45 }, areaStyle: { color: color("battery"), opacity: 0.05 } }),
         line("Saved", (point) => point.saved, { lineStyle: drawn, areaStyle: { color: color("battery"), opacity: 0.12 } }),
-        line("Expected", (point, i) => (points[i - 1]?.expected >= cost ? null : point.expected), { lineStyle: { ...drawn, type: [5, 5] } }),
+        ...lines.slice(0, -1).map((one) => line(one.name, (point) => point.also?.[one.key], { lineStyle: { ...drawn, color: color(one.color), type: [5, 5] } })),
+        line("Expected", (point, i) => (points[i - 1]?.expected >= cost ? null : point.expected), { lineStyle: { ...drawn, color: chosen, type: [5, 5] } }),
+        ...lines.filter(({ late }) => !late).map(({ end, name, color: key }) => ({ type: "line", name: `Down ${name}`, symbol: "none", silent: true, data: [[Date.parse(end.day), 0], [Date.parse(end.day), end.value]],
+          lineStyle: { color: color(key), width: 1, opacity: 0.55 } })),
+        ...lines.map(dot),
+        ...ends.map(foot),
       ],
+    };
+  }
+}
+
+// What two rates were over the years, as steps. Points are [day, by day, at night], with null where it is not known.
+export class PastPricesChart extends Chart {
+  length() {
+    return this.data.points.length;
+  }
+
+  anchor() {
+    return 0;
+  }
+
+  option({ points }) {
+    const time = points.map(([day]) => Date.parse(day));
+    const rate = (name, i, key) => [
+      { // for the tooltip, and the price at the end
+        type: "line", name, symbol: "none", silent: true, emphasis: { disabled: true }, lineStyle: { width: 0 }, data: points.map((point, n) => [time[n], point[i]]),
+        endLabel: { show: true, formatter: `${points.at(-1)[i].toFixed(1)}p`, color: color("ink"), fontSize: 13, fontFamily: FONT, distance: 6 },
+      },
+      { // Each price until the next one, and the step to that. A line of ECharts leaves out steps of less than 2 pixels, and they become slopes.
+        type: "custom", name: `${name}, drawn`, silent: true, data: time.slice(0, -1).map((from, n) => [from, n]),
+        renderItem: (_, api) => {
+          const n = api.value(1);
+          if (points[n][i] == null) return null;
+          const [x, y] = api.coord([time[n], points[n][i]]);
+          const until = api.coord([time[n + 1], points[n][i]])[0];
+          const next = points[n + 1][i] == null ? [] : [[until, api.coord([time[n + 1], points[n + 1][i]])[1]]];
+          return { type: "polyline", shape: { points: [[x, y], [until, y], ...next] }, style: { stroke: color(key), lineWidth: 2, fill: "none", lineCap: "square" } };
+        },
+      },
+    ];
+    return {
+      useUTC: true,
+      grid: { left: 42, right: 56, top: 10 },
+      xAxis: { type: "time", min: time[0], max: time.at(-1), axisLabel: { hideOverlap: true, formatter: { year: "{yyyy}", month: "" } } },
+      yAxis: { min: 0, max: Math.ceil(Math.max(...points.map(([, day, night]) => Math.max(day ?? 0, night ?? 0))) / 10) * 10, axisLabel: { formatter: (value) => (value ? `${value}p` : "0") } },
+      series: [...rate("Day rate", 1, "mains"), ...rate("Night rate", 2, "charging")],
     };
   }
 }

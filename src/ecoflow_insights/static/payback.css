@@ -22,6 +22,63 @@
 .bar { display: flex; gap: 2px; height: 10px; margin-top: 12px; border-radius: 5px; background: var(--grid); overflow: hidden; }
 .bar i { flex: none; background: var(--battery-area); }
 .bar .estimated { opacity: 0.45; }
+/* What could be added, side by side: a tick with what it would cost, and what it does on the line below */
+#whatif { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+#whatif h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+.options { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 40px; }
+.option { display: grid; grid-template-columns: max-content 130px; align-items: center; gap: 2px 14px; }
+.option[hidden] { display: none; }
+.option .check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); white-space: nowrap; }
+.option p { grid-area: 2 / 1 / 3 / 3; padding-left: 21px; font-size: 13px; color: var(--ink-2); }
+.option .money { grid-area: 1 / 2; margin: 0; }
+.option .money i { padding: 0 0 0 10px; }
+#dearer { grid-template: 38px auto / max-content 68px 68px; column-gap: 10px; align-items: start; }
+#dearer .check { min-height: 38px; }
+#dearer p { grid-area: 2 / 1; }
+#dearer .rate { grid-row: 1 / 3; }
+#dearer .rate[hidden] { display: none; }
+#dearer .rate small { display: block; margin-top: 2px; font-size: 12px; text-align: center; color: var(--ink-2); white-space: nowrap; }
+#dearer .money { grid-area: auto; }
+#dearer i { padding: 0 7px 0 0; }
+#dearer .money input { padding: 0 3px 0 4px; }
+.link { min-width: 0; height: auto; padding: 0; border: 0; background: none; font: inherit; color: var(--link); text-decoration: underline; cursor: pointer; }
+/* The example of past prices */
+#past-prices > div { columns: auto; }
+#past-prices figure { margin-top: 14px; }
+#past-chart { height: min(260px, 28vh); }
+.by-day { --key: var(--mains); }
+.at-night { --key: var(--charging); }
+#past-prices h3 { margin-top: 14px; }
+.past { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin-bottom: 10px; }
+.past dt, .past dd { font-size: 14px; line-height: 1.5; font-weight: 400; }
+.option .money input { text-align: right; font-variant-numeric: tabular-nums; }
+#outcome { color: var(--ink-2); }
+#outcome strong { color: var(--ink); font-weight: 600; }
+/* Room for the longest of some texts, so that nothing moves when one takes the place of another. See keepRoom() in payback.js. */
+.room { display: grid; }
+.room > * { grid-area: 1 / 1; }
+.room > [aria-hidden] { visibility: hidden; }
+.room > [aria-hidden] strong { font-weight: 600; }
+.room:has(> #outcome) { margin-top: 14px; font-size: 14px; }
+#over-time .legend { align-content: start; justify-content: flex-end; text-align: right; }
+@container (max-width: 1100px) {
+  #over-time figcaption { flex-direction: column; }
+  #over-time .legend { justify-content: flex-start; text-align: left; }
+}
+@container (max-width: 1085px) { /* below each other, with the amounts lined up */
+  .options { flex-direction: column; }
+  .option { grid-template-columns: minmax(0, 224px) 104px; gap: 0 12px; }
+  #dearer { grid-template: 20px auto / minmax(0, 190px) 68px 68px; gap: 0 7px; }
+  #dearer .check { min-height: 20px; }
+  .option .money { grid-area: 1 / 2 / 3; }
+  .option p { grid-area: 2 / 1; }
+}
+@container (max-width: 330px) {
+  .option { grid-template-columns: minmax(0, 1fr) 84px; gap: 0 6px; }
+  #dearer { grid-template: auto / 1fr 64px 64px; }
+  #dearer .check { grid-area: 1 / 1 / 2 / 4; min-height: 0; }
+  #dearer .rate { grid-row: 2; }
+}
 #over-time { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
 #chart { height: clamp(260px, 100vh - 300px - var(--bar), 620px); }
 @media (max-width: 700px) {
@@ -30,7 +87,13 @@
 /* In the legend a line looks like a line, and an area like an area */
 .legend .line::before { width: 18px; height: 0; border-radius: 0; background: none; border-top: 2px solid var(--battery); vertical-align: middle; }
 .legend .earlier::before { opacity: 0.45; }
-.range { --key: color-mix(in srgb, var(--battery) 22%, var(--surface)); }
+.legend #with-module::before { border-color: var(--charging); }
+.legend #with-limit::before { border-color: var(--mains); }
+.legend #with-dearer::before { border-color: var(--dearer); }
+.legend #with-both::before { border-color: var(--both); }
+#guess { font-size: 13px; color: var(--ink-2); }
+.range { --key: color-mix(in srgb, var(--of, var(--battery)) 22%, var(--surface)); }
 
 /* Only to look at, from another device */
 [data-view-only] #change { display: none; }
+[data-view-only] .option:not(#dearer) .money { border-color: transparent; pointer-events: none; }

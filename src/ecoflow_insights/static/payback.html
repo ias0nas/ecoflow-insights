@@ -78,10 +78,32 @@
     <div id="found" hidden>
       <dl class="figures" id="figures"></dl>
       <div class="bar" aria-hidden="true"><i class="measured"></i><i class="estimated"></i></div>
+      <section id="whatif">
+        <h3>What if?</h3>
+        <div class="options">
+          <div class="option" id="module">
+            <label class="check"><input type="checkbox" autocomplete="off"> <span></span></label>
+            <p>more hours, not more power</p>
+            <span class="money"><i></i><input inputmode="decimal" autocomplete="off" aria-label="What one more module would cost"></span>
+          </div>
+          <div class="option" id="limit">
+            <label class="check"><input type="checkbox" autocomplete="off"> <span></span></label>
+            <p>needs an electrician</p>
+            <span class="money"><i></i><input inputmode="decimal" autocomplete="off" aria-label="What a higher limit would cost"></span>
+          </div>
+          <div class="option" id="dearer">
+            <label class="check"><input type="checkbox" autocomplete="off"> <span>Electricity prices go up</span></label>
+            <p>every year. <button type="button" class="link" data-about="past-prices" aria-haspopup="dialog">See past prices</button></p>
+            <span class="rate"><span class="money"><input name="day" inputmode="decimal" autocomplete="off"><i>%</i></span><small></small></span>
+            <span class="rate"><span class="money"><input name="cheap" inputmode="decimal" autocomplete="off"><i>%</i></span><small></small></span>
+          </div>
+        </div>
+        <div class="room"><p id="outcome" role="status"><strong></strong> <span></span></p></div>
+      </section>
       <figure id="over-time">
         <figcaption>
-          <strong>What it saved, up to what it cost</strong>
-          <span class="legend"><span class="line">Saved so far</span><span class="line earlier" id="earlier">Estimated, before the recording</span><span class="dashed" id="expected">Expected</span><span data-key class="range" id="range">Possible range</span></span>
+          <span><strong>What it saved, up to what it cost</strong> <small id="guess" hidden></small></span>
+          <div class="room"><span class="legend"><span class="line">Saved so far</span><span class="line earlier" id="earlier">Estimated, before the recording</span><span class="dashed" id="expected">Expected</span><span class="dashed" id="with-module" hidden>One more module</span><span class="dashed" id="with-limit" hidden></span><span class="dashed" id="with-both" hidden>Both</span><span class="dashed" id="with-dearer" hidden></span><span data-key class="range" id="range">Possible range</span></span></div>
         </figcaption>
         <div class="chart" id="chart" aria-label="What the battery saved over time. Use the left and right arrow keys to read it, with Shift for a month at a time."></div>
       </figure>
@@ -110,6 +132,37 @@
       <h3>What it cannot know</h3>
       <p>Other prices, another way of using electricity, and a battery that holds less as it gets older all change the outcome. It also assumes that you would have had the same prices without a battery.</p>
     </section>
+    <section>
+      <h3>What if you added to it?</h3>
+      <p>Your recorded days are gone through again with a larger battery, a higher limit, or both, and compared with the battery you have. It charges at the same power as now, and goes on until the cheap hours are over. With nothing ticked, this page shows what you really have.</p>
+      <p>Most of what an addition saves comes from days with much use, so a few weeks can make it look far better or worse than a whole year. That is why the range is wider, and why it only says after a full year when the addition alone is paid back.</p>
+      <p>Supplying more at once is not only a matter of cost. Ask an electrician what is allowed where you live, and what your battery needs for it.</p>
+    </section>
+    <section>
+      <h3>What if electricity prices go up?</h3>
+      <p>Each rate goes up by its own percentage, from today on. This goes by your average day, so by the electricity you really use. The battery saves the difference between your rates: if only the cheap one goes up, or if it ends, you save less. If the expensive one goes up more, as in the UK over the last ten years, you save more.</p>
+      <p>Nobody knows what prices will do. In the UK they went up by about 6% a year from 2000 to 2025, but from 1994 to 2004 not at all. In the US it was just under 3% a year from 2000 to 2023. A high figure makes everything look better, so 3% is a careful one. Money you get back later is also worth a little less.</p>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="past-prices" aria-labelledby="past-prices-title">
+  <div>
+    <h2 id="past-prices-title">Past prices, an example</h2>
+    <button class="close icon" aria-label="Close">&#215;</button>
+    <p>What a new customer paid per kWh in London for a standard tariff with a day and a night rate. A battery that is charged at night saves the difference between the two.</p>
+    <figure>
+      <figcaption><strong>Price per kWh</strong><span class="legend"><span data-key class="by-day">Day rate</span><span data-key class="at-night">Night rate</span></span></figcaption>
+      <div class="chart" id="past-chart" aria-label="The day rate and the night rate over the years. Use the left and right arrow keys to read it."></div>
+    </figure>
+    <h3 id="past-time"></h3>
+    <dl class="past">
+      <dt>Day rate</dt><dd id="past-day"></dd>
+      <dt>Night rate</dt><dd id="past-night"></dd>
+      <dt>Difference</dt><dd id="past-difference"></dd>
+    </dl>
+    <p id="past-before"></p>
+    <p>From the public price lists of Octopus Energy, with tax. April to September 2022 and April to June 2023 are left out, because the lists do not show what people paid then. Your own prices can go another way.</p>
   </div>
 </dialog>
 </body>

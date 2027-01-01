@@ -206,11 +206,66 @@ async function manyPrices() {
   check(/There are no prices for today/.test(await run("document.querySelectorAll('#shown > section')[1].textContent")), "it does not say that nothing is paid for selling today");
 }
 
+// What could be added: only what makes sense, with a cost of its own, and nothing else changes as long as nothing is known
+async function adding(asset) {
+  const said = () => run("document.getElementById('outcome').innerText.trim()");
+  const figures = () => run("document.getElementById('figures').innerText");
+  const type = (value) => run(`{ const i = document.querySelector("#module .money input"); i.focus(); i.value = "${value}"; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); i.blur(); }`);
+  const before = await figures();
+  check(await run(visible("#module")) && !(await run(visible("#limit"))), "it does not offer just another module");
+  // From the top of the card, because typing in a field can scroll the page
+  const places = () => run("['#module', '#outcome', '#over-time strong', '#chart'].flatMap((q) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.y - document.querySelector('#result').getBoundingClientRect().y, r.height]; })");
+  const moved = (now) => now.some((value, i) => Math.abs(value - stays[i]) >= 0.5); // less than that cannot be seen
+  const nowhere = /^Tick something/;
+  check(!(await run("document.querySelector('#module input').checked")) && nowhere.test(await said()), "something is ticked already");
+  const stays = await places();
+  await click("#module [type=checkbox]");
+  check(/^Fill in what it would cost/.test(await said()), `without a cost it says: ${await said()}`);
+  await type("a lot");
+  check((await asset()).length === 1, "an addition is saved without a cost");
+  await type("900");
+  await until("/after the next complete day\\.$/.test(document.getElementById('outcome').innerText.trim())", "it does not say when there is an outcome");
+  const [, planned] = await asset();
+  check(planned?.cost === 900 && planned.status === "planned" && planned.key === "whatif-module", `this was saved: ${JSON.stringify(planned)}`);
+  check(await figures() === before, "the figures change while nothing is known");
+  check(!moved(await places()), `ticking moves something: ${stays} became ${await places()}`);
+  await type("");
+  await until("/^Fill in/.test(document.getElementById('outcome').innerText.trim())", "an addition cannot be taken away");
+  check((await asset()).length === 1, "the cost of an addition is still there");
+  await click("#module [type=checkbox]");
+  // Prices that go up: a percentage for each rate, kept in this browser
+  const rise = (name, value) => run(`{ const i = document.querySelector("#dearer [name=${name}]"); i.value = "${value}"; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); }`);
+  check(await run("[...document.querySelectorAll('#dearer .rate')].filter((n) => n.checkVisibility()).map((n) => n.querySelector('input').value + n.innerText.trim()).join()") === "3%\nday rate,3%\nnight rate", "it does not suggest a percentage for each rate");
+  await click("#dearer [type=checkbox]");
+  check(/^If prices go up by 3% a year/.test(await said()) && await run("document.getElementById('with-dearer').checkVisibility() && document.getElementById('with-dearer').textContent") === "Prices up 3% a year", `with prices that go up it says: ${await said()}`);
+  check(!moved(await places()), "prices that go up move something");
+  await rise("day", "lots");
+  check(/^Fill in by how many percent/.test(await said()), "it takes any text as a percentage");
+  await rise("day", "4,5");
+  check(/day rate up 4\.5% and the night rate up 3% a year, you save more each year/.test(await said()) && await run("localStorage.getItem('price-rise')") === "4.5", `another percentage is not used, or not kept: ${await said()}`);
+  await rise("day", "0");
+  await rise("cheap", "12");
+  check(/day rate up 0% and the night rate up 12% a year, you save less each year/.test(await said()) && !moved(await places()), `two percentages move something, or it says: ${await said()}`);
+  await rise("day", "");
+  await rise("cheap", "");
+  await click("#dearer [type=checkbox]");
+  check((await asset()).length === 1, "a percentage is saved as if it cost something");
+  await click("[data-about=past-prices]");
+  await until("/a year/.test(document.getElementById('past-day').textContent) && document.querySelector('#past-chart canvas')", "there are no past prices");
+  await click("#past-prices .close");
+  check(nowhere.test(await said()) && await figures() === before && !moved(await places()), "it does not go back to what it was");
+}
+
 // What it cost: asked one thing at a time, kept with the prices, and possible to change and to remove
 async function payingBack() {
   const fill = (id, value) => run(`{ const i = document.getElementById("${id}"); i.value = "${value}"; i.dispatchEvent(new Event("input", { bubbles: true })); }`);
   const asset = () => run("fetch('/api/setup').then((r) => r.json()).then(({ document: d }) => d.asset)");
-  const prices = await run("fetch('/api/setup').then((r) => r.json()).then(({ document: d }) => JSON.stringify(d.tariff))");
+  const tariffs = () => run("fetch('/api/setup').then((r) => r.json()).then(({ document: d }) => JSON.stringify(d.tariff))");
+  const change = (tariff) => run(`fetch('/api/setup').then((r) => r.json()).then(({ document: d, revision }) => fetch('/api/setup', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ document: { ...d, tariff: ${tariff} }, revision }) })).then((r) => r.ok)`);
+  // A night rate at which the battery is charged. The prices from before come back at the end.
+  const before = await tariffs();
+  check(await change(JSON.stringify([{ key: "t", name: "Night", direction: "import", valid_from: "2020-01-01", rate: [{ label: "Night", price_per_kwh: 0.07, from: "00:00", to: "05:30" }, { label: "Day", price_per_kwh: 0.35 }] }])), "the prices cannot be changed for this part");
+  const prices = await tariffs();
   for (const width of [1600, 390, 320]) {
     await browser.show(width, 900, "dark");
     where = `payback at ${width}`;
@@ -236,6 +291,7 @@ async function payingBack() {
     check(width !== 1600 || await run("fetch('/api/setup').then((r) => r.json()).then(({ document: d }) => d.home.name)") === "Another name", "a change from somewhere else is undone");
     check(/of the £1,249\.50 it cost/.test(await run("document.getElementById('figures').textContent")), "the cost is not shown");
     await explanations(width);
+    await adding(asset);
     await click("#change");
     check(await run("document.getElementById('amount').value") === "1249.5", "the cost cannot be changed");
     await click("#cost .cancel");
@@ -245,7 +301,8 @@ async function payingBack() {
     await until(visible("#cost"), "it does not ask again after removing");
     check(!(await asset()).length, "it is not removed");
   }
-  check(await run("fetch('/api/setup').then((r) => r.json()).then(({ document: d }) => JSON.stringify(d.tariff))") === prices, "the prices changed");
+  check(await tariffs() === prices, "the prices changed");
+  check(await change(before) && await tariffs() === before, "the prices from before do not come back");
   await browser.show(1600, 1000, "light");
 }
 

@@ -16,13 +16,14 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import backup, db, discovery, history, household, octopus
+from . import backup, db, discovery, history, household, octopus, whatif
 from .logger import CLOCK_SECONDS
 
 FRESH_SECONDS = 90    # a sample this recent means recording is working
 SILENT_SECONDS = 180  # a logger quiet for this long is not running
 SETTLED_SECONDS = 3600  # readings can be saved late, but not this late
 MOST_DAYS = 3700        # ten years
+COMPLETE = 0.98         # of a day, the same as lacking() in format.js
 COURSE_DAYS = 92        # up to here, the page draws how the charge went up and down (see bars() in days.js)
 NOTICE_SECONDS = 7 * 86400  # how long to mention that the database was damaged
 
@@ -146,6 +147,7 @@ def create_app(path):
         # New ones, because a request that is still busy may put what it read before in the old ones
         kept.update(habits={},  # the typical day, worked out again every half-hour
                     finished={},  # totals of past days, which take a while to add up and rarely change
+                    steps={},  # the same for what whatif.py needs of them
                     sunshine={})  # solar energy of past days, to know when there were panels
 
     past_changed()
@@ -324,6 +326,57 @@ def create_app(path):
                 "stored_value": history.stored_value(stored, days[-1]["stored_price"]),
                 "cheap_rate": varies, "currency": home["currency"] if priced else None,
                 "sells": any(day["sells"] for day in days)}
+
+    @app.get("/api/whatif")
+    def get_whatif(count: int = Query(0, ge=0, le=MOST_DAYS), conn=Depends(database)):
+        """What could be added to the battery, and with a count, what that would have saved on each of the last complete days."""
+        now = int(time.time())
+        home, book = prices(conn)
+        zone, device = history.timezone(conn), history.current_device(conn, now + CLOCK_SECONDS)
+        nothing = {"module_wh": None, "limit_w": None, "most_w": None, "charge_w": None, "reason": None, "days": []}
+        # With solar, a larger battery would also take more of that, and how much is not worked out yet
+        if not device or not book or history.has_solar(conn, now, now, now, kept["sunshine"]):
+            return nothing
+        device = device["id"]
+        measured = typical_day(conn, device, now, zone)["limit_w"]
+        found = whatif.options(conn, device, measured, now)
+        if not count or not (found["module_wh"] or found["limit_w"]):
+            return {**nothing, **found}
+        limit = measured and round(measured / 50) * 50
+        days, today = [], history.today(zone)
+        for back in reversed(range(1, count + 1)):
+            day = today - timedelta(days=back)
+            days.append((day.isoformat(), steps_of(conn, book, device, day, zone, now, limit, found["most_w"])))
+        capacity, more = history.latest_value(conn, device, "capacity_wh", now), found["module_wh"]
+        changes = {}
+        if more:
+            changes["module"] = whatif.Battery(capacity + more, "below")
+        if found["limit_w"] and capacity:
+            changes["limit"] = whatif.Battery(capacity, "more")
+            changes["both"] = whatif.Battery(capacity + more, "more")
+        reason, result = whatif.replay(days, capacity, changes) if capacity else ("few", [])
+        return {**found, "charge_w": whatif.charging_power([day for _, day in days]), "reason": reason, "days": result}
+
+    def steps_of(conn, book, device, day, zone, now, limit, most):
+        """One day for whatif.replay(), or None if it was not recorded completely or a price is missing."""
+        start, stop = history.day_bounds(day, zone)
+        periods = tuple(history.price_periods(book, start, stop))
+        last = history.last_reading(conn, start, stop)
+        if last is None or not all(price for _, _, price in periods):
+            return None
+        capacity = history.latest_value(conn, device, "capacity_wh", now)  # only days with the capacity of now count
+        key = start, stop, periods, device, last, limit, most, capacity and round(capacity / 100)
+        finished = kept["steps"]
+        with adding_up:
+            if key not in finished:
+                if len(finished) > 2 * MOST_DAYS:  # the prices or the limit changed many times
+                    finished.clear()
+                found = whatif.read_day(conn, device, start, stop, now, periods, history.cheap_times(periods), limit, most)
+                recorded = sum(step.seconds for step in found.steps) if found else 0
+                if now - stop <= SETTLED_SECONDS:
+                    return found if recorded >= COMPLETE * (stop - start) else None
+                finished[key] = found if recorded >= COMPLETE * (stop - start) else None
+            return finished[key]
 
     @app.get("/api/setup")
     def get_setup(conn=Depends(database), view_only=Depends(view_only)):

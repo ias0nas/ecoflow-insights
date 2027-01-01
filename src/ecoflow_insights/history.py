@@ -34,6 +34,7 @@ LIMIT_GRID_W = 200
 LIMIT_ROW = 6            # readings in a row
 LIMIT_LATEST = 240       # only the latest readings count, so a changed limit is noticed soon
 LIMIT_ENOUGH = 24
+NO_OUTPUT_W = 50         # a battery that says it can supply less than this cannot supply anything right now
 LIMIT_CHARGE_PCT = 10    # this far above the floor, because a nearly empty battery may hold back
 
 SAVING_DAYS = 7          # what is in the battery was charged on one of this many days
@@ -288,6 +289,12 @@ def _with_selling(periods, selling):
     return [(end, at(periods, end), at(selling, end)) for end in ends]
 
 
+def _place(ends):
+    """SQL for which of these periods a reading is in, by the moments on which they end."""
+    return " ".join(["CASE WHEN ts < :start THEN 0", *(f"WHEN ts < {int(until)} THEN {i}" for i, until in enumerate(ends[:-1])),
+                     f"ELSE {len(ends) - 1} END"])
+
+
 def _setting(conn, batteries, key, start, end):
     """SQL for the value of a setting at each reading, or None if one of these batteries never told it."""
     cases = []
@@ -316,9 +323,7 @@ def totals(conn, start, end, now, periods, cheap=(), solar=False, selling=()):
     short = f"abs(battery_w) <= {IDLE_W} AND grid_to_home > {EMPTY_GRID_W}"  # the part at the cheapest price is not in this
     stretch = _with_selling(periods, selling)
     # Each reading belongs to the period it was taken in, so the parts add up to the day's total
-    index = " ".join(["CASE WHEN ts < :start THEN 0",
-                      *(f"WHEN ts < {int(until)} THEN {i}" for i, (until, _, _) in enumerate(stretch[:-1])),
-                      f"ELSE {len(stretch) - 1} END"])
+    index = _place([until for until, _, _ in stretch])
     rows = conn.execute(f"""{_split(batteries, cheap, solar)}
         SELECT {index} AS period, {SUMS}, min(soc_pct) AS low, max(soc_pct) AS high,
                sum(CASE WHEN used + grid_w + battery_w IS NOT NULL THEN seconds END) AS recorded,
@@ -332,10 +337,10 @@ def totals(conn, start, end, now, periods, cheap=(), solar=False, selling=()):
         FROM held GROUP BY 1""", {"start": start, "end": end, "now": max(now, start)}).fetchall()
     flows = dict.fromkeys([*FLOWS, *SPLIT, *CHEAP_SHARES], 0)
     costs, unpriced = dict.fromkeys([*BOUGHT, "cheap_to_battery"], 0), 0
-    battery = {"saved": 0, "charged_kwh": 0, "charging_cost": 0, "rise_pct": 0, "unpriced_kwh": 0,
-               "lowest_price": min((price.per_kwh for _, price, _ in stretch if price), default=None)}
+    battery = {"saved": 0, "saved_cheap": 0, "charged_kwh": 0, "charging_cost": 0, "rise_pct": 0, "unpriced_kwh": 0,
+               "lowest_price": min((price.per_kwh for _, price, _ in stretch if price), default=None), "cheap": bool(cheap)}
     for row in rows:
-        _, price, sold_at = stretch[row["period"]]
+        until, price, sold_at = stretch[row["period"]]
         for name in flows:
             flows[name] += row[name] or 0
         if price:
@@ -343,7 +348,10 @@ def totals(conn, start, end, now, periods, cheap=(), solar=False, selling=()):
                 costs[name] += (row[name] or 0) * price.per_kwh
             earned = sold_at.per_kwh if sold_at else 0  # nobody pays for it if there is no such price
             charged, bought = row["battery_charge"] or 0, row["grid_to_battery"] or 0
-            battery["saved"] += (row["not_bought"] or 0) * price.per_kwh - (row["not_sold"] or 0) * earned
+            saved = (row["not_bought"] or 0) * price.per_kwh - (row["not_sold"] or 0) * earned
+            battery["saved"] += saved
+            if any(since < until <= end_ for since, end_ in cheap):
+                battery["saved_cheap"] += saved
             battery["charged_kwh"] += charged
             battery["charging_cost"] += bought * price.per_kwh + max(charged - bought, 0) * earned
             battery["rise_pct"] += row["rise_pct"] or 0
@@ -357,7 +365,7 @@ def totals(conn, start, end, now, periods, cheap=(), solar=False, selling=()):
     battery["capacity_wh"] = parts[-1].capacity if parts else None
     return {
         "has_solar": solar, "flows": flows, "costs": costs, "cost": sum(costs[name] for name in BOUGHT), "unpriced_kwh": unpriced,
-        "stored_kwh": stored(parts), "battery": battery, "sells": any(price for _, _, price in stretch),
+        "stored_kwh": stored(parts), "battery": battery, "cheap_rate": bool(cheap), "sells": any(price for _, _, price in stretch),
         "recorded_seconds": sum(row["recorded"] or 0 for row in rows),
         "supplying_seconds": sum(row["supplying"] or 0 for row in rows),
         "empty_seconds": sum(row["at_reserve" if kept else "at_lowest"] or 0 for row in rows) if lowest else None,
@@ -385,7 +393,8 @@ def savings(battery, price):
     if price is None:
         price = max(battery["lowest_price"] or 0, 0)
     kept = battery["rise_pct"] / 100 * (battery["capacity_wh"] or 0) / 1000 * price
-    return {"saved": battery["saved"] + kept, "saved_kept": kept, "saved_unpriced_kwh": battery["unpriced_kwh"], "stored_price": price}
+    # The part at the lowest price is mostly what charging cost, so less than nothing. What is still in the battery was charged then.
+    return {"saved": battery["saved"] + kept, "saved_cheap": battery["saved_cheap"] + kept if battery["cheap"] else 0, "saved_kept": kept, "saved_unpriced_kwh": battery["unpriced_kwh"], "stored_price": price}
 
 
 def stored_value(stored_kwh, price):
@@ -581,6 +590,19 @@ def _charge_limits(conn, device_id, now):
     return low, high, reserve, reserve if on else low
 
 
+def most_output(conn, device_id, now):
+    """The most the battery says it can supply, in watts, or None if it never told.
+
+    When it is empty or being charged it says 0 or 1, and one reading can be odd, so the middle one of what it said in the last
+    days counts, without those.
+    """
+    found = [row["value"] for row in conn.execute(
+        "SELECT value FROM measurement WHERE device_id = ? AND metric_id = (SELECT id FROM metric WHERE key = 'max_output_w') "
+        "AND ts > ? AND ts <= ? AND value > ? ORDER BY value", (device_id, now - LIMIT_HISTORY, now, NO_OUTPUT_W))]
+    last = latest_value(conn, device_id, "max_output_w", now) or 0  # from before, if it told nothing in these days
+    return found[len(found) // 2] if found else last if last > NO_OUTPUT_W else None
+
+
 def output_limit(conn, device_id, now):
     """The most the battery supplies, in watts, or None if there is nothing to go on.
 
@@ -600,7 +622,7 @@ def output_limit(conn, device_id, now):
                                       LIMIT_ROW * MAX_HOLD, LIMIT_GRID_W, -IDLE_W, floor + LIMIT_CHARGE_PCT,
                                       LIMIT_LATEST)).fetchall()
     if len(rows) < LIMIT_ENOUGH:
-        return latest_value(conn, device_id, "max_output_w", now) or None
+        return most_output(conn, device_id, now)
     limit = sorted(row["watts"] for row in rows)[int(len(rows) * 0.9)]
     # It may have supplied more since, without needing the grid's help
     more = conn.execute("SELECT max(w) FROM (SELECT avg(-battery_w) AS w FROM system_sample WHERE device_id = ? "
