@@ -457,7 +457,7 @@ def store(conn, new, changing, connected=False, since=None):
     """Save them. Whoever has the form open at that moment is told, as with any other change."""
     before = household.document(conn)
     after, _ = merge(before, new, connected)
-    if since:  # nor is one that was stored earlier
+    if since:
         began = datetime.fromtimestamp(since, ZONE).date().isoformat()
         after["tariff"] = [t for t in after["tariff"] if not is_ours(t["key"]) or t.get("valid_to", "9999") >= began]
     if before is None or not household.same(before, after):  # or whoever has the form open would be disturbed every day

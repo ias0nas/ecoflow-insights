@@ -11,7 +11,7 @@ const SEASONS = 0.25; // how much more or less a whole year could save per day t
 // battery that fills at night and empties every day. With solar, summer and winter differ far more than that.
 export const LONGEST = 15; // years
 const BESIDE = 1.5; // how much further than the last line the chart goes, if there are several
-const EXTRA = 0.8; // the same for what is added to the battery. That mostly helps on days with much use, which are not spread over the year. A guess.
+const EXTRA = 0.8; // as SEASONS, for what is added to the battery. That mostly helps on days with much use, which are not spread over the year. A guess.
 const TRUST = 0.25; // an error larger than this share of what an addition saves says nothing about it
 const SMALL = 0.01; // but an error this small against what the battery saves is no problem, or saving nothing could not be said
 const PATIENCE = 30; // days of recording, after which too few complete ones are no longer because it only just began

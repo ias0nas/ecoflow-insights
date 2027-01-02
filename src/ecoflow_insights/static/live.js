@@ -85,7 +85,6 @@ function backupNotice({ kind, since, connected, text }) {
   return `${last ? `There has been no new backup in your Google Drive since ${last}.` : "No backup has reached your Google Drive yet."}${text ? ` ${text}` : ""} See Backups.`;
 }
 
-// Everything that is wrong, or an empty text
 export function problems({ logger, damaged, backup, sample }) {
   return [damaged && `Your recordings were damaged on ${clock(damaged.ts, { day: "numeric", month: "long" })}, so recording went on in a new file. The old one is kept as ${damaged.file}.${damaged.setup_lost ? " Your electricity prices could not be read from it, so please fill them in again." : ""}`,
     backup && backupNotice(backup), logger.message,

@@ -44,11 +44,16 @@ const STATUS = {
   stopped: ["Not recording", "No new readings are being saved. The top of the dashboard says what is wrong."],
   offline: ["Not connected", "This page cannot reach the service behind it, so it does not know if readings are being saved. It keeps trying."],
 };
+let answered = true;
 export function showStatus(state) {
+  if (state !== "offline" && !answered) dispatchEvent(new Event("service-back"));
+  answered = state !== "offline";
   const color = state === "offline" ? "stopped" : state;
   const [name, about] = STATUS[state];
-  if ($("status").dataset.state !== color) $("status").dataset.state = color;
-  setText($("status"), name);
+  for (const node of [$("status"), $("status-end")]) {
+    if (node.dataset.state !== color) node.dataset.state = color;
+    setText(node, name);
+  }
   setText($("status-about"), about);
   Object.assign($("status").dataset, { tipTitle: name, tip: about });
 }

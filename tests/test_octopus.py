@@ -433,7 +433,6 @@ def test_a_tariff_from_before_the_recording_is_left_out(conn, path, supplier):
     connection.connect(KEY)
     only = told(conn)
     assert [t["valid_from"] for t in only] == ["2026-11-25"]
-    # An earlier version stored it, and it goes away by itself. What someone typed in for that time does not.
     data = household.document(conn)
     old = {**only[0], "valid_from": "2026-10-10", "valid_to": "2026-11-24"}
     household.save(conn, {**data, "tariff": [{**old, "key": "octopus-import-2026-10-10"}, {**old, "key": "typed", "valid_from": "2026-01-01", "valid_to": "2026-10-09"}, *only]})

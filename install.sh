@@ -1,6 +1,8 @@
 #!/bin/sh
 # Installs or updates EcoFlow Insights on this Mac or Linux computer. Run it again to update.
 # --no-recording installs only the dashboard. More options: README.md
+# --unattended is how every installed version calls the install.sh of a newer one, if nobody is at the keyboard. It answers 75,
+# without having changed anything, if that is needed. Both have to stay like this, and so does the name of this file.
 set -eu
 
 APP="$HOME/.ecoflow-insights/app"
@@ -18,7 +20,7 @@ if [ "$(id -u)" -eq 0 ]; then
     exit 1
 fi
 
-PATH="$HOME/.local/bin:$PATH"
+PATH="$HOME/.local/bin:$PATH:/opt/homebrew/bin:/usr/local/bin" # a service does not get the last two by itself
 if ! command -v uv >/dev/null; then
     echo "Installing uv, which manages Python..."
     if command -v curl >/dev/null; then
@@ -38,6 +40,33 @@ if ! "$APP/bin/python" -c "import sys; sys.exit(sys.prefix == sys.base_prefix)" 
     # --clear, because a damaged one can still be there. Only the program is in that folder.
     uv venv --quiet --clear --python-preference only-managed --python 3.13 "$APP"
 fi
+# Everything that can refuse has to do so here, while nothing was changed
+"$APP/bin/python" -IB - "$SOURCE" "$@" <<'CHECK' || exit $?
+import re
+import sys
+from importlib.metadata import PackageNotFoundError, version
+from pathlib import Path
+
+source, options = Path(sys.argv[1]), sys.argv[2:]
+number = lambda text: [int(part) for part in re.findall("[0-9]+", text)]
+new = re.search('^version = "(.+)"', (source / "pyproject.toml").read_text("utf-8"), re.M)[1]
+try:
+    old = version("ecoflow-insights") or "0"
+except PackageNotFoundError:
+    old = "0"
+if number(new) < number(old):
+    sys.exit(f"This is version {new}, but {old} is installed already. Nothing was changed.")
+if "--unattended" in options:
+    sys.path.insert(0, str(source / "src"))  # only this version knows what it is going to change
+    try:
+        from ecoflow_insights import service
+
+        needed = service.needs_password()
+    except Exception as error:  # then someone should see what happens
+        print(f"Could not find out whether a password is needed: {error!r}", file=sys.stderr)
+        needed = True
+    sys.exit(75 if needed else 0)
+CHECK
 echo "Installing EcoFlow Insights..."
 # Exactly the library versions this release was tested with, then the program itself
 LOCKED=$(mktemp)

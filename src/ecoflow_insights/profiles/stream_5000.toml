@@ -21,8 +21,7 @@ solar_w   = { offset = 0x020A, type = "f32", unit = "W", poll = "live", min = -1
 battery_w = { offset = 0x020C, type = "f32", unit = "W", poll = "live", min = -100000, max = 100000 }
 soc_pct   = { offset = 0x020E, type = "u16", unit = "%", poll = "live", min = 0, max = 100 }
 
-# Read just after the block above. Comparing the inverter with the battery may show conversion
-# losses. Its sign is the opposite of battery_w: + means discharging.
+# The sign of inverter_w is the opposite of battery_w: + means discharging.
 inverter_w = { offset = 0x0016, type = "i16", unit = "W", poll = "live" }
 socket_w   = { offset = 0x2401, type = "f32", unit = "W", poll = "live", min = -20000, max = 20000 }
 
@@ -50,7 +49,6 @@ soc_max_pct        = { offset = 0x2201, type = "u16", unit = "%", kind = "settin
 
 socket_on          = { offset = 0x2403, type = "u16", unit = "", kind = "setting" }
 
-# Limits decide how much a battery can charge in a cheap period, so payback needs them.
 # EcoFlow lists every one of these, but some models do not have them all.
 max_output_w             = { offset = 0x0221, type = "u32", unit = "W" }
 max_input_w              = { offset = 0x0223, type = "u32", unit = "W" }
@@ -71,7 +69,7 @@ target_meter_w    = { offset = 0x1612, type = "i16", unit = "W", kind = "setting
 target_inverter_w = { offset = 0x1613, type = "i16", unit = "W", kind = "setting" }
 target_port_w     = { offset = 0x1614, type = "i16", unit = "W", kind = "setting" }
 
-# Fault codes, to explain odd readings later
+# Fault codes
 system_fault_1   = { offset = 0x0801, type = "u16", unit = "" }
 system_fault_2   = { offset = 0x0802, type = "u16", unit = "" }
 system_fault_3   = { offset = 0x0803, type = "u16", unit = "" }

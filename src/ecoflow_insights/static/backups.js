@@ -1,4 +1,5 @@
 import { $, dateText, openExplanations, request, setText, showViewOnly, watchStatus } from "./common.js";
+import { watchVersion } from "./version.js";
 
 const NAMES = { maximum: "Maximum", balanced: "Balanced", minimal: "Minimal space" };
 const KEPT = { day: "Daily", week: "Weekly", month: "Monthly", year: "Yearly" };
@@ -191,3 +192,4 @@ addEventListener("pageshow", (event) => { if (event.persisted) look(); });
 openExplanations();
 look();
 watchStatus();
+watchVersion();

@@ -90,7 +90,7 @@ class Handler(BaseHTTPRequestHandler):
         self.answer(200, {"data": {"viewer": {"accounts": [{"number": "A-1234ABCD"}]}}})
 
     def costs(self, account, periods):
-        """As the real one answered on 30 December 2026: the day price is always there, the night price only when it counts."""
+        """The day price is always there, the night price only when it counts."""
         assert account == "A-1234ABCD" and len(periods) <= 14
         self.server.log.append(("costs", (periods[0]["start"][:10], periods[-1]["start"][:10])))
         moment = lambda text, otherwise=None: datetime.fromisoformat(text).timestamp() if text else otherwise

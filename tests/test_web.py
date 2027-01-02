@@ -191,7 +191,7 @@ def test_other_devices_can_look_at_everything(visitor, monkeypatch):
     monkeypatch.setattr(web.discovery, "computer", lambda: "attic")
     for page in ("/", "/prices.html", "/payback.html", "/backups.html"):
         assert visitor.get(page).status_code == 200
-    for path in ("/api/now", "/api/setup", "/api/backup"):
+    for path in ("/api/now", "/api/setup", "/api/backup", "/api/version"):
         assert visitor.get(path).json()["view_only"] == "attic"
     assert visitor.get(f"/api/day/{DAY}").status_code == visitor.get("/api/days").status_code == 200
 
@@ -279,8 +279,9 @@ def test_the_real_server_is_there_for_the_network_and_knows_who_is_here(conn, tm
 
 def test_missing_database_is_explained_and_not_created(tmp_path):
     path = tmp_path / "missing.db"
-    response = TestClient(create_app(path), base_url="http://localhost", client=("127.0.0.1", 50000)).get("/api/now")
-    assert response.status_code == 503
+    client = TestClient(create_app(path), base_url="http://localhost", client=("127.0.0.1", 50000))
+    assert client.get("/api/now").status_code == 503
+    assert client.get("/api/version").json()["version"]  # an update may be what repairs it
     assert not path.exists()
 
 

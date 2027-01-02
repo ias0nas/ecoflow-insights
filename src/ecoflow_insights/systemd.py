@@ -10,14 +10,17 @@ from pathlib import Path
 
 UNITS = {"log": "ecoflow-insights-logger.service", "web": "ecoflow-insights-web.service"}
 TITLES = {"log": "EcoFlow Insights recorder", "web": "EcoFlow Insights dashboard"}
+UPDATE = "ecoflow-insights-update"  # one name, so that there cannot be two
 LINGER = Path("/var/lib/systemd/linger")
 
 
-def _systemctl(*command, check=True):
+def _environment():
     # Not set in every kind of session, such as after "su"
-    folder = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
-    return subprocess.run(["systemctl", "--user", *command], check=check, capture_output=True, text=True,
-                          env={**os.environ, "XDG_RUNTIME_DIR": folder})
+    return {**os.environ, "XDG_RUNTIME_DIR": os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"}
+
+
+def _systemctl(*command, check=True):
+    return subprocess.run(["systemctl", "--user", *command], check=check, capture_output=True, text=True, env=_environment())
 
 
 def check():
@@ -94,6 +97,11 @@ def loaded(name):
     return _systemctl("is-active", UNITS[name], check=False).stdout.strip() not in ("inactive", "failed", "unknown", "")
 
 
+def needs_password():
+    """Whether the next ask() would keep someone waiting at the keyboard."""
+    return not (LINGER / getpass.getuser()).exists()
+
+
 def ask(removing=False):
     """Let the services run while nobody is signed in. Only the first time, and before anything is touched."""
     user = getpass.getuser()
@@ -116,6 +124,17 @@ def leftover():
         return ("Your services may still run while you are not signed in. If nothing else needs that, you can undo it with:\n"
                 f"  loginctl disable-linger {user}")
     return None
+
+
+def detach(command, log):
+    """Start something that goes on when the service that started it is stopped.
+
+    systemd ends everything a service has started along with it, so this becomes a service of its own, for once.
+    """
+    with open(log, "wb"):
+        pass
+    subprocess.run(["systemd-run", "--user", "--collect", "--quiet", f"--unit={UPDATE}", f"--property=StandardOutput=append:{log}",
+                    f"--property=StandardError=append:{log}", *command], check=True, capture_output=True, text=True, env=_environment())
 
 
 def unload(name):

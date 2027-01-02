@@ -12,7 +12,7 @@ from datetime import datetime
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-from . import backup, db, household, logger, octopus, service
+from . import backup, db, household, logger, octopus, service, update
 from .discovery import Announcer, discover
 from .modbus import Client, ModbusError
 from .profiles import identify
@@ -148,7 +148,7 @@ def cmd_web(args):
     db.connect(args.db).close()  # create it if this is the first run
     print(f"Open http://localhost:{args.web_port}", flush=True)
     app = create_app(args.db)
-    for job in app.state.backups, app.state.octopus:
+    for job in app.state.backups, app.state.octopus, app.state.releases:
         threading.Thread(target=job.run, daemon=True).start()
     serve(app, args.web_port)
 
@@ -160,7 +160,13 @@ def cmd_install(args):
     if args.recording is not None:
         recording = args.recording
     service.install(on, args.db or database or DEFAULT_DB, args.web_port or port or int(DEFAULT_PORT),
-                    recording is not False, args.force)
+                    recording is not False, args.force, args.unattended)
+    if update.installed():
+        update.forget_result()  # an update that failed before is made up for
+
+
+def cmd_update(args):
+    sys.exit(update.run())
 
 
 def cmd_uninstall(args):
@@ -199,7 +205,7 @@ def cmd_restore(args):
     print("Adding what your recording does not have yet. This can take a few minutes.", flush=True)
     added, setup = backup.bring_back_file(args.db, args.file)
     print(f"{added} readings were added{' and your electricity prices are back' if setup else ''}. "
-          "Restart the dashboard to see them in earlier totals, for example with ./install.sh.")
+          f"Restart the dashboard to see them in earlier totals, with: {APP}/bin/ecoflow-insights install")
 
 
 def cmd_note(args):
@@ -250,6 +256,7 @@ def interval(text):
 def main(argv=None):
     env = os.environ.get
     parser = argparse.ArgumentParser(prog="ecoflow-insights", description=__doc__)
+    parser.add_argument("--version", action="version", version=f"%(prog)s {update.VERSION}")
     commands = parser.add_subparsers(required=True, metavar="COMMAND")
 
     def add(name, func, text, *, database=False, device=False, web=False, keep=False):
@@ -277,7 +284,9 @@ def main(argv=None):
     p = add("install", cmd_install, "Start recording and the dashboard with your computer", database=True, web=True, keep=True)
     p.add_argument("--recording", action=argparse.BooleanOptionalAction, default=None,
                    help="without it, only the dashboard is installed. An update keeps your choice")
+    p.add_argument("--unattended", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--force", action="store_true", help="also if another computer on the network is recording")
+    add("update", cmd_update, "Get the newest version and install it")
     add("uninstall", cmd_uninstall, "Remove the services, keeping your recordings", database=True, keep=True)
     p = add("setup", cmd_setup, "Load your home, tariffs and costs from a TOML file", database=True)
     p.add_argument("file")

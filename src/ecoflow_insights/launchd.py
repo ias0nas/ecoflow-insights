@@ -5,6 +5,7 @@ macOS lets daemons reach devices on the local network, but not LaunchAgents. Add
 import getpass
 import plistlib
 import subprocess
+import threading
 from pathlib import Path
 
 FOLDER = Path("/Library/LaunchDaemons")
@@ -93,12 +94,24 @@ def _sudo(*command, check=True):
     subprocess.run(["sudo", *command], check=check, stderr=None if check else subprocess.DEVNULL)
 
 
+def needs_password():
+    """Whether the next ask() would keep someone waiting at the keyboard."""
+    return True
+
+
 def ask(removing=False):
     """For permission, before anything is touched, so that a wrong password changes nothing."""
     print("Your Mac password is needed to remove the services." if removing else
           "Your Mac password is needed to start this automatically with your computer.\n"
           "The services themselves run as you, not as an administrator.", flush=True)
     _sudo("-v")
+
+
+def detach(command, log):
+    """Start something that goes on when the service that started it is stopped."""
+    with open(log, "wb") as out:
+        process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True)
+    threading.Thread(target=process.wait, daemon=True).start()  # so that nothing is left of it once it has ended
 
 
 def unload(name):

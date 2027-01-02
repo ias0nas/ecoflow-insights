@@ -75,27 +75,74 @@
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 body { background: var(--page); color: var(--ink); font: 15px/1.45 Oxanium, system-ui, sans-serif; }
-main { padding: var(--gap) 2.5% 24px; }
+main { padding: var(--gap) 2.5% 8px; }
 
-/* The menu: a bar above the page, or beside it if there is room. What is being recorded is no news, so a bar
-   only says so when it is not, or when the keyboard gets there. */
-header { display: flex; align-items: center; gap: 4px 20px; min-height: var(--bar); padding: 5px 2.5%; background: var(--surface); border-bottom: 1px solid var(--border); }
+/* The menu: a bar above the page, or beside it if there is room. In a narrow bar there is no room for the
+   version and what is being recorded, so those are at the end of the page, and the bar only says what needs attention. */
+header { position: relative; z-index: 5; display: flex; align-items: center; gap: 4px 20px; min-height: var(--bar); padding: 5px 2.5%; background: var(--surface); border-bottom: 1px solid var(--border); }
 .brand { display: flex; align-items: center; gap: 9px; }
 .logo, .name { flex: none; color: var(--logo); }
 .logo { width: 30px; height: 30px; }
 .name { width: 137px; height: 18px; }
 nav { display: flex; gap: 4px; }
-nav a { display: flex; align-items: center; gap: 9px; padding: 7px 11px; border-radius: 8px; color: var(--ink-2); font-size: 14px; text-decoration: none; white-space: nowrap; }
-nav a:hover { background: color-mix(in srgb, var(--grid) 55%, transparent); color: var(--ink); }
+nav a, .item { display: flex; align-items: center; gap: 9px; padding: 7px 11px; border: 0; border-radius: 8px; color: var(--ink-2); font-size: 14px; text-decoration: none; white-space: nowrap; }
+nav a:hover, .item:hover:not(:disabled) { background: color-mix(in srgb, var(--grid) 55%, transparent); color: var(--ink); }
 nav a[aria-current] { background: var(--grid); color: var(--ink); font-weight: 600; }
 #resize-menu { display: none; }
-#status { display: flex; align-items: baseline; gap: 8px; margin-left: auto; font-size: 13px; color: var(--ink-2); }
-#status::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; }
-#status[data-state="recording"]::before { background: var(--good); }
-#status[data-state="searching"]::before, #status[data-state="retrying"]::before { background: var(--warning); border-radius: 2px; }
-#status[data-state="stopped"]::before { background: var(--critical); border-radius: 0; }
-@media (max-width: 1399px) {
-  #status[data-state="recording"]:not(:focus-visible) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* as .spoken, so that a change is read out */
+#status, #status-end { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+#status { margin-left: auto; }
+:is(#status, #status-end)::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; }
+:is(#status, #status-end)[data-state="recording"]::before { background: var(--good); }
+:is(#status, #status-end):is([data-state="searching"], [data-state="retrying"])::before { background: var(--warning); border-radius: 2px; }
+:is(#status, #status-end)[data-state="stopped"]::before { background: var(--critical); border-radius: 0; }
+.item { position: relative; min-width: 0; height: 34px; }
+.item:has(span:empty) { visibility: hidden; }
+#version { margin-left: auto; }
+/* A dot on its icon, for which there is always room, so that nothing moves */
+#version:not([data-quiet])::before { content: ""; position: absolute; top: 6px; left: 20px; box-sizing: content-box; width: 8px; height: 8px; border: 2px solid var(--tint); border-radius: 50%; background: var(--link); }
+#version[data-bad]::before { border-radius: 4px; background: var(--warning); }
+#version:not([data-quiet]) { --tint: color-mix(in srgb, var(--link) 13%, var(--surface)); background: var(--tint); color: color-mix(in srgb, var(--link) 75%, var(--ink)); font-weight: 600; }
+#version:not([data-quiet]):hover { background: color-mix(in srgb, var(--link) 22%, var(--surface)); }
+#version[data-bad] { --tint: color-mix(in srgb, var(--warning) 20%, var(--surface)); color: var(--ink); }
+#version[data-bad]:hover { background: color-mix(in srgb, var(--warning) 32%, var(--surface)); }
+/* Says once that there is a new version. version.js gives it its place and its arrow. */
+#version-hint { position: absolute; width: max-content; max-width: calc(100vw - 16px); }
+/* It would cover what is wrong, and that matters more */
+:root:has(#status:not([data-state="recording"]), #problem:not([hidden])) #version-hint { visibility: hidden; }
+#version-hint p { padding-right: 34px; font-weight: 600; }
+#version-hint .close { position: absolute; top: 7px; right: 8px; min-width: 32px; height: 32px; }
+#version-hint button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); }
+#version-hint .see { height: 30px; margin-top: 8px; padding: 0 14px; background: #ffffff; color: #1b64be; font-size: 13px; font-weight: 600; }
+#version-hint .see:hover:not(:disabled) { background: #e4eefb; }
+#version-hint button:focus-visible { outline-color: #ffffff; }
+@media (min-width: 981px) and (max-width: 1399px) {
+  #version + #status { flex: none; min-width: 78px; margin-left: -11px; } /* room for "Recording", so that the version stays where it is */
+  #status:empty { visibility: hidden; }
+}
+@media (max-width: 980px) {
+  #version[data-quiet]:not(:focus-visible), #status:empty, #status[data-state="recording"]:not(:focus-visible) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); } /* as .spoken, so that a change is read out */
+  /* Only the dot, at the end of the first line, where there is always room for it. The rest could need a line of its own. */
+  #version:not([data-quiet]) { --tint: var(--surface); position: absolute; top: 16px; right: 2.5%; width: 9px; height: 14px; padding: 0; background: none; }
+  #version:not([data-quiet])::before { top: 0; left: -2px; }
+  #version:not([data-quiet]) > svg { display: none; }
+  #version:not([data-quiet]) > span { font-size: 0; } /* not away, as it is the name of the button */
+  #version::after { content: ""; position: absolute; inset: -12px -8px -12px -12px; } /* easier to hit, but not wider than the window */
+  #status { margin-right: 17px; }
+}
+@media (min-width: 981px) and (max-width: 1100px) { /* beside a longer word about the recording there is not always room */
+  #version:has(+ #status[data-state]:not([data-state="recording"])) span { font-size: 0; }
+}
+@media (min-width: 981px) and (max-width: 1020px) { /* nor for the longest words of the version */
+  #version:not([data-quiet]) span { font-size: 0; }
+}
+footer { display: flex; align-items: center; gap: 9px; padding: 0 2.5% 16px; }
+#version-end { min-width: 120px; margin-left: -11px; } /* its icon is level with the cards */
+#status-end { min-height: 1.45em; }
+#status-end:empty { visibility: hidden; }
+main:not(:has(> :not([hidden], .spoken))) + footer { visibility: hidden; } /* or it would jump when the page gets its content */
+@media (min-width: 981px) {
+  main { padding-bottom: 24px; }
+  footer { display: none; }
 }
 @media (min-width: 1400px) {
   :root { --bar: 0px; }
@@ -103,7 +150,7 @@ nav a[aria-current] { background: var(--grid); color: var(--ink); font-weight: 6
      so making it small only covers the words. They are still read out. */
   body { display: grid; grid-template-columns: 208px minmax(0, 1fr); }
   header { position: sticky; top: 0; flex-direction: column; align-items: stretch; gap: 0; height: 100dvh; padding: 18px 10px; border: 0; border-right: 1px solid var(--border); }
-  .brand, #status, nav a { overflow: hidden; white-space: nowrap; }
+  .brand, #version, #status, nav a { overflow: hidden; white-space: nowrap; }
   .brand { gap: 4px; height: 26px; padding-left: 4px; }
   #resize-menu { display: grid; place-items: center; width: 38px; height: 34px; margin: 12px 0; color: var(--ink-2); }
   #resize-menu:hover { color: var(--ink); }
@@ -111,9 +158,10 @@ nav a[aria-current] { background: var(--grid); color: var(--ink); font-weight: 6
   /* An arrow shows which way it goes */
   #resize-menu:not(:hover, :focus-visible) :is(.collapse, .expand), [data-small-menu] .collapse, :root:not([data-small-menu]) .expand { display: none; }
   nav { flex-direction: column; }
-  nav a { gap: 11px; height: 34px; }
+  nav a, .item { gap: 11px; height: 34px; }
   main { padding: var(--gap) 24px 24px; }
-  #status { align-items: center; align-self: flex-start; gap: 14.5px; max-width: 100%; min-height: 20px; margin: auto 0 0; padding-left: 14.5px; }
+  #version { flex: none; margin: auto 0 8px; }
+  #status { align-items: center; align-self: flex-start; gap: 14.5px; max-width: 100%; min-height: 20px; margin: 0; padding-left: 14.5px; }
   [data-small-menu] body { grid-template-columns: 59px minmax(0, 1fr); }
 }
 @media (min-width: 1400px) and (prefers-reduced-motion: no-preference) {
@@ -131,6 +179,10 @@ nav a[aria-current] { background: var(--grid); color: var(--ink); font-weight: 6
   nav { flex-wrap: wrap; gap: 2px; }
   nav a { padding: 7px; font-size: 13px; }
   nav .symbol { display: none; }
+}
+@media (max-width: 420px) {
+  nav { margin-right: 14px; } /* room for the dot of the version */
+  nav a { padding: 7px 4px; }
 }
 
 a { color: var(--link); }
@@ -194,6 +246,10 @@ button.primary:hover:not(:disabled) { background: var(--ink); opacity: 0.85; }
   .choice button { padding: 0 7px; }
 }
 
+/* A word about something on the page, with an arrow to it. --arrow: how far along its side that is. */
+.bubble { position: relative; padding: 14px 16px; border-radius: 10px; background: var(--charging-area); color: #ffffff; font-size: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3); }
+.bubble::before { content: ""; position: absolute; top: -6px; left: var(--arrow); width: 14px; height: 14px; margin-left: -7px; border-radius: 3px 0 0; background: inherit; rotate: 45deg; }
+[data-side="left"] > .bubble::before { top: var(--arrow); left: -6px; margin: -7px 0 0; rotate: -45deg; }
 /* What tips.js shows */
 .tip { position: fixed; z-index: 10; width: max-content; max-width: min(270px, calc(100vw - 16px)); padding: 7px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 13px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14); pointer-events: none; }
 .tip:has(b) { color: var(--ink-2); }
@@ -222,6 +278,43 @@ dialog > form { padding: 20px 24px; }
 dialog > form h2 { padding: 0; margin-bottom: 10px; }
 #confirm { width: min(460px, calc(100vw - 32px)); }
 #confirm p { min-height: 60px; }
+/* The one about the version is the same on every page, whatever the page itself has for headings and fields */
+#about-version { width: min(560px, calc(100vw - 32px)); }
+#about-version > div { display: flex; flex-direction: column; gap: 18px; }
+#about-version :is(h2, h3, h4, p, section) { margin: 0; }
+#about-version :is(h3, h4) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; font-weight: 600; }
+#about-version :is(h3, h4) span { font-weight: 400; }
+#about-version .note { font-size: 13px; }
+#about-version [data-bad] { color: var(--critical); }
+#version-news { display: grid; gap: 14px; max-height: max(150px, 100dvh - 440px); overflow: auto; }
+#version-news section { display: grid; gap: 6px; }
+#version-news ul { display: grid; gap: 4px; margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); }
+#version-news :is(p, li) { overflow-wrap: anywhere; }
+#version-how { display: grid; align-content: space-between; gap: 14px; }
+#version-how[data-keeps] { min-height: 121px; } /* room for each outcome, so that nothing moves during an update */
+#version-how > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#version-how .primary { flex: none; white-space: nowrap; }
+#version-how [role="status"] { outline: none; }
+#version-how [role="status"] p:first-child { color: var(--ink); }
+#version-command > div { display: flex; align-items: center; gap: 8px; min-height: 42px; margin-top: 6px; padding: 4px 4px 4px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--page); }
+#version-command code { flex: 1; min-width: 0; font-size: 12.5px; overflow-wrap: anywhere; user-select: all; }
+#version-command button { flex: none; min-width: 68px; height: 32px; background: var(--surface); }
+#version-daily { padding-top: 16px; border-top: 1px solid var(--border); }
+#version-daily label { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 14px; color: var(--ink); cursor: pointer; }
+#version-daily label:has(:disabled) { cursor: default; }
+#version-daily .note { margin-top: 2px; }
+/* For a setting that counts at once */
+.switch { appearance: none; flex: none; width: 38px; height: 22px; margin: 0; padding: 2px; border: 1px solid transparent; border-radius: 11px; background: var(--axis); cursor: inherit; transition: background 0.15s; }
+.switch::before { content: ""; display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); transition: translate 0.15s; }
+.switch:checked { background: var(--ink); }
+.switch:checked::before { translate: 16px; }
+.switch:disabled { opacity: 0.4; }
+@media (prefers-reduced-motion: reduce) {
+  .switch, .switch::before { transition: none; }
+}
+@media (forced-colors: active) { /* which takes away the background of everything else */
+  .switch::before { background: ButtonText; }
+}
 .key { display: grid; gap: 8px; padding: 0; list-style: none; font-size: 14px; color: var(--ink-2); }
 .key b { display: block; color: var(--ink); font-weight: 600; }
 .key li { position: relative; padding-left: 24px; }

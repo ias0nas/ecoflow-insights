@@ -1,0 +1,90 @@
+# A tag such as v0.2.0 becomes a release, once the tests pass and the last release can update itself to it
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: sh .github/release/check.sh "$GITHUB_REF_NAME"
+
+  tests:
+    needs: check
+    uses: ./.github/workflows/tests.yml
+
+  # A real installation of the last release, with a made-up battery, updates itself
+  update:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - if: runner.os == 'Linux'
+        run: |
+          sudo loginctl enable-linger "$USER"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+      - name: Install the last release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LAST=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // ""')
+          # The very first one that can update itself has to start from itself
+          if [ -z "$LAST" ] || ! git cat-file -e "refs/tags/$LAST:src/ecoflow_insights/update.py"; then
+            LAST=$GITHUB_REF_NAME
+          fi
+          echo "From $LAST to $GITHUB_REF_NAME"
+          nohup python3 .github/release/battery.py > battery.log 2>&1 &
+          git worktree add --detach ../last "refs/tags/$LAST"
+          sh ../last/install.sh --no-recording
+          python3 .github/release/try_update.py seed
+          sh ../last/install.sh --recording
+          python3 .github/release/try_update.py expect "${LAST#v}"
+      - name: Update to this one
+        run: |
+          VERSION=${GITHUB_REF_NAME#v}
+          CODE=0
+          ~/.ecoflow-insights/app/bin/python .github/release/try_update.py update "$VERSION" < /dev/null || CODE=$?
+          if [ "$CODE" = 75 ]; then
+            echo "::notice::On $RUNNER_OS this update has to be done in the terminal. Say so in the notes."
+            sh install.sh
+          elif [ "$CODE" != 0 ]; then
+            exit "$CODE"
+          fi
+          python3 .github/release/try_update.py expect "$VERSION"
+      - if: failure()
+        run: tail -n 30 ~/.ecoflow-insights/logs/* battery.log || true
+
+  release:
+    needs: [tests, update]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=refs/tags/$GITHUB_REF_NAME
+          # The checkout has only the commit, without the notes
+          git fetch --force origin "$TAG:$TAG"
+          # Not %(contents): that has the signature too, if there is one
+          git tag -l --format='%(contents:subject)%0a%0a%(contents:body)' "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.txt"
+          if [ "$(git rev-parse "$TAG^{commit}")" != "$(git rev-parse "$GITHUB_SHA^{commit}")" ]; then
+            echo "::error::$GITHUB_REF_NAME was moved after the tests began."
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.txt"

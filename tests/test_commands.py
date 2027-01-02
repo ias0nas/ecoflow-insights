@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from ecoflow_insights import cli, db, discovery, logger, service, web
+from ecoflow_insights import cli, db, discovery, logger, service, update, web
 from ecoflow_insights.discovery import Found
 
 EXAMPLES = Path(__file__).parent.parent / "examples"
@@ -89,6 +89,21 @@ def test_recording_from_the_terminal(run, battery, tmp_path, monkeypatch):
     said = run("log", "--host", host, "--port", port, "--interval", "1")
     assert "Recording STREAM 5000" in said
     assert db.connect(tmp_path / "x.db").execute("SELECT count(*) FROM system_sample").fetchone()[0] >= 1
+
+
+def test_the_version(capsys):
+    for option, said in (("--version", f"ecoflow-insights {update.VERSION}\n"), ("--help", "Get the newest version and install it")):
+        with pytest.raises(SystemExit) as stopped:
+            cli.main([option])
+        assert stopped.value.code == 0 and said in capsys.readouterr().out
+    assert re.fullmatch(r"\d+\.\d+\.\d+", update.VERSION)
+
+
+def test_updating_is_also_a_command_like_the_others(monkeypatch):
+    monkeypatch.setattr(update, "run", lambda: 75)
+    with pytest.raises(SystemExit) as stopped:
+        cli.main(["update"])
+    assert stopped.value.code == 75
 
 
 @pytest.mark.parametrize("interval", ["0", "16", "x"])

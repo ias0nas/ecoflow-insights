@@ -86,7 +86,7 @@ def served(app):
 
 
 def in_chrome(script, *args):
-    return subprocess.run([NODE, str(PAGE / script), CHROME, *map(str, args)], capture_output=True, text=True, encoding="utf-8", timeout=240)
+    return subprocess.run([NODE, str(PAGE / script), CHROME, *map(str, args)], capture_output=True, text=True, encoding="utf-8", timeout=480)
 
 
 @needs_chrome
@@ -126,6 +126,35 @@ def test_what_the_pages_say(name, tmp_path, monkeypatch, request):
     assert not difference, f"\n{difference}\nIf this was meant: uv run pytest tests/test_page.py --save-pages"
 
 
+class Versions:
+    """Plays the service's part in an update, in every state that it can be in. The browser says in which, at /test/version."""
+
+    def __init__(self):
+        self.away, self.refuses = False, None
+        self.answer = {"version": "0.2.0", "on": True, "installed": True, "checked_at": int(time.time()), "newer": [], "current": None, "updating": False,
+                       "busy": None, "result": None, "command": "~/.ecoflow-insights/app/bin/ecoflow-insights update", "view_only": None}
+
+    async def reply(self, request):
+        """The answer, or None if the request is about something else."""
+        asked = request.method, request.url.path
+        if asked == ("POST", "/test/version"):
+            told = await request.json()
+            self.away, self.refuses = told.pop("away", False), told.pop("refuses", None)
+            self.answer.update(told)
+        elif asked[1] not in ("/api/version", "/api/update"):
+            return None
+        elif self.away:
+            return web.JSONResponse({}, 503)
+        elif asked == ("POST", "/api/update"):
+            if self.refuses:
+                return web.JSONResponse({"detail": self.refuses}, 409)
+            self.answer.update(updating=True, result=None)
+            return web.JSONResponse(self.answer, 202)
+        elif asked[0] == "PUT":
+            self.answer.update(await request.json())
+        return web.JSONResponse(self.answer)
+
+
 @needs_chrome
 def test_in_a_browser(tmp_path, monkeypatch):
     google = fake_google.start()
@@ -147,9 +176,12 @@ def test_in_a_browser(tmp_path, monkeypatch):
         "rate": [{"label": "Night", "price_per_kwh": 0.07, "from": "00:00", "to": "05:30"}, {"label": "Day", "price_per_kwh": 0.35}]}]})
     app = web.create_app(path)
     backups = app.state.backups
+    versions = Versions()
 
     @app.middleware("http")
     async def for_the_test(request, call_next):
+        if (answer := await versions.reply(request)) is not None:
+            return answer
         if request.url.path == "/test/connect":
             backups._save(key="key-0", connected_at=int(time.time()))
             backups.start("backup")

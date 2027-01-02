@@ -5,6 +5,7 @@ import { capital, number, watts, whole } from "./format.js";
 import { currencySymbol, formatMoney, moneyDigits, pricing } from "./money.js";
 import { ADDITIONS, amount, course, dueText, ENOUGH, gained, later, LONGEST, monthText, owned, OWN, payoff, span, totalCost, trend, undecided, WHOLE_YEAR, yearsAlone } from "./payoff.js";
 import { dayOf, daysFrom, useTimezone } from "./time.js";
+import { watchVersion } from "./version.js";
 
 const REFRESH = 600000;
 const RETRY = 20000;
@@ -595,3 +596,4 @@ async function refresh(again) {
 }
 document.fonts.load("1em Oxanium", "a").catch(() => {}).then(() => refresh(false));
 watchStatus();
+watchVersion();

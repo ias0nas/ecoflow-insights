@@ -29,7 +29,7 @@
 .option { display: grid; grid-template-columns: max-content 130px; align-items: center; gap: 2px 14px; }
 .option[hidden] { display: none; }
 .option .check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); white-space: nowrap; }
-.option p { grid-area: 2 / 1 / 3 / 3; padding-left: 21px; font-size: 13px; color: var(--ink-2); }
+.option p { grid-area: 2 / 1 / 3 / 3; padding-left: 26px; font-size: 13px; color: var(--ink-2); }
 .option .money { grid-area: 1 / 2; margin: 0; }
 .option .money i { padding: 0 0 0 10px; }
 #dearer { grid-template: 38px auto / max-content 68px 68px; column-gap: 10px; align-items: start; }

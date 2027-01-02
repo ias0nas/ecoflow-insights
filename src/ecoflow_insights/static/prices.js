@@ -1,6 +1,7 @@
 import { $, dateText, request, setText, shift, showViewOnly, watchStatus } from "./common.js";
 import { formatPrice, priceShade, toShown, toStored, units } from "./money.js";
 import { coversEverything, DAYS, matches, minutes } from "./tariffs.js";
+import { watchVersion } from "./version.js";
 
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -634,3 +635,4 @@ $("confirm").addEventListener("close", async () => {
 load().catch(explain);
 
 watchStatus();
+watchVersion();

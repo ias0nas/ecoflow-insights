@@ -16,8 +16,9 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import backup, db, discovery, history, household, octopus, whatif
+from . import backup, db, discovery, history, household, octopus, update, whatif
 from .logger import CLOCK_SECONDS
+from .releases import Releases
 
 FRESH_SECONDS = 90    # a sample this recent means recording is working
 SILENT_SECONDS = 180  # a logger quiet for this long is not running
@@ -157,6 +158,7 @@ def create_app(path):
     app.add_middleware(GZipMiddleware, compresslevel=5)  # a day is 300 KB, and an open page asks for it every minute
     app.state.backups = backups
     supplier = app.state.octopus = octopus.Octopus(path)
+    releases = app.state.releases = Releases()
 
     @app.middleware("http")
     async def guard(request: Request, call_next):
@@ -334,7 +336,7 @@ def create_app(path):
         home, book = prices(conn)
         zone, device = history.timezone(conn), history.current_device(conn, now + CLOCK_SECONDS)
         nothing = {"module_wh": None, "limit_w": None, "most_w": None, "charge_w": None, "reason": None, "days": []}
-        # With solar, a larger battery would also take more of that, and how much is not worked out yet
+        # With solar, a larger battery would also take more of that, which whatif.py does not count
         if not device or not book or history.has_solar(conn, now, now, now, kept["sunshine"]):
             return nothing
         device = device["id"]
@@ -430,6 +432,7 @@ def create_app(path):
     @app.exception_handler(household.SetupError)
     @app.exception_handler(household.Conflict)
     @app.exception_handler(backup.Problem)
+    @app.exception_handler(update.Problem)
     async def cannot(request, error):
         return JSONResponse({"detail": str(error) or "Your prices were changed at the same time. Please try again."}, 409)
 
@@ -470,6 +473,20 @@ def create_app(path):
     def restore(id: str = Body(embed=True)):
         backups.start("restore", id)
         return backups.status()
+
+    @app.get("/api/version")
+    def get_version(view_only=Depends(view_only)):
+        return {**releases.status(backups.job), "view_only": view_only}
+
+    @app.put("/api/version")
+    def look_for_versions(on: bool = Body(embed=True)):
+        releases.switch(on)
+        return get_version(None)
+
+    @app.post("/api/update", status_code=202)
+    def start_update():
+        releases.start(backups.job)
+        return get_version(None)
 
     app.mount("/", StaticFiles(directory=str(resources.files(__package__).joinpath("static")), html=True))
     return app

@@ -41,8 +41,6 @@
 #history .title { position: relative; margin-bottom: 10px; }
 /* Points at the small buttons above it, once. hint.js gives it its place. */
 #hint { position: absolute; z-index: 5; width: min(310px, 100%); }
-#hint > div { position: relative; padding: 14px 16px; border-radius: 10px; background: var(--charging-area); color: #ffffff; font-size: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3); }
-#hint > div::before { content: ""; position: absolute; top: -6px; left: var(--arrow); width: 14px; height: 14px; margin-left: -7px; border-radius: 3px 0 0; background: inherit; rotate: 45deg; }
 #hint p { margin-top: 6px; }
 #hint button { display: block; height: 32px; margin: 12px 0 0 auto; padding: 0 16px; background: #ffffff; color: #1b64be; font-size: 14px; font-weight: 600; }
 #hint button:hover { background: #e4eefb; }

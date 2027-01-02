@@ -316,7 +316,6 @@ export class DaysChart extends Chart {
           hideOverlap: true, interval: Math.ceil((days.length * 66) / (width - 68)) - 1,
           formatter: (_, i) => days[i].label,
         },
-        // Days with missing recording get a shaded background
         splitArea: { show: true, interval: 0, areaStyle: { color: days.map((day) => (day.incomplete ? color("missing") : "transparent")) } },
       },
       yAxis: limits(days.flatMap((day) => [day.size, ...stacks.map((stack) => stack.value(day))]), unit, axis),

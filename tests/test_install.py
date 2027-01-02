@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from ecoflow_insights import cli, db, discovery, launchd, service, systemd
+from ecoflow_insights import cli, db, discovery, launchd, service, systemd, update
 
 
 class Computer:
@@ -51,7 +51,9 @@ class Computer:
 
     def kill(self, pid, sent):
         assert sent == signal.SIGTERM  # so that it can save what is pending
-        name = next(name for name, known in self.loaded.items() if known == pid)
+        name = next((name for name, known in self.loaded.items() if known == pid), None)
+        if name is None:
+            raise ProcessLookupError
         self.did.append(f"restart {name}")
         if self.starts_again(name):
             self.start(name)
@@ -200,8 +202,8 @@ def pretend(fake, monkeypatch):
     monkeypatch.setattr(service.os, "kill", fake.kill)
     monkeypatch.setattr(service.os, "getuid", lambda: 501)
     monkeypatch.setattr(service.db, "running_logger", fake.recorder)
-    monkeypatch.setattr(service.discovery, "recorders", lambda: [])
-    monkeypatch.setattr(service.discovery, "own_address", lambda: "192.168.1.50")
+    monkeypatch.setattr(discovery, "recorders", lambda: [])
+    monkeypatch.setattr(discovery, "own_address", lambda: "192.168.1.50")
     monkeypatch.setattr(service, "_page_answers", lambda port: bool(fake.loaded.get("web")))
     monkeypatch.setattr(service, "_port_is_free", lambda port: "web" not in fake.loaded or str(port) not in fake.words("web"))
     monkeypatch.setattr(service, "_records", lambda database, since: True)
@@ -302,14 +304,14 @@ def test_the_recording_of_another_user_is_not_used(mac, path, monkeypatch):
 
 
 def test_only_the_dashboard(computer, path, capsys, monkeypatch):
-    monkeypatch.setattr(service.discovery, "recorders", lambda: pytest.fail("two dashboards do not disturb each other"))
+    monkeypatch.setattr(discovery, "recorders", lambda: pytest.fail("two dashboards do not disturb each other"))
     install(path, 9000, "--no-recording")
     assert computer.loaded.keys() == {"web"}
     assert "Installed without recording" in capsys.readouterr().out
     install()  # an update keeps that, and where the database is
     assert computer.loaded.keys() == {"web"}
     assert service.installed(computer.module) == (str(path.resolve()), 9000, False)
-    monkeypatch.setattr(service.discovery, "recorders", lambda: [])
+    monkeypatch.setattr(discovery, "recorders", lambda: [])
     install(None, None, "--recording")
     assert computer.loaded.keys() == {"log", "web"} and str(path.resolve()) in computer.words("log")
     install(None, None, "--no-recording")
@@ -317,7 +319,7 @@ def test_only_the_dashboard(computer, path, capsys, monkeypatch):
 
 
 def test_another_computer_that_records(computer, path, monkeypatch, capsys):
-    monkeypatch.setattr(service.discovery, "recorders", lambda: ["attic"])
+    monkeypatch.setattr(discovery, "recorders", lambda: ["attic"])
     said = refused(["install", "--db", str(path)])
     assert said.startswith("attic is already recording on your network") and "--no-recording" in said
     assert "did not finish" not in capsys.readouterr().out  # as it never began
@@ -380,13 +382,103 @@ def test_a_service_that_does_not_stop(computer, path, capsys, monkeypatch):
     assert "Recording is still running" in capsys.readouterr().out
 
 
-def test_a_service_without_a_process_is_loaded_again(computer, path):
+def test_a_service_that_never_gets_a_process_is_loaded_again(computer, path):
     """Such as after it was stopped by hand: there is nothing to restart."""
     install(path, 9000)
     computer.loaded["log"] = None
     computer.did = []
     install()
     assert computer.loaded["log"] and computer.loads("log") in computer.did and "restart web" in computer.did
+    assert computer.now > service.STOP_SECONDS  # it got the time to come back by itself
+
+
+def test_loading_it_again_can_need_a_password(mac, path):
+    install(path, 9000)
+    mac.loaded["log"], mac.did, mac.password = None, [], False
+    assert "password" in refused(["install"])
+    assert mac.loads("log") not in mac.did and "log" in mac.loaded
+
+
+def test_a_recorder_that_keeps_crashing_needs_no_password(computer, path, monkeypatch):
+    """It has no process most of the time. The system starts it again by itself, and then it is the new version."""
+    install(path, 9000)
+    computer.loaded["log"], computer.did, computer.password = None, [], False
+
+    def wait(seconds):
+        computer.sleep(seconds)
+        if computer.loaded["log"] is None and computer.now > since + 10:
+            computer.start("log")
+
+    since = computer.now
+    monkeypatch.setattr(service.time, "sleep", wait)
+    assert not service.needs_password()
+    install()
+    assert computer.loaded["log"] and computer.loads("log") not in computer.did
+    assert not [step for step in computer.did if step.startswith("sudo")]
+
+
+def test_a_process_that_ends_just_before_it_is_ended(computer, path, monkeypatch):
+    install(path, 9000)
+
+    def too_late(pid, sent):
+        computer.start(next(name for name, known in computer.loaded.items() if known == pid))
+        computer.kill(pid, sent)  # refuses, as that process is gone
+
+    monkeypatch.setattr(service.os, "kill", too_late)
+    before, computer.did = dict(computer.loaded), []
+    install()
+    assert all(computer.loaded[name] not in (None, before[name]) for name in before) and computer.loads("log") not in computer.did
+
+
+def test_a_process_that_does_not_come_back(computer, path, monkeypatch):
+    install(path, 9000)
+    monkeypatch.setattr(computer, "starts_again", lambda name: False)
+    assert "recorder did not restart" in refused(["install"])
+
+
+def test_whether_an_update_needs_a_password(computer, path, monkeypatch):
+    """Known before anything is touched. On Linux it is only needed once, to keep running while nobody is signed in."""
+    is_mac = computer.platform == "darwin"
+    assert service.needs_password()  # nothing is installed
+    install(path, 9000)
+    computer.did = []
+    assert not service.needs_password()
+    del computer.loaded["web"]
+    assert service.needs_password() is is_mac
+    computer.start("web")
+    monkeypatch.setattr(service, "STOP_SECONDS", 46)  # so that the definitions differ
+    assert service.needs_password() is is_mac
+    if not is_mac:
+        (computer.folder / "linger" / "me").unlink()
+        assert service.needs_password()
+    assert not [step for step in computer.did if not re.match("launchctl print|systemctl --user (show|is-active)", step)]
+
+
+def test_an_update_of_only_the_dashboard_needs_no_password(computer, path):
+    install(path, 9000, "--no-recording")
+    computer.password = False
+    assert not service.needs_password()
+    install(None, None, "--unattended")
+    assert computer.loaded.keys() == {"web"}
+
+
+def test_an_update_from_the_page_opens_no_other_one(mac, path):
+    install(path, 9000)
+    assert [step for step in mac.did if step.startswith("open")] == ["open http://localhost:9000"]
+    mac.did = []
+    install(None, None, "--unattended")
+    assert not [step for step in mac.did if step.startswith("open")]
+
+
+def test_installing_makes_up_for_an_update_that_failed(computer, path, tmp_path, monkeypatch):
+    monkeypatch.setattr(update, "FOLDER", tmp_path)
+    failed = tmp_path / "update-result.json"
+    failed.write_text('{"version": "0.3.0", "code": 1, "at": 5}')
+    install(path, 9000)
+    assert failed.exists()  # this Python is not the installed one
+    monkeypatch.setattr(update, "installed", lambda: True)
+    install()
+    assert not failed.exists()
 
 
 def test_a_new_service_that_is_refused(computer, path, monkeypatch, capsys):
@@ -397,7 +489,7 @@ def test_a_new_service_that_is_refused(computer, path, monkeypatch, capsys):
     monkeypatch.setattr(service, "STOP_SECONDS", 46)  # so that the definitions differ
     refused(["install"])
     assert "log" not in computer.loaded
-    assert "Nothing is being recorded right now. Run ./install.sh again." in capsys.readouterr().out
+    assert "Nothing is being recorded right now. To try again, run ~/.ecoflow-insights/app/bin/ecoflow-insights install\n" in capsys.readouterr().out
     computer.refuses = None
     install()  # which then works
     assert computer.loaded["log"]

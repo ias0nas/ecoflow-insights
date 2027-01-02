@@ -5,6 +5,15 @@ input:not([type="checkbox"], [type="radio"]), select {
   color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 8px;
 }
 input:user-invalid { border-color: var(--critical); }
+input[type="checkbox"]:not(.switch) {
+  appearance: none; display: grid; flex: none; place-items: center; width: 18px; height: 18px; margin: 0;
+  background: var(--surface); border: 1px solid var(--axis); border-radius: 5px; cursor: inherit; transition: background 0.1s, border-color 0.1s;
+}
+input[type="checkbox"]:not(.switch)::before { content: ""; width: 5px; height: 9px; margin-top: -2px; border: solid var(--surface); border-width: 0 2px 2px 0; rotate: 45deg; opacity: 0; }
+input[type="checkbox"]:not(.switch):checked { background: var(--ink); border-color: var(--ink); }
+input[type="checkbox"]:not(.switch):checked::before { opacity: 1; }
+label:has(> input[type="checkbox"]:enabled) { cursor: pointer; }
+label:has(> input[type="checkbox"]:enabled):hover > input:not(.switch) { border-color: var(--ink); }
 /* A number with its unit in the same box */
 .money { display: flex; align-items: center; margin-top: 4px; border: 1px solid var(--axis); border-radius: 8px; }
 .money input:not([type="checkbox"]) { margin: 0; border: 0; height: 36px; min-width: 0; background: none; }

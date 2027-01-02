@@ -48,9 +48,7 @@ SOLAR_DAY = 86400        # solar energy is added up per day, in UTC
 SOLAR_DAYS = 30          # whether a home had panels at some time is judged by this many days on either side
 SOLAR_KWH = 0.5          # this much in that time means there are panels
 SOLAR_STEP_KWH = 0.01    # smaller steps than this are too small to be a jump that matters
-# Charging slows down near the end. In the one full charge recorded so far, at 1.2 kW, the last 5%
-# took 21 minutes instead of 14.
-TAPER_FROM = 95
+TAPER_FROM = 95          # charging slows down from this charge on
 TAPER_SECONDS = 250      # at least this long for each remaining 1%
 
 # Home use follows from the other readings. The battery also reports it, but often a few seconds late, so when a

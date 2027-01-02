@@ -8,7 +8,7 @@ And where it all went, over a day, a week or longer:
 
 <img src="docs/flow-dark.png" alt="A week as a flow: from the grid at the cheap and the higher rate, through the battery or straight to the home, with what the battery lost on the way. The readings are made up.">
 
-- **Local.** It talks to the battery over your home network. It needs no EcoFlow account, API key or cloud. Backups in your own Google Drive and prices from Octopus Energy are optional.
+- **Local.** It talks to the battery over your home network. It needs no EcoFlow account, API key or cloud. Backups in your own Google Drive and prices from Octopus Energy are optional. Once a day it asks GitHub whether there is a new version, which you can [turn off](#privacy).
 - **Read-only.** It only ever sends Modbus "read" requests, so it cannot change your battery's settings.
 - **Yours.** Your prices, currency and timezone are data you enter, and nothing about your home is in the code.
 
@@ -41,7 +41,7 @@ cd ecoflow-insights
 ./install.sh
 ```
 
-On a Raspberry Pi or Debian, git may have to be added first, with `sudo apt install git`. On a computer with a browser you can also do without it: choose **Code > Download ZIP** at the top of this page, unpack it, and run `./install.sh` in that folder.
+On a Raspberry Pi or Debian, git may have to be added first, with `sudo apt install git`. On a computer with a browser you can also do without it: choose **Code > Download ZIP** at the top of this page, unpack it, and run `./install.sh` in that folder. Once it is installed, you can delete the folder.
 
 The installer finds your battery, starts recording and opens the dashboard at http://localhost:8420. On a computer without a screen, see [From other devices](#from-other-devices). Both start again by themselves after a restart. If you want to see costs, enter your [electricity prices](#your-electricity-prices) next.
 
@@ -54,17 +54,31 @@ It can ask for your password once. On a Mac it adds two system services, because
 | `--port NUMBER` | Another port for the dashboard |
 | `--force` | Also installs if another computer on your network is recording |
 
+To change one of these later, run `~/.ecoflow-insights/app/bin/ecoflow-insights install` with it.
+
 **One computer at a time.** The battery answers one program at a time, so two recorders would keep interrupting each other. The recorder says on your network that it is there, with the name of the computer, so that the installer can stop if you already have one. Not every network passes such messages on.
 
 If the disk of a Mac is encrypted with FileVault, recording resumes after someone unlocks it.
 
 ### Update
 
-In the same folder, run `git pull` and then `./install.sh`. Without git, download the ZIP again. Your recordings, your prices and the options you chose before stay.
+When there is a new version, a blue dot in the menu of the dashboard says **Update available**. Choose it to read what is new, and then **Update now**. That button only works on the computer where it is installed. There you can also run this in a terminal:
+
+```sh
+~/.ecoflow-insights/app/bin/ecoflow-insights update
+```
+
+Recording pauses for a moment. Your recordings, your prices and the options you chose before stay. Some updates need your password. Then the dashboard says that it has to be done in the terminal.
+
+If an update did not finish, or the command does not start or does not know `update`, download the newest version as under [Install](#install) and run `./install.sh` in its folder. If you still have that folder, run `git pull` in it instead of downloading it again. That repairs it.
 
 ### Remove
 
-Run `./uninstall.sh` in the same folder. Without that folder, `~/.ecoflow-insights/app/bin/ecoflow-insights uninstall` does the same. Your recordings stay in `~/.ecoflow-insights`, or where you put them with `--db`. If you do not want them any more either, delete `~/.ecoflow-insights` afterwards, and your own file if you chose one.
+```sh
+~/.ecoflow-insights/app/bin/ecoflow-insights uninstall
+```
+
+If that does not start, repair it first, as under [Update](#update). Your recordings stay in `~/.ecoflow-insights`, or where you put them with `--db`. If you do not want them any more either, delete `~/.ecoflow-insights` afterwards, and your own file if you chose one.
 
 ## The dashboard
 
@@ -101,8 +115,8 @@ Enter them under **Electricity prices** in the dashboard. When they change, choo
 You can also keep everything in a file, which is needed for dynamic prices and for what your equipment cost:
 
 ```sh
-uv run ecoflow-insights export > my-home.toml   # save what you have entered
-uv run ecoflow-insights setup my-home.toml      # load it again
+~/.ecoflow-insights/app/bin/ecoflow-insights export > my-home.toml   # save what you have entered
+~/.ecoflow-insights/app/bin/ecoflow-insights setup my-home.toml      # load it again
 ```
 
 A file replaces everything entered before. If it would remove something, you are asked first.
@@ -133,12 +147,14 @@ Every backup is the whole recording with your prices, checked before it is sent 
 
 The app asks Google for access to the files it makes itself, not to the rest of your Drive. The key to that is in `~/.ecoflow-insights/insights-backup.json`, which only your user account can read, and is never part of a backup. The backups themselves are not encrypted, so do not share their folder. Before you uninstall, choose **Disconnect** if you want that key to be gone: like your recordings, the file stays.
 
-If the page says that older readings are damaged, new readings are still saved, but there are no more backups. To repair it, choose **Disconnect** under **Electricity prices** if you use Octopus, run `./uninstall.sh`, rename `insights.db` in `~/.ecoflow-insights` together with `insights.db-wal` if it is there, run `./install.sh` (with the same `--db` as before, if you chose one), and restore the newest backup from before the damage. Connect Octopus again after that.
+If the page says that older readings are damaged, new readings are still saved, but there are no more backups. To repair it, choose **Disconnect** under **Electricity prices** if you use Octopus, run `~/.ecoflow-insights/app/bin/ecoflow-insights uninstall`, rename `insights.db` in `~/.ecoflow-insights` together with `insights.db-wal` if it is there, [install](#install) the newest version (with the same `--db` as before, if you chose one), and restore the newest backup from before the damage. Connect Octopus again after that.
 
 <details>
 <summary>If you publish your own version</summary>
 
 Google wants every app to be registered. Make a project in the [Google Cloud console](https://console.cloud.google.com), enable the Google Drive API, set up the consent screen with the scope `drive.file` and the status "In production", and make an OAuth client of the type "Desktop app". Its two values go in [drive.py](src/ecoflow_insights/drive.py). They say which app is asking and [are not a secret](https://developers.google.com/identity/protocols/oauth2#installed).
+
+New versions come from the project named in [update.py](src/ecoflow_insights/update.py). Put yours there, or your users get this one.
 
 </details>
 
@@ -154,7 +170,7 @@ ssh -L 8420:localhost:8420 pi@raspberrypi.local
 
 ## If something does not work
 
-- **No battery found.** Check that Modbus TCP is still on in the EcoFlow app, and that the battery and the computer are on the same network. Some networks block the way it is found. The recorder then keeps looking, and `uv run ecoflow-insights probe --host 192.168.1.50` shows whether the battery answers at its address.
+- **No battery found.** Check that Modbus TCP is still on in the EcoFlow app, and that the battery and the computer are on the same network. Some networks block the way it is found. The recorder then keeps looking, and `~/.ecoflow-insights/app/bin/ecoflow-insights probe --host 192.168.1.50` shows whether the battery answers at its address.
 - **"No route to host" in the terminal, while the dashboard keeps recording.** macOS is probably blocking your terminal app. Allow it under **System Settings > Privacy & Security > Local Network**. The installed services are not affected.
 - **The recording stops now and then.** Something else may be reading the battery, such as Home Assistant. Only one program can.
 - **Other devices get no answer.** The firewall of the computer may be keeping them out, or the address is missing its `:8420`.
@@ -164,17 +180,17 @@ ssh -L 8420:localhost:8420 pi@raspberrypi.local
 
 Only one computer can record at a time, so stop the old one first. Do this before you enter your prices on the new one, because then they come along.
 
-1. On the old computer, choose **Disconnect** under **Backups** and **Electricity prices** if you use Google Drive or Octopus, and run `./uninstall.sh`. Keep its recordings until step 4 has worked.
-2. On the new computer, run `./install.sh`.
+1. On the old computer, choose **Disconnect** under **Backups** and **Electricity prices** if you use Google Drive or Octopus, and run `~/.ecoflow-insights/app/bin/ecoflow-insights uninstall`. Keep its recordings until step 4 has worked.
+2. On the new computer, [install](#install) the newest version.
 3. Copy `insights.db` from the old computer to the new one, for example to Downloads. It is in `~/.ecoflow-insights`, which is a hidden folder (in the Finder of a Mac, press Cmd+Shift+. to see it), or where you put it with `--db`. Do not copy it into that folder on the new computer: it would get mixed up with the recording that is already there.
 4. On the new computer, add it to the new recording and then restart the dashboard:
 
    ```sh
    ~/.ecoflow-insights/app/bin/ecoflow-insights restore ~/Downloads/insights.db
-   ./install.sh
+   ~/.ecoflow-insights/app/bin/ecoflow-insights install
    ```
 
-If there is an `insights.db-wal` beside the file on the old computer, not everything is in it yet. Run `./install.sh` and `./uninstall.sh` there once more.
+If there is an `insights.db-wal` beside the file on the old computer, not everything is in it yet. Install the newest version there and remove it once more.
 
 If the old computer no longer works but you had backups, install this on the new one and connect the same Google account under **Backups**. Then restore the newest one that says **Earlier recording**, not the newest of all: that is the first backup of the new computer.
 
@@ -182,26 +198,24 @@ Backups start again on the new computer. Those of the old one stay in your Drive
 
 ## Commands
 
-These work in the project folder. Those that read the battery interrupt the recording for a moment.
+Run these in a terminal on the computer where it is installed, in any folder. `discover` and `probe` interrupt the recording for a moment.
 
 ```sh
-uv run ecoflow-insights status     # summarise what has been recorded
-uv run ecoflow-insights discover   # find the battery
-uv run ecoflow-insights probe      # show every reading once
-uv run ecoflow-insights log        # record until you press Ctrl+C, without installing
-uv run ecoflow-insights web        # serve the dashboard, without installing
-uv run ecoflow-insights --help     # all commands
+~/.ecoflow-insights/app/bin/ecoflow-insights status      # summarise what has been recorded
+~/.ecoflow-insights/app/bin/ecoflow-insights discover    # find the battery
+~/.ecoflow-insights/app/bin/ecoflow-insights probe       # show every reading once
+~/.ecoflow-insights/app/bin/ecoflow-insights update      # get the newest version
+~/.ecoflow-insights/app/bin/ecoflow-insights --version   # which version this is
+~/.ecoflow-insights/app/bin/ecoflow-insights --help      # all commands
 ```
-
-If your terminal does not know `uv`, open a new one, or use `~/.ecoflow-insights/app/bin/ecoflow-insights` instead of `uv run ecoflow-insights`.
 
 ### Notes
 
 Some things affect your savings but cannot be read from the battery. Write them down when you start and whenever they change:
 
 ```sh
-uv run ecoflow-insights note "mode: self-powered, charging 00:30-04:30, backup reserve off"
-uv run ecoflow-insights note "electricity meter: 12345.6 kWh"
+~/.ecoflow-insights/app/bin/ecoflow-insights note "mode: self-powered, charging 00:30-04:30, backup reserve off"
+~/.ecoflow-insights/app/bin/ecoflow-insights note "electricity meter: 12345.6 kWh"
 ```
 
 Two meter readings a few days apart let you check the recorded grid import.
@@ -246,7 +260,9 @@ If the file is ever damaged, the logger keeps it as `insights-damaged-DATE.db` a
 
 The dashboard has no password. Everyone on your home network can see it, including your history. That is the network the computer is on, so this is meant for one that stays at home, not for a laptop you take along. Only programs and people on the computer itself can change something. Other websites can do neither. Visitors from the internet are refused, but do not make its port reachable from there, and do not put another web server such as nginx in front of it: everyone would then seem to be on the computer itself.
 
-Nothing leaves your home unless you connect Google Drive for backups. If you connect Octopus Energy, the app asks them for your tariffs and extra cheap half-hours with your key. They get none of your readings.
+Your readings stay at home unless you connect Google Drive for backups. If you connect Octopus Energy, the app asks them for your tariffs and extra cheap half-hours with your key. They get none of your readings.
+
+Once a day, the dashboard asks GitHub whether there is a new version. GitHub then sees your internet address and the name of this app, but not which version you have, and nothing about your home or battery. If GitHub does not answer, or after an update that failed, it asks again every hour. This is on for everyone. To turn it off, choose the version in the menu and switch off **Look for a new version once a day**. In a narrow window, the version is at the end of the page. Nothing is installed until you ask for it. An update then comes from GitHub, and the parts it is built with from the public places for Python software.
 
 The database shows when people are home, and contains your battery's serial number. Do not share it publicly. Databases and `my-home.toml` are ignored by git, and `probe` hides most of the serial, unless it has to ask which of several batteries you mean.
 
@@ -269,6 +285,8 @@ uv run pytest
 ```
 
 This checks everything: the recorder with a battery that only exists in the test, the installer on a Mac and a Linux computer that do too, and the pages in a real browser. The page tests need [Node.js](https://nodejs.org) 22 or newer and Chrome, and are skipped without them. They also compare every text and figure with [what the pages should say](tests/page/said). After a change that was meant, run `uv run pytest tests/test_page.py --save-pages` and read the difference. Nothing touches your own recording. It takes about four minutes.
+
+To try a change without installing it, serve the dashboard with `uv run ecoflow-insights web --port 8421`. It shows your recording, unless you choose another with `--db`.
 
 The web page is plain HTML and JavaScript without a build step. Its charts use a copy of [Apache ECharts](src/ecoflow_insights/static/vendor) and its text a copy of the font [Oxanium](src/ecoflow_insights/static/vendor), so it works offline.
 

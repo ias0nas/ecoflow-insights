@@ -2,6 +2,7 @@
 
 The steps are the same everywhere. What is different on each system is in launchd.py and systemd.py.
 """
+import contextlib
 import os
 import shutil
 import signal
@@ -14,9 +15,10 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from . import db, discovery
+from . import db  # discovery only where it is used: install.sh asks needs_password() before its library is there
 
 STOP_SECONDS = 45  # time to finish a stalled read and save what is pending
+INSTALL = "~/.ecoflow-insights/app/bin/ecoflow-insights install"  # the folder with install.sh can be gone
 
 
 def system():
@@ -61,11 +63,19 @@ def _stop(on, name):
 
 
 def _restart(on, name):
-    """End the process and let the system start it again. Needs no password."""
+    """End the process and let the system start it again. Needs no password.
+
+    Returns False if there was no process and none came. One that keeps crashing has none most of the time.
+    """
     old = on.pid(name)
-    os.kill(old, signal.SIGTERM)
-    if not _wait(lambda: on.pid(name) not in (None, old), STOP_SECONDS + 15):
+    if old:
+        with contextlib.suppress(ProcessLookupError):  # it ended by itself just now
+            os.kill(old, signal.SIGTERM)
+    if _wait(lambda: on.pid(name) not in (None, old), STOP_SECONDS + 15):
+        return True
+    if old:
         raise RuntimeError(f"The {NAMES[name]} did not restart. Restart this computer to finish.")
+    return False
 
 
 NAMES = {"log": "recorder", "web": "dashboard"}
@@ -151,7 +161,26 @@ def chosen_database():
     return installed(on)[0]
 
 
-def install(on, database, port, recording=True, force=False):
+def _differences(on, names, wanted):
+    """Which services have to be loaded again, and which have to go. Not having a process is no difference: see _restart()."""
+    return ([name for name in names if not (on.installed(name) == wanted[name] and on.loaded(name))],
+            [name for name in NAMES if name not in names and on.installed(name) is not None])
+
+
+def needs_password():
+    """Whether installing this version over what is there would ask for a password. Changes nothing."""
+    on = system()
+    database, port, recording = installed(on)
+    if not database or not port:  # nothing is installed, or it is damaged
+        return on.needs_password()
+    names = ["log", "web"] if recording else ["web"]
+    changed, unwanted = _differences(on, names, definitions(on, database, port, names))
+    return bool(changed or unwanted) and on.needs_password()
+
+
+def install(on, database, port, recording=True, force=False, unattended=False):
+    from . import discovery
+
     # Not if one is running here in another window, which would find itself
     if recording and on.installed("log") is None and not force and db.running_logger(database) is None:
         # The battery answers one computer at a time, so two would keep interrupting each other
@@ -160,22 +189,22 @@ def install(on, database, port, recording=True, force=False):
                                "Nothing was changed.\nUninstall it there first. Or use --no-recording to install only the "
                                "dashboard here, or --force if that is a different battery.")
     try:
-        _install(on, database, port, recording)
+        _install(on, database, port, recording, unattended)
     except (Exception, KeyboardInterrupt):
         print("\nThe installation did not finish. "
-              + ("Recording is still running." if db.running_logger(database) is not None else
-                 "Nothing is being recorded right now. Run ./install.sh again." if recording else "Run ./install.sh again."),
-              flush=True)
+              + ("Recording is still running. " if db.running_logger(database) is not None else
+                 "Nothing is being recorded right now. " if recording else "") + f"To try again, run {INSTALL}", flush=True)
         raise
 
 
-def _install(on, database, port, recording):
+def _install(on, database, port, recording, unattended):
+    from . import discovery
+
     since = int(time.time())
     names = ["log", "web"] if recording else ["web"]
     wanted = definitions(on, database, port, names)
 
-    changed = [name for name in names if not (on.installed(name) == wanted[name] and on.pid(name))]
-    unwanted = [name for name in NAMES if name not in names and on.installed(name) is not None]
+    changed, unwanted = _differences(on, names, wanted)
     ours = installed(on)[1] == port and on.pid("web")  # the dashboard that is about to be replaced
     if "web" in changed and not ours and not _port_is_free(port):
         raise RuntimeError(f"Port {port} is in use. Choose another with --port.")
@@ -190,16 +219,17 @@ def _install(on, database, port, recording):
         _stop(on, name)
         on.remove(name)
     for name in names:
-        if name in changed:
-            _stop(on, name)
-            on.load(name, wanted[name], logs)
-        else:
-            _restart(on, name)
+        if name not in changed:
+            if _restart(on, name):
+                continue
+            on.ask()
+        _stop(on, name)
+        on.load(name, wanted[name], logs)
 
     if not _wait(lambda: _page_answers(port), 40):
         raise RuntimeError(f"The dashboard did not start. See {logs}.")
     if not recording:
-        print("Installed without recording. To start that too, run ./install.sh --recording")
+        print(f"Installed without recording. To start that too, run {INSTALL} --recording")
     else:
         _hand_over(on, database, logs)
         if _wait(lambda: _records(database, since), 45):
@@ -211,6 +241,8 @@ def _install(on, database, port, recording):
     print(f"Your dashboard is at {url}")
     if address := discovery.own_address():
         print(f"Other devices on your network can look at it, but not change anything: http://{address}:{port}")
+    if unattended:  # by the dashboard itself, so it is open already
+        return
     if sys.platform == "darwin":
         subprocess.run(["open", url], check=False)
     elif os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"):

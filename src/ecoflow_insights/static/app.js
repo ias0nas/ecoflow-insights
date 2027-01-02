@@ -10,6 +10,7 @@ import { BOUGHT, flows, heading, IDLE, parts, problems, SOME, Steady } from "./l
 import { currencySymbol, formatPrice, pricing, savedParts, savedShare } from "./money.js";
 import { ahead, estimate, expected, outlook } from "./outlook.js";
 import { clock, dateSince, dayOf, daysFrom, period, useTimezone } from "./time.js";
+import { watchVersion } from "./version.js";
 
 const REFRESH_NOW = 5000;
 const REFRESH_DAY = 60000;
@@ -560,3 +561,4 @@ setInterval(() => {
 }, REFRESH_DAY);
 // With the font there, the charts are drawn right the first time
 document.fonts.load("1em Oxanium", "a").catch(() => {}).then(refresh);
+watchVersion({ dashboard: true });

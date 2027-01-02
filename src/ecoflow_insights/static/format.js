@@ -1,4 +1,3 @@
-// How figures are written
 // Whether so much is missing from a recording that the page should say so. A reading can be a few seconds late,
 // which is a large share of an hour that has only just begun.
 export const lacking = (recorded, elapsed) => recorded < 0.98 * elapsed && elapsed - recorded > 30;

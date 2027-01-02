@@ -6,7 +6,8 @@ const [, , chrome, url] = process.argv;
 const wrong = [];
 let where = "";
 const check = (ok, text) => { if (!ok) wrong.push(`${where}: ${text}`); };
-const expected = /\b409\b.*\/api\/(octopus\/look|setup)/; // on purpose: a wrong key, and prices that were changed somewhere else
+const expected = /\b409\b.*\/api\/(octopus\/look|setup|update)|\b503\b.*\/api\/version/; // on purpose: a wrong key, prices that were changed
+// somewhere else, an update that is refused, and a service that is away during one
 const browser = await openChrome(chrome, (text) => check(expected.test(text), text));
 const { run } = browser;
 const until = async (code, text) => check(await browser.until(code), text);
@@ -326,6 +327,202 @@ async function visiting() {
   }
 }
 
+// A newer version, in the menu and its dialog. test_page.py plays the service's part: stage() says how things are.
+async function versions() {
+  const stage = (answer) => run(`fetch("/test/version", { method: "POST", body: ${JSON.stringify(JSON.stringify(answer))} }).then((r) => r.ok)`);
+  const text = (query) => run(`document.querySelector(${JSON.stringify(query)}).innerText.trim()`);
+  const dialog = () => text("#about-version");
+  const shown = (query) => run(visible(query));
+  const quick = () => run("import('/version.js').then(({ WAITS }) => { Object.assign(WAITS, { updating: 100, soon: 200, away: 200, otherwise: 200, patience: 1200 }); window.before = true; })");
+  const NEWER = [{ version: "0.4.0", date: "2027-01-19", notes: "Later\n\n- <b id=injected>bold</b>\n- second" }, { version: "0.3.0", date: "2027-01-03", notes: "<img src=x onerror=alert(1)> first" }];
+  const quiet = { version: "0.2.0", on: true, installed: true, checked_at: Math.floor(Date.now() / 1000), newer: [], current: null, updating: false, busy: null, result: null, view_only: null };
+  const begin = async (path, ready, answer) => {
+    await stage({ ...quiet, ...answer });
+    await open(path, ready);
+    await until("document.getElementById('version').textContent && document.getElementById('status').textContent", "the version is not shown");
+    await quick();
+    await run("dispatchEvent(new Event('service-back'))"); // so that it goes on with the shorter waits
+  };
+  const PAGES = [["/", "#totals dd"], ["/prices.html", "#form"], ["/payback.html", "#cost"], ["/backups.html", "#plan label"]];
+
+  // In the menu of every page, and at the end of it where there is no menu beside it. Nothing moves when there is an update.
+  // What is being recorded comes last here, as it can on a slow network
+  const slow = await browser.send("Page.addScriptToEvaluateOnNewDocument", { source: "{ const real = fetch; globalThis.fetch = async (path, ...more) => { const answer = await real(path, ...more); if (path === '/api/now') await new Promise((resolve) => setTimeout(resolve, 300)); return answer; }; }" });
+  for (const [width, height] of [[1600, 900], [1040, 900], [1000, 900], [400, 840]]) {
+    await browser.show(width, height, "light");
+    for (const [path, ready] of PAGES) {
+      where = `the version on ${path} at ${width}`;
+      await begin(path, ready, {});
+      const wide = width === 1600, room = width > 980;
+      const seen = "(({ width, height }) => width > 4 && height > 4)(document.getElementById('version').getBoundingClientRect())";
+      check(await run("document.getElementById('version').textContent") === "Version 0.2.0" && await run(seen) === room, "the line in the menu is wrong without an update");
+      check(await run("(({ width }) => width > 4)(document.getElementById('status').getBoundingClientRect())") === room, "what is being recorded is not where it should be");
+      if (!room) check(await text("#status-end") === "Recording", "the end of the page does not say that it is recording");
+      check(await shown("#version-end") === !room && (room || await text("#version-end") === "Version 0.2.0"), "the line at the end of the page is wrong");
+      const jumped = await run("new Promise((resolve) => { new PerformanceObserver((list) => resolve(list.getEntries().some(({ sources }) => sources.some(({ node }) => node && document.querySelector('footer').contains(node.nodeType === 1 ? node : node.parentElement))))).observe({ type: 'layout-shift', buffered: true }); setTimeout(() => resolve(false), 300); })");
+      check(!jumped, "the line at the end of the page jumps");
+      if (!room) {
+        const [end, cards, last] = await run("[document.querySelector('#version-end svg').getBoundingClientRect().left, parseFloat(getComputedStyle(document.querySelector('main')).paddingLeft), document.querySelector('main').getBoundingClientRect().bottom - document.getElementById('version-end').getBoundingClientRect().top]");
+        check(Math.abs(end - cards) < 1, `the line at the end starts at ${end}, and the cards at ${cards}`);
+        check(last <= 0.5, "the line at the end is not at the end");
+        await click("#version-end");
+        check(await run("document.getElementById('about-version').open") && /once a day/.test(await dialog()), "the line at the end does not open the dialog");
+        await click("#about-version .close");
+      }
+      const places = () => run("JSON.stringify([...document.querySelectorAll('header > :not(#version, #version-hint, .spoken), nav a, main, main > *, #version-end')].map((n) => { const { x, y, width } = n.getBoundingClientRect(); return [n.id || n.tagName, x, y, width].join(' '); }))");
+      const before = await places();
+      await stage({ newer: NEWER });
+      await until("document.getElementById('version').textContent === 'Update available'", "it does not say that there is an update");
+      check(await run(seen), "the update cannot be seen");
+      check(await places() === before, `something moves when there is an update: ${before} became ${await places()}`);
+      check(await run("document.documentElement.scrollWidth <= innerWidth"), "wider than the window with an update");
+      const bubble = "document.querySelector('#version-hint .bubble')";
+      check(await run(`${bubble}.checkVisibility() && ${bubble}.innerText.startsWith("Version 0.4.0 is here")`), "the new version is not announced");
+      check(await run(`{ const r = ${bubble}.getBoundingClientRect(); r.left >= 0 && r.right <= document.documentElement.clientWidth && r.top >= 0 && r.bottom <= innerHeight; }`), "what announces it is not in the window");
+      await click("#version-hint .close");
+      check(!(await run(`${bubble}.checkVisibility()`)) && await run(seen), "it cannot be closed, or takes the sign in the menu along");
+      await stage({ newer: NEWER });
+      await wait(400);
+      check(!(await run(`${bubble}.checkVisibility()`)), "it comes back after it was closed");
+      await run("localStorage.removeItem('new-version')");
+      check(await run("Boolean(document.getElementById('version').dataset.tip)") === width <= 1020, "there should only be a tip where the words cannot be seen");
+      const name = (await browser.send("Accessibility.getPartialAXTree", { objectId: (await browser.send("Runtime.evaluate", { expression: "document.getElementById('version')" })).result.objectId, fetchRelatives: false })).nodes[0].name?.value;
+      check(name === "Update available", `its name is "${name}"`);
+      if (width > 1020 && !wide) for (const words of ["Update not finished", "Updating to 10.10.10…"]) {
+        const space = await run(`{ const n = document.querySelector("#version span"), before = n.textContent; n.textContent = ${JSON.stringify(words)}; const r = document.createRange(); r.selectNodeContents(n); const space = document.getElementById("status").getBoundingClientRect().left - r.getBoundingClientRect().right; n.textContent = before; space; }`);
+        check(space >= 8, `"${words}" is ${space} px from what is being recorded`);
+      }
+      const dot = await run("{ const n = document.getElementById('version'), r = n.getBoundingClientRect(), s = document.getElementById('status').getBoundingClientRect(), b = getComputedStyle(n, '::before'); [r.left - s.left, r.right, b.borderRadius, b.backgroundColor]; }");
+      check(dot[2] === "50%" && dot[3] === "rgb(37, 125, 224)" && dot[1] <= width, `the dot is ${dot}`);
+      if (wide) {
+        check(dot[0] === 0, "the version does not start where the status does");
+        await click("#resize-menu");
+        await wait(300);
+        const [left, right, header] = await run("{ const r = document.getElementById('version').getBoundingClientRect(); [r.left + 14.5, r.right, document.querySelector('header').getBoundingClientRect().right]; }");
+        check(left + 9 < header && right <= header, "the dot is not in the small menu");
+        await click("#resize-menu");
+      }
+    }
+  }
+  await browser.send("Page.removeScriptToEvaluateOnNewDocument", slow);
+  await browser.show(1600, 1000, "dark");
+
+  where = "the version on this computer";
+  await begin("/", "#totals dd", { newer: NEWER.slice(1) });
+  await until("document.querySelector('#version-hint .bubble').checkVisibility()", "the new version is not announced");
+  await click("#version-hint .close");
+  await begin("/", "#totals dd", { newer: NEWER.slice(1) });
+  await wait(400);
+  check(!(await shown("#version-hint .bubble")), "it comes back on the next page");
+  await stage({ newer: NEWER });
+  await until("document.querySelector('#version-hint .bubble').checkVisibility()", "the version after that is not announced");
+  const inSight = () => run("document.querySelector('#version-hint .bubble').checkVisibility({ visibilityProperty: true })");
+  await run("document.getElementById('status').dataset.state = 'stopped'");
+  check(!(await inSight()), "it covers that nothing is being recorded");
+  await run("document.getElementById('status').dataset.state = 'recording'");
+  check(await inSight(), "it does not come back when the recording is fine again");
+  await click("#version-hint .see");
+  check(await run("document.getElementById('about-version').open") && !(await shown("#version-hint .bubble")), "it does not open the dialog");
+  await click("#about-version .close");
+  await click("#version");
+  const all = await dialog();
+  check(/^Version 0\.2\.0\n[\s\S]*What is new\n+0\.4\.0\s+19 January 2027[\s\S]*second[\s\S]*0\.3\.0\s+3 January 2027[\s\S]*Recording pauses for a moment\.\s+Update now\s+You can also run this in a terminal:/.test(all), `it says ${all}`);
+  check(all.includes("<b id=injected>bold</b>") && all.includes("<img src=x onerror=alert(1)> first") && !(await run("document.querySelector('#injected, #version-news img')")), "notes are not shown as text");
+  check(await run("document.querySelectorAll('#version-news li').length") === 2, "lines that start with a dash are not a list");
+  check(await run("document.querySelector('#version-command code').textContent") === "~/.ecoflow-insights/app/bin/ecoflow-insights update", "the command is wrong");
+  await run("Object.defineProperty(navigator.clipboard, 'writeText', { value: async (text) => { window.copied = text; } })"); // not what someone has copied on this computer
+  await click("#version-command button");
+  check(await run("window.copied") === "~/.ecoflow-insights/app/bin/ecoflow-insights update" && await text("#version-command button") === "Copied", "the command is not copied");
+  for (const on of [false, true]) {
+    await click("#version-daily input");
+    await until(`fetch("/api/version").then((r) => r.json()).then((now) => now.on === ${on})`, "the tick is not saved");
+    await wait(300);
+    check(await run("document.querySelector('#version-daily input').checked") === on, "the tick goes back");
+  }
+  await stage({ busy: "backup" });
+  await until("document.querySelector('#version-how .primary').disabled", "it can be updated during a backup");
+  check(/A backup is running/.test(await dialog()), "it does not say why it cannot be updated");
+  await stage({ busy: null, refuses: "An update is running already." });
+  await until("!document.querySelector('#version-how .primary').disabled", "it cannot be updated after a backup");
+  await click("#version-how .primary");
+  await until("/An update is running already/.test(document.getElementById('about-version').innerText)", "it does not say why it was refused");
+  check(await shown("#version-how .primary"), "there is no second try after it was refused");
+
+  // An update: the service goes away, and comes back as the new version before the update is over
+  const outline = () => run("{ const { y, height } = document.getElementById('about-version').getBoundingClientRect(); [y, height].join(); }");
+  await stage({});
+  await click("#about-version .close");
+  await click("#version");
+  const size = await outline();
+  await click("#version-how .primary");
+  const progress = /Updating to 0\.4\.0…/;
+  check(progress.test(await dialog()) && !(await shown("#version-how .primary")) && progress.test(await text("#version")), "it does not say that it is updating");
+  check(await outline() === size, "the dialog moves when an update begins");
+  await stage({ away: true });
+  await wait(500);
+  check(progress.test(await dialog()), "it gives up too early");
+  await stage({ version: "0.4.0", newer: [] });
+  await wait(500);
+  check(progress.test(await dialog()) && await run("window.before"), "it does not wait until the update is over");
+  check(/What is new/.test(await dialog()), "the notes go away while it waits for the rest");
+  await stage({ updating: false });
+  await until("!window.before && document.getElementById('version').textContent === 'Version 0.4.0'", "the page is not loaded again after the update");
+
+  for (const [name, answer, says] of [["an update for the terminal", { result: { version: "0.4.0", code: 75, at: 1 } }, /This update has to be done in the terminal\.\s+Run this in a terminal on this computer:\s+~\/\.eco/],
+    ["a failed update", { result: { version: "0.4.0", code: 1, at: 1, text: "There is no internet connection." } }, /The update did not finish\.\s+There is no internet connection\.\s+Update now\s+You can also run this in a terminal:\s+~\/\.eco/],
+    ["a service that stays away", { away: true, updating: true }, /The dashboard did not come back\.\s+Run this in a terminal on this computer:\s+~\/\.eco/]]) {
+    where = name;
+    await begin("/backups.html", "#plan label", { newer: NEWER });
+    await click("#version");
+    const size = await outline();
+    await click("#version-how .primary");
+    await stage({ updating: false, ...answer });
+    await until(`!/Updating/.test(document.getElementById("version").textContent)`, "it never ends");
+    check(says.test(await dialog()), `it says ${await dialog()}`);
+    check((await shown("#version-how .primary")) === (name === "a failed update"), "the button should only be there if trying again can help");
+    check(await outline() === size, `the dialog moves from ${size} to ${await outline()}`);
+    check(await run("window.before"), "the page is loaded again");
+  }
+  await stage({ version: "0.4.0", newer: [], updating: false }); // it does come back, after all
+  await until("!window.before", "a page that gave up does not go on when the service is back");
+
+  where = "another version by itself";
+  await begin("/", "#totals dd", {});
+  await click("[data-about=about-battery]");
+  await stage({ version: "0.3.0" });
+  await wait(700);
+  check(await run("window.before"), "the dashboard is loaded again while a dialog is open");
+  await run("document.querySelector('#about-battery .close').click()");
+  await until("!window.before && document.getElementById('version').textContent === 'Version 0.3.0'", "the dashboard is not loaded again");
+  await begin("/prices.html", "#form", {});
+  await stage({ version: "0.3.0" });
+  await until("document.getElementById('version').textContent === 'Version 0.3.0'", "the prices do not notice another version");
+  check(await run("window.before"), "the prices are loaded again while someone may be typing");
+
+  where = "an update that runs when the page opens";
+  await begin("/prices.html", "#form", { newer: NEWER, updating: true });
+  await until("document.getElementById('version').textContent === 'Updating to 0.4.0…'", "it does not say so");
+
+  where = "the version on another device";
+  const { identifier } = await browser.send("Page.addScriptToEvaluateOnNewDocument", { source: "Object.defineProperty(Navigator.prototype, 'clipboard', { value: undefined });" }); // as on http://192.168.x.x
+  await begin("/", "#totals dd", { newer: NEWER, view_only: "attic" });
+  await click("#version");
+  check(/To update, run this in a terminal on attic, or with ssh:\s+~\/\.eco/.test(await dialog()), `it says ${await dialog()}`);
+  check(!(await shown("#version-how .primary")) && !(await shown("#version-command button")), "there is a button that does nothing");
+  check(await run("document.querySelector('#version-daily input').disabled"), "the tick can be changed");
+  await browser.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+
+  where = "a version started by hand";
+  await begin("/", "#totals dd", { installed: false, checked_at: null });
+  await click("#version");
+  check(/^Version 0\.2\.0\s+×?\s*This one was started by hand, so it does not look for new versions\.$/.test(await dialog()), `it says ${await dialog()}`);
+  where = "the newest version";
+  await begin("/", "#totals dd", { current: { version: "0.2.0", date: "2027-01-02", notes: "What it brought" } });
+  await click("#version");
+  check(/This is the newest version\.\s+Last checked today at \d\d:\d\d\.\s+What is new in this version\s+2 January 2027\s+What it brought/.test(await dialog()), `it says ${await dialog()}`);
+  await stage(quiet);
+}
+
 try {
   for (const [width, height, scheme] of [[1600, 1000, "dark"], [1000, 900, "light"], [390, 840, "light"]]) {
     await browser.show(width, height, scheme);
@@ -416,6 +613,7 @@ try {
     await click('#plan input[value="balanced"]');
     await explanations(width);
   }
+  await versions();
   await payingBack();
   await fromOctopus();
   await choosing();

@@ -1,6 +1,6 @@
 [project]
 name = "ecoflow-insights"
-version = "0.1.0"
+version = "0.2.0"
 description = "Records what your EcoFlow STREAM battery does and shows it on a local dashboard"
 readme = "README.md"
 license = "MIT"
@@ -19,13 +19,13 @@ Source = "https://github.com/ias0nas/ecoflow-insights"
 Issues = "https://github.com/ias0nas/ecoflow-insights/issues"
 
 [project.scripts]
-ecoflow-insights = "ecoflow_insights.cli:main"
+ecoflow-insights = "ecoflow_insights.__main__:main"
 
 [dependency-groups]
 dev = ["httpx>=0.27", "pytest>=8"]
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
