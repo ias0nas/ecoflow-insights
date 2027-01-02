@@ -348,7 +348,7 @@ async function versions() {
   // In the menu of every page, and at the end of it where there is no menu beside it. Nothing moves when there is an update.
   // What is being recorded comes last here, as it can on a slow network
   const slow = await browser.send("Page.addScriptToEvaluateOnNewDocument", { source: "{ const real = fetch; globalThis.fetch = async (path, ...more) => { const answer = await real(path, ...more); if (path === '/api/now') await new Promise((resolve) => setTimeout(resolve, 300)); return answer; }; }" });
-  for (const [width, height] of [[1600, 900], [1040, 900], [1000, 900], [400, 840]]) {
+  for (const [width, height] of [[1600, 900], [1061, 900], [1000, 900], [400, 840]]) {
     await browser.show(width, height, "light");
     for (const [path, ready] of PAGES) {
       where = `the version on ${path} at ${width}`;
@@ -385,10 +385,10 @@ async function versions() {
       await wait(400);
       check(!(await run(`${bubble}.checkVisibility()`)), "it comes back after it was closed");
       await run("localStorage.removeItem('new-version')");
-      check(await run("Boolean(document.getElementById('version').dataset.tip)") === width <= 1020, "there should only be a tip where the words cannot be seen");
+      check(await run("Boolean(document.getElementById('version').dataset.tip)") === width <= 1060, "there should only be a tip where the words cannot be seen");
       const name = (await browser.send("Accessibility.getPartialAXTree", { objectId: (await browser.send("Runtime.evaluate", { expression: "document.getElementById('version')" })).result.objectId, fetchRelatives: false })).nodes[0].name?.value;
       check(name === "Update available", `its name is "${name}"`);
-      if (width > 1020 && !wide) for (const words of ["Update not finished", "Updating to 10.10.10…"]) {
+      if (width > 1060 && !wide) for (const words of ["Update not finished", "Updating to 10.10.10…"]) {
         const space = await run(`{ const n = document.querySelector("#version span"), before = n.textContent; n.textContent = ${JSON.stringify(words)}; const r = document.createRange(); r.selectNodeContents(n); const space = document.getElementById("status").getBoundingClientRect().left - r.getBoundingClientRect().right; n.textContent = before; space; }`);
         check(space >= 8, `"${words}" is ${space} px from what is being recorded`);
       }
