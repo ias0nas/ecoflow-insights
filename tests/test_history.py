@@ -186,16 +186,20 @@ def test_one_day_is_enough_and_says_so(conn, device):
     assert outlook(conn, device, NOON)["typical"]["yesterday"]
 
 
-def test_every_half_hour_on_the_way_must_have_been_recorded(conn, device):
+def test_one_missing_half_hour_is_taken_from_those_around_it(conn, device):
     battery(conn, device)
     record_days(conn, device, 2, NOON)
     def forget(start, end):
         with conn:
             conn.execute("DELETE FROM system_sample WHERE ts % 86400 >= ? * 3600 AND ts % 86400 < ? * 3600", (start, end))
     forget(20, 24)
-    assert "typical" in outlook(conn, device, NOON)  # not needed: it is empty by then
-    forget(16, 16.5)
-    assert "typical" not in outlook(conn, device, NOON)
+    usual = outlook(conn, device, NOON)["typical"]  # not needed: it is empty by then
+    forget(14, 14.5)
+    assert outlook(conn, device, NOON)["typical"] == usual
+    forget(17, 17.5)  # 400 W, between the quiet half-hour and the busy one
+    assert outlook(conn, device, NOON)["typical"]["at"] == pytest.approx(EVENING + 1800 + (750 - 225) / 650 * 3600, abs=60)
+    forget(14.5, 15)
+    assert "typical" not in outlook(conn, device, NOON)  # two in a row would be a guess
 
 
 def test_a_typical_day_stops_at_the_next_cheaper_price(conn, device):

@@ -98,6 +98,8 @@ The run-out time assumes that you keep using as much as in the last 30 minutes, 
 
 ## Payback
 
+<img src="docs/payback-dark.png" alt="Payback: how much the battery has saved so far, in how many years it is paid back, what it saves on an average day, and a chart of what is saved over the years up to what it cost. The readings are made up.">
+
 Enter under **Payback** what the battery cost in total, including delivery, an electrician and extra parts, and since when you have it. The page then shows how much of that it has saved, and when it is paid back. It goes by your average day. From the first complete day there is a first guess, which can be far off, and from 14 days on it is more reliable. In the first year it is a range, as not every season has been recorded yet, and with solar nothing at all, because summer and winter differ too much. After that it is a month. Days before the recording are estimated and shown apart.
 
 If your setup file has other equipment you own, its cost is added. Solar panels are left out, because what they save is not counted either.

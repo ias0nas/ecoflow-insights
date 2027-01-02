@@ -655,20 +655,34 @@ def typical_day(conn, device_id, now, zone_name):
     return {"use": use, "zone": zone, "limit_w": limit, "loss_w": _loss(conn, device_id, "battery_discharge_kwh", -1, now)}
 
 
+def _usual(typical, slot):
+    """The watts of this half-hour on a typical day, and the days they are from. None if it is not known.
+
+    One that was never recorded is taken to be between those around it. With more missing that would be a guess.
+    """
+    def recorded(ts):
+        local = datetime.fromtimestamp(ts, typical["zone"])
+        return typical["use"].get((local.hour, local.minute))
+
+    found = [recorded(slot)] if recorded(slot) else [recorded(slot - SLOT), recorded(slot + SLOT)]
+    if not all(found):
+        return None
+    return sum(sum(days.values()) / len(days) for days in found) / len(found), set().union(*found)
+
+
 def _typical_end(typical, joules, now, stop):
     """When this much energy is used up if the coming hours are typical: (moment, days it is based on).
 
-    The moment is `stop` if it lasts until then. None if a half-hour on the way was never recorded.
+    The moment is `stop` if it lasts until then. None if a half-hour on the way is not known.
     """
     ts, days = now, set()
     while ts < stop:
         slot = ts // SLOT * SLOT
-        local = datetime.fromtimestamp(slot, typical["zone"])
-        known = typical["use"].get((local.hour, local.minute))
-        if not known:
+        usual = _usual(typical, slot)
+        if not usual:
             return None
-        days |= set(known)
-        watts = sum(known.values()) / len(known) + typical["loss_w"]
+        watts = usual[0] + typical["loss_w"]
+        days |= usual[1]
         until = min(slot + SLOT, stop)
         if watts > 0 and watts * (until - ts) >= joules:
             return ts + joules / watts, days
