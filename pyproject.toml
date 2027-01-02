@@ -1,6 +1,6 @@
 [project]
 name = "ecoflow-insights"
-version = "0.2.1"
+version = "0.2.2"
 description = "Records what your EcoFlow STREAM battery does and shows it on a local dashboard"
 readme = "README.md"
 license = "MIT"

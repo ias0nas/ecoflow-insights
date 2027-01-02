@@ -212,9 +212,20 @@ function offer() {
   }
 }
 
-// What is ticked: what it would cost and save, or why that cannot be said
+// What is ticked: what it would cost and save, or why that cannot be said. If that is only so for a part, the rest still counts.
 function added() {
   const names = ticked();
+  const all = addedBy(names);
+  if (!all.text || all.extra || all.waiting || (rising() && !risesKnown()) || !names.length) return all;
+  if (names.length > 1 && names.some((name) => addedBy([name]).waiting)) return { ...all, waiting: true };
+  const alone = names.length > 1 ? names.filter((name) => addedBy([name]).extra?.names) : [];
+  const rest = alone.length === 1 ? addedBy(alone) : rising() ? dearer({ day: typedRises().day / 100, cheap: typedRises().cheap / 100 }) : {};
+  if (!rest.extra) return all;
+  return { ...rest, title: "", text: `${all.text} The figures and the chart only show ${alone.length === 1 ? `${inside(called()[alone[0]])}${rising() ? ", with the higher prices" : ""}` : "the higher prices"}.` };
+}
+
+function addedBy(names) {
+  const one = names.length === 1 ? inside(called()[names[0]]) : "this";
   if (!names.length && !rising()) return {};
   if (rising() && !risesKnown()) return { text: `Fill in by how many percent prices go up each year, from 0 to ${MOST_RISE}.` };
   const rises = typedRises();
@@ -224,17 +235,17 @@ function added() {
     return { text: state.elsewhere ? "What it would cost has not been filled in yet." : "Fill in what it would cost, to see what that changes." };
   }
   const now = payoff(basis());
-  if (now.state === "seasons") return { text: "What this would save is not known, because there were solar panels in a part of your recording." };
+  if (now.state === "seasons") return { text: `What ${one} would save is not known, because there were solar panels in a part of your recording.` };
   if (!state.tried) return { text: "Going through your recording…", waiting: true };
   const cost = names.reduce((sum, name) => sum + addition(name).cost, 0);
   const found = gained(state.tried, now.complete, names.length > 1 ? "both" : names[0]);
   if (found.state === "early") return { text: "There is a first guess of this after the next complete day." };
-  if (found.state === "times") return { text: "What this would save is not known, because your battery is not mainly charged when electricity is cheapest." };
+  if (found.state === "times") return { text: `What ${one} would save is not known, because your battery is not mainly charged when electricity is cheapest.` };
   if (found.state === "flat") return { text: "With the same price all day, there is no cheaper time to charge a larger battery." };
-  if (found.state === "unsure") return { text: "What this would save is not known, because what your battery did cannot be worked out closely enough." };
-  const extra = { cost, ...found, growth };
+  if (found.state === "unsure") return { text: `What ${one} would save is not known, because what your battery did cannot be worked out closely enough.` };
+  const extra = { names, cost, ...found, growth };
   const never = growth && payoff(basis({ extra, growth })).state === "never" && payoff(basis({ extra })).state !== "never";
-  const more = found.total < state.money.unit / 2 ? "nothing more" : found.clear ? `${state.money.format(found.total)} more` : "hardly anything more";
+  const more = found.total < state.money.unit / 2 ? "nothing more" : found.clear ? `${found.rough ? "about " : ""}${state.money.format(found.total)} more` : "hardly anything more";
   const open = names.some((name) => {
     const alone = names.length > 1 ? gained(state.tried, now.complete, name) : found;
     return alone.state === "known" && undecided(basis({ growth, extra: { ...alone, cost: addition(name).cost } }));
@@ -279,7 +290,7 @@ function keepRoom() {
   const offered = Object.keys(ADDITIONS).filter((name) => !$(name).hidden);
   const { complete, counted, state: outcome, estimated } = payoff(basis());
   const cost = Math.max(1000, offered.reduce((sum, name) => sum + (addition(name)?.cost ?? 0), 0));
-  const like = { rise: allWith({ day: 12.5, cheap: twoRates() ? 12.4 : 12.5 }), cost, count: Math.max(counted, 2), more: `${state.money.format(complete.length > 60 ? 188.88 : 18.88)} more`, missing: counted < ENOUGH, whole: counted >= WHOLE_YEAR, gain: cost / 12.5 / 365.25, open: true, power: offered.includes("module") && 1200 };
+  const like = { rise: allWith({ day: 12.5, cheap: twoRates() ? 12.4 : 12.5 }), cost, count: Math.max(counted, 2), more: `${counted < ENOUGH ? "about " : ""}${state.money.format(complete.length > 60 ? 188.88 : 18.88)} more`, missing: counted < ENOUGH, whole: counted >= WHOLE_YEAR, gain: cost / 12.5 / 365.25, open: true, power: offered.includes("module") && 1200 };
   const most = { day: 12.5, cheap: twoRates() ? 12.4 : 12.5 };
   const texts = [sentences(like), sentences({ ...like, gain: 0 }), ifDearer(most, counted < ENOUGH), ifDearer(most, false, Infinity)]; // after a full year it can say two things about what is added
   reserve($("outcome"), texts.map(({ title, text }) => {
@@ -486,8 +497,7 @@ function whatIf(found, without, { count: days, missing }) {
 const LINES = { now: "battery", dearer: "dearer", module: "charging", limit: "mains", both: "both" };
 const called = () => ({ now: "As it is now", module: "One more module", limit: `More than ${watts(Math.round(state.options.limit_w / 50) * 50)}`, both: "Both", dearer: risesKnown() ? dearerName() : "" });
 function compared() {
-  const names = ticked();
-  const { growth } = state.chosen;
+  const { names = [], growth } = state.chosen;
   if (!names.length) return described([["now", payoff(basis())], ["dearer", state.found]]);
   const before = payoff(basis({ growth }));
   const all = [["now", before]];

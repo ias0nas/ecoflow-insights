@@ -12,7 +12,7 @@ const SEASONS = 0.25; // how much more or less a whole year could save per day t
 export const LONGEST = 15; // years
 const BESIDE = 1.5; // how much further than the last line the chart goes, if there are several
 const EXTRA = 0.8; // as SEASONS, for what is added to the battery. That mostly helps on days with much use, which are not spread over the year. A guess.
-const TRUST = 0.25; // an error larger than this share of what an addition saves says nothing about it
+const TRUST = 0.25; // an error larger than this share of what an addition saves says nothing about it. While it is a first guess, and called that, the whole of it
 const SMALL = 0.01; // but an error this small against what the battery saves is no problem, or saving nothing could not be said
 const PATIENCE = 30; // days of recording, after which too few complete ones are no longer because it only just began
 
@@ -90,8 +90,9 @@ export function gained(tried, complete, name) {
   if (!days.length) return { state: "early" };
   const total = Math.max(0, sum((day) => day[name]));
   const error = Math.abs(sum((day) => day.error));
-  if (error > Math.max(TRUST * total, SMALL * sum((day) => saved.get(day.day)))) return { state: "unsure" };
-  return { state: "known", count: days.length, total, clear: total > error, missing: Math.max(0, ENOUGH - days.length), gain: total / days.length,
+  const trust = days.length < ENOUGH ? 1 : TRUST;
+  if (error > Math.max(trust * total, SMALL * sum((day) => saved.get(day.day)))) return { state: "unsure" };
+  return { state: "known", count: days.length, total, clear: total > error, rough: error > TRUST * total, missing: Math.max(0, ENOUGH - days.length), gain: total / days.length,
     gainCheap: total ? sum((day) => day[`${name}_cheap`] ?? 0) / days.length : 0, whole: days.length >= WHOLE_YEAR };
 }
 

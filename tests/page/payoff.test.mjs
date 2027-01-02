@@ -100,6 +100,9 @@ test("an addition only counts where enough is known about it", () => {
   assert.equal(gained({ reason: "times", days: [] }, complete, "module").state, "times");
   assert.deepEqual(gained({ reason: "few", days: [] }, complete, "module"), { state: "early" });
   assert.equal(gained(tried(20, { error: -0.06 }), complete, "module").state, "unsure");
+  assert.deepEqual([13, 14].map((count) => gained(tried(count, { error: -0.06 }), complete, "module").state), ["known", "unsure"]); // a first guess may be further off
+  assert.equal(gained(tried(5, { error: 0.3 }), complete, "module").state, "unsure"); // but not by more than what it saves
+  assert.deepEqual([0.01, 0.06].map((error) => gained(tried(5, { error }), complete, "module").rough), [false, true]);
   assert.equal(gained({ reason: "flat", days: [] }, complete, "module").state, "flat");
   assert.deepEqual([found.clear, gained(tried(20, { error: 0.009, module: 0.004 }), complete, "module").clear], [true, false]); // an amount smaller than the error is none
   assert.deepEqual([gained(tried(20, { error: 0.005, module: -0.001 }), complete, "module")].map(({ state, total }) => [state, total]), [["known", 0]]); // it saves nothing, and that is certain

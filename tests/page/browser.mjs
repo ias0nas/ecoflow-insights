@@ -257,6 +257,34 @@ async function adding(asset) {
   check(nowhere.test(await said()) && await figures() === before && !moved(await places()), "it does not go back to what it was");
 }
 
+// One what-if that cannot be worked out does not take the others along
+async function partlyKnown() {
+  const answer = { module_wh: 5000, limit_w: 800, most_w: 2500, charge_w: 1200, reason: null, days: [1, 2].map((ago) => ({ day: new Date(Date.now() - ago * 86400000).toISOString().slice(0, 10), error: 0.05, module: 0.5, limit: 0.01, both: 0.02 })) };
+  const made = await browser.send("Page.addScriptToEvaluateOnNewDocument", { source: `{ const real = fetch; globalThis.fetch = (path, ...more) => (String(path).startsWith("/api/whatif") ? Promise.resolve(Response.json(${JSON.stringify(answer)})) : real(path, ...more)); }` });
+  await open("/payback.html", "#found");
+  const legend = (key) => run(`{ const n = document.getElementById("with-${key}"); n.checkVisibility() ? n.textContent : ""; }`);
+  const costs = (name, value) => run(`{ const i = document.querySelector("#${name} .money input"); i.focus(); i.value = "${value}"; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); i.blur(); }`);
+  for (const [name, value] of [["module", 900], ["limit", 200]]) {
+    await costs(name, value);
+    await until(`fetch("/api/setup").then((r) => r.json()).then(({ document: d }) => d.asset.some(({ key }) => key === "whatif-${name}"))`, `the cost of ${name} is not kept`);
+    if (name === "limit") continue;
+    for (const other of ["limit", "module"]) await click(`#${other} [type=checkbox]`); // the one without a cost first
+    await until("/^Fill in .* only show one more module\\.$/.test(document.getElementById('outcome').innerText.trim())", "what has no cost takes the other one along");
+    for (const other of ["limit", "module"]) await click(`#${other} [type=checkbox]`);
+  }
+  await click("#limit [type=checkbox]");
+  await until("/^What more than 800.W would save is not known, .*closely enough\\.$/.test(document.getElementById('outcome').innerText.trim())", "it does not say what is not known");
+  check(!(await legend("limit")) && await run(visible("#range")), "there is a line for what is not known");
+  await click("#dearer [type=checkbox]");
+  check(/The figures and the chart only show the higher prices\.$/.test(await run("document.getElementById('outcome').innerText.trim()")) && await legend("dearer") === "Prices up 3% a year" && !(await run(visible("#range"))), "higher prices are left out together with what is not known");
+  await click("#module [type=checkbox]");
+  check(/The figures and the chart only show one more module, with the higher prices\.$/.test(await run("document.getElementById('outcome').innerText.trim()")) && await legend("module") === "One more module" && !(await legend("both")), `another module is left out together with what is not known: ${await run("document.getElementById('outcome').innerText")}`);
+  for (const name of ["module", "limit"]) await costs(name, "");
+  await until("fetch('/api/setup').then((r) => r.json()).then(({ document: d }) => d.asset.length === 1)", "the costs are still there");
+  await browser.send("Page.removeScriptToEvaluateOnNewDocument", made);
+  await open("/payback.html", "#found");
+}
+
 // What it cost: asked one thing at a time, kept with the prices, and possible to change and to remove
 async function payingBack() {
   const fill = (id, value) => run(`{ const i = document.getElementById("${id}"); i.value = "${value}"; i.dispatchEvent(new Event("input", { bubbles: true })); }`);
@@ -293,6 +321,7 @@ async function payingBack() {
     check(/of the £1,249\.50 it cost/.test(await run("document.getElementById('figures').textContent")), "the cost is not shown");
     await explanations(width);
     await adding(asset);
+    if (width === 1600) await partlyKnown();
     await click("#change");
     check(await run("document.getElementById('amount').value") === "1249.5", "the cost cannot be changed");
     await click("#cost .cancel");
